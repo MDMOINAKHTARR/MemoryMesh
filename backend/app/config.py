@@ -109,10 +109,19 @@ class TrustConfig(BaseModel):
 
 
 class RetrievalConfig(BaseModel):
-    """Retrieval ranking status weights and top_k cutoff."""
+    """Retrieval ranking status weights, minimum similarity, and top_k cutoff."""
 
     top_k: int
+    min_similarity: float
+    as_of_valid_weight: float
     status_weights: dict[str, float]
+
+
+class SSEConfig(BaseModel):
+    """Server-Sent Events streaming heartbeat and queue settings."""
+
+    heartbeat_seconds: float
+    subscriber_queue_size: int
 
 
 class DecisionsAPIConfig(BaseModel):
@@ -167,6 +176,7 @@ class EngineConfig(BaseModel):
     trust: TrustConfig
     volatility_half_lives: dict[Volatility, float | None]
     retrieval: RetrievalConfig
+    sse: SSEConfig
     decisions_api: DecisionsAPIConfig
     scope_extraction: ScopeExtractionConfig
     unknown_predicate_defaults: UnknownPredicateDefaultsConfig

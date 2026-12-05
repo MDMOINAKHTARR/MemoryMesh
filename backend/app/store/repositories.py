@@ -17,6 +17,7 @@ from app.store.models import (
     ConflictType,
     Decision,
     EntityAlias,
+    FeedbackOutcome,
     LinkKind,
     Predicate,
     ResolvedBy,
@@ -27,6 +28,7 @@ from app.store.models import (
     SourceType,
     SourceTypePrior,
     Status,
+    TrustEvent,
     Volatility,
     utc_now_iso,
 )
@@ -142,6 +144,23 @@ def _row_to_provenance(row: sqlite3.Row) -> ClaimProvenance:
     )
 
 
+def _row_to_trust_event(row: sqlite3.Row) -> TrustEvent:
+    return TrustEvent(
+        id=row["id"],
+        source_id=row["source_id"],
+        claim_id=row["claim_id"],
+        outcome=FeedbackOutcome(row["outcome"]),
+        alpha_before=row["alpha_before"],
+        alpha_after=row["alpha_after"],
+        beta_before=row["beta_before"],
+        beta_after=row["beta_after"],
+        trust_before=row["trust_before"],
+        trust_after=row["trust_after"],
+        note=row["note"],
+        created_at=row["created_at"],
+    )
+
+
 class SourceRepository:
     """Repository for provenance sources and their Beta trust priors."""
 
@@ -231,14 +250,36 @@ class SourceRepository:
         return self.create(source)
 
     def update_trust_params(
-        self, source_id: str, alpha: float, beta: float
+        self,
+        source_id: str,
+        alpha: float,
+        beta: float,
+        *,
+        conn: sqlite3.Connection | None = None,
     ) -> Source | None:
-        with self.db.connection() as conn:
+        if conn is not None:
             conn.execute(
                 "UPDATE sources SET alpha = ?, beta = ? WHERE id = ?",
                 (alpha, beta, source_id),
             )
+            row = conn.execute(
+                "SELECT * FROM sources WHERE id = ?", (source_id,)
+            ).fetchone()
+            return _row_to_source(row) if row is not None else None
+        with self.db.connection() as managed:
+            managed.execute(
+                "UPDATE sources SET alpha = ?, beta = ? WHERE id = ?",
+                (alpha, beta, source_id),
+            )
         return self.get(source_id)
+
+    def count_claims_by_source(self) -> dict[str, int]:
+        """Return the stored claim count grouped by source_id."""
+        with self.db.connection() as conn:
+            rows = conn.execute(
+                "SELECT source_id, COUNT(*) AS cnt FROM claims GROUP BY source_id"
+            ).fetchall()
+        return {str(r["source_id"]): int(r["cnt"]) for r in rows}
 
     def list_all(self) -> list[Source]:
         with self.db.connection() as conn:
@@ -717,6 +758,58 @@ class PredicateRepository:
         return [_row_to_predicate(r) for r in rows]
 
 
+class TrustEventRepository:
+    """Append-only repository for source Beta trust update events."""
+
+    def __init__(self, db: Database) -> None:
+        self.db = db
+
+    def create(
+        self, event: TrustEvent, *, conn: sqlite3.Connection | None = None
+    ) -> TrustEvent:
+        sql = """
+            INSERT INTO trust_events (
+                id, source_id, claim_id, outcome, alpha_before, alpha_after,
+                beta_before, beta_after, trust_before, trust_after, note, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """
+        params = (
+            event.id,
+            event.source_id,
+            event.claim_id,
+            event.outcome.value,
+            event.alpha_before,
+            event.alpha_after,
+            event.beta_before,
+            event.beta_after,
+            event.trust_before,
+            event.trust_after,
+            event.note,
+            event.created_at,
+        )
+        if conn is not None:
+            conn.execute(sql, params)
+            return event
+        with self.db.connection() as managed:
+            managed.execute(sql, params)
+        return event
+
+    def list_for_source(self, source_id: str) -> list[TrustEvent]:
+        with self.db.connection() as conn:
+            rows = conn.execute(
+                "SELECT * FROM trust_events WHERE source_id = ? ORDER BY created_at ASC, rowid ASC",
+                (source_id,),
+            ).fetchall()
+        return [_row_to_trust_event(r) for r in rows]
+
+    def list_all(self) -> list[TrustEvent]:
+        with self.db.connection() as conn:
+            rows = conn.execute(
+                "SELECT * FROM trust_events ORDER BY created_at ASC, rowid ASC"
+            ).fetchall()
+        return [_row_to_trust_event(r) for r in rows]
+
+
 class Store:
     """Facade combining the SQLite database and all typed repositories."""
 
@@ -731,6 +824,7 @@ class Store:
         self.decisions = DecisionRepository(db)
         self.reviews = ReviewQueueRepository(db)
         self.predicates = PredicateRepository(db)
+        self.trust_events = TrustEventRepository(db)
 
     def initialize(self) -> None:
         """Create schema and seed predicate registry and source type priors."""
@@ -742,6 +836,7 @@ class Store:
         with self.db.connection() as conn:
             conn.execute("DELETE FROM review_queue")
             conn.execute("DELETE FROM decisions")
+            conn.execute("DELETE FROM trust_events")
             conn.execute("DELETE FROM claim_provenance")
             conn.execute("DELETE FROM claim_links")
             conn.execute("DELETE FROM claims")

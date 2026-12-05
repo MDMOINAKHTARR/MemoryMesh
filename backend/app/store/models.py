@@ -109,6 +109,13 @@ class SourceType(StrEnum):
     UNVERIFIED = "unverified"
 
 
+class FeedbackOutcome(StrEnum):
+    """Outcome submitted via POST /feedback to update source Beta trust."""
+
+    CONFIRMED = "confirmed"
+    REFUTED = "refuted"
+
+
 # Backward-compatible type aliases for Phase 0 callers.
 ClaimStatus = Status
 DecisionAction = Action
@@ -189,6 +196,30 @@ class PredicateProposalResponse(BaseModel):
     cardinality: Cardinality
     volatility: Volatility
     rationale: str = ""
+
+
+class QueryAnswerResponse(BaseModel):
+    """JSON envelope validated against LLM grounded query answer output."""
+
+    answer: str
+    cited_claim_ids: list[str] = Field(default_factory=list)
+
+
+class TrustEvent(BaseModel):
+    """Audit record for a source Beta trust change triggered by feedback or review."""
+
+    id: str = Field(default_factory=lambda: new_id("tev"))
+    source_id: str
+    claim_id: str | None = None
+    outcome: FeedbackOutcome
+    alpha_before: float
+    alpha_after: float
+    beta_before: float
+    beta_after: float
+    trust_before: float
+    trust_after: float
+    note: str | None = None
+    created_at: str = Field(default_factory=utc_now_iso)
 
 
 class Claim(BaseModel):

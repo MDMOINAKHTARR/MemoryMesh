@@ -2,19 +2,26 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import re
+from datetime import datetime, time, timezone
 
 from app.config import Settings
-from app.store.models import Claim, RelationType
+from app.store.models import Claim, RelationType, utc_now_iso
 
 # Calendar unit conversion constant: seconds in one 24-hour day.
 _SECONDS_PER_DAY = 86400.0
 # Exponential decay base for half-life formula (PRD section 8: 0.5 ** (age_days / half_life)).
 _HALF_LIFE_DECAY_BASE = 0.5
+# ISO-8601 date-only pattern (YYYY-MM-DD) for end-of-day as_of interpretation.
+_DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-def parse_iso_timestamp(raw: str) -> datetime:
+def parse_iso_timestamp(raw: str | datetime) -> datetime:
     """Parse an ISO-8601 date or timestamp into a timezone-aware UTC datetime."""
+    if isinstance(raw, datetime):
+        if raw.tzinfo is None:
+            return raw.replace(tzinfo=timezone.utc)
+        return raw.astimezone(timezone.utc)
     cleaned = raw.strip()
     if cleaned.endswith("Z"):
         cleaned = f"{cleaned[:-1]}+00:00"
@@ -24,11 +31,31 @@ def parse_iso_timestamp(raw: str) -> datetime:
     return dt.astimezone(timezone.utc)
 
 
-def effective_confidence(claim: Claim, as_of: str | datetime) -> float:
-    """Compute effective confidence after exponential half-life decay (PRD section 8)."""
+def parse_as_of_timestamp(raw: str | datetime) -> datetime:
+    """Parse an as_of boundary; date-only inputs map to end-of-day UTC."""
+    if isinstance(raw, datetime):
+        return parse_iso_timestamp(raw)
+    cleaned = raw.strip()
+    if _DATE_ONLY_RE.match(cleaned):
+        base = datetime.fromisoformat(cleaned).date()
+        return datetime.combine(base, time.max, tzinfo=timezone.utc)
+    return parse_iso_timestamp(cleaned)
+
+
+def effective_confidence(
+    claim: Claim,
+    now: str | datetime | None = None,
+    *,
+    as_of: str | datetime | None = None,
+) -> float:
+    """Compute effective confidence after exponential half-life decay (PRD section 8).
+
+    Accepts an injectable clock value via `now` (or `as_of`) so tests can fast-forward time.
+    """
     if claim.half_life_days is None or claim.half_life_days <= 0.0:
         return float(claim.confidence)
-    ref_dt = parse_iso_timestamp(as_of) if isinstance(as_of, str) else as_of
+    ref_raw = now if now is not None else (as_of if as_of is not None else utc_now_iso())
+    ref_dt = parse_iso_timestamp(ref_raw)
     last_confirmed_dt = parse_iso_timestamp(claim.last_confirmed_at)
     age_days = max(0.0, (ref_dt - last_confirmed_dt).total_seconds() / _SECONDS_PER_DAY)
     if age_days == 0.0:

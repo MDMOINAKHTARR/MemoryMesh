@@ -101,6 +101,21 @@ CREATE TABLE IF NOT EXISTS predicates (
     auto_added INTEGER DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS trust_events (
+    id TEXT PRIMARY KEY,
+    source_id TEXT NOT NULL REFERENCES sources(id),
+    claim_id TEXT,
+    outcome TEXT NOT NULL,
+    alpha_before REAL NOT NULL,
+    alpha_after REAL NOT NULL,
+    beta_before REAL NOT NULL,
+    beta_after REAL NOT NULL,
+    trust_before REAL NOT NULL,
+    trust_after REAL NOT NULL,
+    note TEXT,
+    created_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_claims_subject_predicate
     ON claims (subject, predicate);
 CREATE INDEX IF NOT EXISTS idx_claims_status
@@ -115,6 +130,8 @@ CREATE INDEX IF NOT EXISTS idx_review_queue_status
     ON review_queue (status);
 CREATE INDEX IF NOT EXISTS idx_claim_provenance_claim_id
     ON claim_provenance (claim_id);
+CREATE INDEX IF NOT EXISTS idx_trust_events_source_id
+    ON trust_events (source_id, created_at);
 """
 
 # Column additions for seamless upgrades from Phase 0 SQLite files.

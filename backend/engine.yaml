@@ -62,12 +62,18 @@ volatility_half_lives:             # Mapping from volatility class to half-life 
 
 retrieval:
   top_k: 10
+  min_similarity: 0.15             # Minimum cosine similarity for a claim to support a query
+  as_of_valid_weight: 1.0          # Status weight for historical claims valid at an explicit as_of date
   status_weights:
     CURRENT: 1.0
-    SCOPED: 0.95
-    HISTORICAL: 0.25
-    QUARANTINED: 0.10
+    SCOPED: 0.9
+    HISTORICAL: 0.3
+    QUARANTINED: 0.1
     REJECTED: 0.05
+
+sse:
+  heartbeat_seconds: 15.0          # Keepalive comment interval for GET /stream SSE connections
+  subscriber_queue_size: 256       # Max buffered decision events per connected SSE subscriber
 
 decisions_api:
   default_limit: 200               # Default max rows returned by GET /decisions
