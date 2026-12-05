@@ -39,6 +39,7 @@ class IngestResult(BaseModel):
     source_id: str
     extractor: str
     extracted_count: int
+    llm_calls: int = 0
     decisions: list[Decision] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
 
@@ -138,6 +139,7 @@ def ingest(
     graph_manager: MemoryGraphManager | None = None,
 ) -> IngestResult:
     """Run the full conflict-aware ingestion pipeline for an input text event."""
+    llm_calls_before = getattr(llm, "call_count", 0)
     effective_observed_at = observed_at or utc_now_iso()
     source = store.sources.get_or_create(source_id, source_type)
     source_trust = beta_trust(source)
@@ -283,10 +285,12 @@ def ingest(
     if decisions and graph_manager is not None:
         graph_manager.rebuild(store)
 
+    llm_calls_used = max(0, getattr(llm, "call_count", 0) - llm_calls_before)
     return IngestResult(
         source_id=source.id,
         extractor=extraction.extractor,
         extracted_count=len(extraction.claims),
+        llm_calls=llm_calls_used,
         decisions=decisions,
         warnings=extraction.warnings,
     )

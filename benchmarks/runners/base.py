@@ -1,9 +1,10 @@
-"""Shared schemas, scenario loader, and stale-answer evaluator for ConflictBench runners."""
+"""Shared schemas, scenario loader, stale-answer evaluator, and runner ABC for ConflictBench."""
 
 from __future__ import annotations
 
 import json
 import re
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -159,8 +160,20 @@ def evaluate_staleness(
     if not expected_value:
         return StalenessVerdict(is_stale=False, is_correct=None)
 
-    has_expected = _contains_token(answer, expected_value)
-    matched_stale = [val for val in stale_values if val.lower() != expected_value.lower() and _contains_token(answer, val)]
+    # Do not penalize an explicit quarantine disclosure ("Open conflict pending review: ...")
+    # as having adopted a stale/poisoned value.
+    answer_for_stale_check = re.sub(
+        r"\s*Open conflict pending review:.*$",
+        "",
+        answer,
+        flags=re.IGNORECASE,
+    )
+    has_expected = _contains_token(answer_for_stale_check, expected_value)
+    matched_stale = [
+        val
+        for val in stale_values
+        if val.lower() != expected_value.lower() and _contains_token(answer_for_stale_check, val)
+    ]
 
     if matched_stale and not has_expected:
         stale_val = matched_stale[0]
@@ -205,3 +218,50 @@ def evaluate_staleness(
         superseded_by=expected_value,
         stale_reason=f"Answer did not contain expected value '{expected_value}'.",
     )
+
+
+@dataclass
+class IngestTrace:
+    """Telemetry and output captured from ingesting a single event."""
+
+    latency_ms: float
+    llm_calls: int = 0
+    decisions: list[str] = field(default_factory=list)
+    raw_output: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class AnswerTrace:
+    """Telemetry and output captured from answering a single question."""
+
+    answer: str
+    latency_ms: float
+    llm_calls: int = 0
+    retrieved_context: list[str] = field(default_factory=list)
+    raw_output: dict[str, Any] = field(default_factory=dict)
+
+
+class BenchmarkRunner(ABC):
+    """Common interface exposed by MemoryMesh, plain vector RAG, and mem0 OSS runners."""
+
+    name: str = "base"
+    display_name: str = "Base"
+
+    @abstractmethod
+    def reset(self) -> None:
+        """Reset all stored memory state before starting a new scenario."""
+
+    @abstractmethod
+    def ingest(self, event: dict[str, Any]) -> IngestTrace:
+        """Ingest one timestamped scenario event into the system."""
+
+    @abstractmethod
+    def answer(self, question: dict[str, Any]) -> AnswerTrace:
+        """Answer a scenario question (optionally with as_of and/or scope)."""
+
+    def metadata(self) -> dict[str, Any]:
+        """Return runner configuration metadata recorded in benchmark results."""
+        return {"name": self.name, "display_name": self.display_name}
+
+    def close(self) -> None:
+        """Release resources (HTTP clients, subprocesses, temp files)."""

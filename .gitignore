@@ -3,6 +3,8 @@ __pycache__/
 *.py[cod]
 *$py.class
 .venv/
+benchmarks/.venv*/
+benchmarks/.tmp_*
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/

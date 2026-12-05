@@ -38,3 +38,10 @@ MemoryMesh core engine code is written from scratch. Every third-party library, 
 | zod | MIT | Runtime validation of backend API responses |
 | @playwright/test | Apache-2.0 | Headless Chrome end-to-end UI verification and screenshot capture |
 | ESLint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, globals | MIT | Static linting for React and TypeScript frontend sources |
+
+## Benchmarks (Isolated in `benchmarks/`)
+
+| Library / Model | License | Purpose |
+| --- | --- | --- |
+| mem0ai (mem0 OSS) | Apache-2.0 | Benchmark baseline installed only inside `benchmarks/.venv-mem0`; never imported by core MemoryMesh backend |
+| qdrant-client | Apache-2.0 | Local embedded vector store used by mem0 OSS default configuration during benchmarks |

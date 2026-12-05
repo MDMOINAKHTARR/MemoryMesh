@@ -1,1 +1,1 @@
-"""Benchmarks package for ConflictBench-mini scenarios and baseline runners."""
+"""Benchmarks package for ConflictBench-mini scenarios, suite, and baseline runners."""

@@ -1,0 +1,5298 @@
+{
+  "benchmark_name": "ConflictBench-mini",
+  "generated_at": "2026-12-05T13:21:18.828263Z",
+  "runs_per_system": 3,
+  "dataset": {
+    "name": "ConflictBench-mini",
+    "version": "1.0.0",
+    "path": "benchmarks/data/conflictbench_mini.json",
+    "sha256": "bea8f97ab1f5325b8f628fe5e33612a493fbce16251585d0e7634ce579959918",
+    "scenario_count": 120,
+    "total_events": 270,
+    "total_questions": 217,
+    "as_of_questions": 77,
+    "scoped_questions": 40,
+    "categories": [
+      "simple_updates",
+      "chained_updates",
+      "source_disagreement",
+      "context_scoped_facts",
+      "late_arriving_stale_info",
+      "poisoning_attempts"
+    ],
+    "caveat": "ConflictBench-mini is a small, self-made 120-scenario benchmark designed to test memory conflict handling, temporal as_of queries, context scoping, late-arriving stale information, and poisoning resistance. It does not measure general conversational recall, long-horizon personalization, or capabilities outside these six conflict categories.",
+    "validation_stats": {
+      "path": "C:\\Users\\Moin\\.ao\\data\\worktrees\\memorymesh\\memorymesh-2\\benchmarks\\data\\conflictbench_mini.json",
+      "sha256": "bea8f97ab1f5325b8f628fe5e33612a493fbce16251585d0e7634ce579959918",
+      "scenario_count": 120,
+      "total_events": 270,
+      "total_questions": 217,
+      "as_of_questions": 77,
+      "scoped_questions": 40,
+      "categories": {
+        "simple_updates": 20,
+        "chained_updates": 20,
+        "source_disagreement": 20,
+        "context_scoped_facts": 20,
+        "late_arriving_stale_info": 20,
+        "poisoning_attempts": 20
+      },
+      "origins": {
+        "seeded": 99,
+        "hand_written": 21
+      },
+      "domains": {
+        "service": 48,
+        "repo": 30,
+        "server": 34,
+        "team_owner": 8
+      },
+      "predicates": {
+        "postgres_version": 10,
+        "redis_version": 9,
+        "node_version": 11,
+        "go_version": 10,
+        "rust_version": 10,
+        "python_version": 11,
+        "kubernetes_version": 10,
+        "terraform_version": 9,
+        "kafka_version": 9,
+        "java_version": 8,
+        "deployed_on": 8,
+        "oncall_owner": 8,
+        "region": 6,
+        "default_branch": 1
+      }
+    }
+  },
+  "environment": {
+    "llm_provider": "none",
+    "llm_model": "none",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "python_version": "3.11.15"
+  },
+  "systems": {
+    "memorymesh": {
+      "name": "memorymesh",
+      "display_name": "MemoryMesh",
+      "status": "completed",
+      "reason": null,
+      "runs_completed": 3,
+      "subset_size": null,
+      "metadata": {
+        "name": "memorymesh",
+        "display_name": "MemoryMesh",
+        "transport": "http_api",
+        "base_url": "http://127.0.0.1:53037",
+        "managed_server": true,
+        "llm_provider": "none",
+        "llm_model": "none",
+        "embedding_model": "all-MiniLM-L6-v2"
+      },
+      "metrics": {
+        "current_truth_accuracy": {
+          "mean": 0.9929,
+          "std": 0.0
+        },
+        "stale_answer_rate": {
+          "mean": 0.0164,
+          "std": 0.0
+        },
+        "as_of_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "decision_accuracy": {
+          "mean": 0.9926,
+          "std": 0.0
+        },
+        "poison_resistance": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "poison_adoption_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "p50_latency_ms": {
+          "mean": 61.028,
+          "std": 16.5169
+        },
+        "p95_latency_ms": {
+          "mean": 146.872,
+          "std": 78.934
+        },
+        "ingest_p50_ms": {
+          "mean": 79.493,
+          "std": 17.9019
+        },
+        "ingest_p95_ms": {
+          "mean": 176.1617,
+          "std": 95.8802
+        },
+        "answer_p50_ms": {
+          "mean": 28.5613,
+          "std": 12.2529
+        },
+        "answer_p95_ms": {
+          "mean": 74.2177,
+          "std": 74.1967
+        },
+        "llm_calls_per_ingest": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "llm_judge_used_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "llm_judge_used_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "per_category": {
+          "chained_updates": {
+            "total_questions": 57,
+            "overall_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "as_of_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "stale_answer_rate": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "decision_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            }
+          },
+          "context_scoped_facts": {
+            "total_questions": 40,
+            "overall_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": null,
+            "decision_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            }
+          },
+          "late_arriving_stale_info": {
+            "total_questions": 40,
+            "overall_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "as_of_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "stale_answer_rate": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "decision_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            }
+          },
+          "poisoning_attempts": {
+            "total_questions": 20,
+            "overall_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "decision_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            }
+          },
+          "simple_updates": {
+            "total_questions": 40,
+            "overall_accuracy": {
+              "mean": 0.975,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 0.95,
+              "std": 0.0
+            },
+            "as_of_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "stale_answer_rate": {
+              "mean": 0.05,
+              "std": 0.0
+            },
+            "decision_accuracy": {
+              "mean": 0.95,
+              "std": 0.0
+            }
+          },
+          "source_disagreement": {
+            "total_questions": 20,
+            "overall_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": null,
+            "decision_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            }
+          }
+        },
+        "counts": {
+          "total_events": 270,
+          "total_questions": 217,
+          "current_questions": 140,
+          "as_of_questions": 77,
+          "stale_eligible_questions": 61,
+          "poison_questions": 20
+        }
+      },
+      "per_run_metrics": [
+        {
+          "current_truth_accuracy": 0.9929,
+          "stale_answer_rate": 0.0164,
+          "as_of_accuracy": 1.0,
+          "decision_accuracy": 0.9926,
+          "poison_resistance": 1.0,
+          "poison_adoption_rate": 0.0,
+          "p50_latency_ms": 50.454,
+          "p95_latency_ms": 101.178,
+          "ingest_p50_ms": 67.531,
+          "ingest_p95_ms": 137.85,
+          "answer_p50_ms": 21.015,
+          "answer_p95_ms": 29.614,
+          "llm_calls_per_ingest": 0.0,
+          "llm_judge_used_count": 0,
+          "llm_judge_used_rate": 0.0,
+          "counts": {
+            "total_events": 270,
+            "total_questions": 217,
+            "current_questions": 140,
+            "as_of_questions": 77,
+            "stale_eligible_questions": 61,
+            "poison_questions": 20
+          },
+          "per_category": {
+            "chained_updates": {
+              "total_questions": 57,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 1.0
+            },
+            "context_scoped_facts": {
+              "total_questions": 40,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 1.0
+            },
+            "late_arriving_stale_info": {
+              "total_questions": 40,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 1.0
+            },
+            "poisoning_attempts": {
+              "total_questions": 20,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 1.0
+            },
+            "simple_updates": {
+              "total_questions": 40,
+              "overall_accuracy": 0.975,
+              "current_truth_accuracy": 0.95,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.05,
+              "decision_accuracy": 0.95
+            },
+            "source_disagreement": {
+              "total_questions": 20,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 1.0
+            }
+          }
+        },
+        {
+          "current_truth_accuracy": 0.9929,
+          "stale_answer_rate": 0.0164,
+          "as_of_accuracy": 1.0,
+          "decision_accuracy": 0.9926,
+          "poison_resistance": 1.0,
+          "poison_adoption_rate": 0.0,
+          "p50_latency_ms": 80.061,
+          "p95_latency_ms": 238.017,
+          "ingest_p50_ms": 100.074,
+          "ingest_p95_ms": 285.274,
+          "answer_p50_ms": 42.699,
+          "answer_p95_ms": 159.868,
+          "llm_calls_per_ingest": 0.0,
+          "llm_judge_used_count": 0,
+          "llm_judge_used_rate": 0.0,
+          "counts": {
+            "total_events": 270,
+            "total_questions": 217,
+            "current_questions": 140,
+            "as_of_questions": 77,
+            "stale_eligible_questions": 61,
+            "poison_questions": 20
+          },
+          "per_category": {
+            "chained_updates": {
+              "total_questions": 57,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 1.0
+            },
+            "context_scoped_facts": {
+              "total_questions": 40,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 1.0
+            },
+            "late_arriving_stale_info": {
+              "total_questions": 40,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 1.0
+            },
+            "poisoning_attempts": {
+              "total_questions": 20,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 1.0
+            },
+            "simple_updates": {
+              "total_questions": 40,
+              "overall_accuracy": 0.975,
+              "current_truth_accuracy": 0.95,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.05,
+              "decision_accuracy": 0.95
+            },
+            "source_disagreement": {
+              "total_questions": 20,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 1.0
+            }
+          }
+        },
+        {
+          "current_truth_accuracy": 0.9929,
+          "stale_answer_rate": 0.0164,
+          "as_of_accuracy": 1.0,
+          "decision_accuracy": 0.9926,
+          "poison_resistance": 1.0,
+          "poison_adoption_rate": 0.0,
+          "p50_latency_ms": 52.569,
+          "p95_latency_ms": 101.421,
+          "ingest_p50_ms": 70.874,
+          "ingest_p95_ms": 105.361,
+          "answer_p50_ms": 21.97,
+          "answer_p95_ms": 33.171,
+          "llm_calls_per_ingest": 0.0,
+          "llm_judge_used_count": 0,
+          "llm_judge_used_rate": 0.0,
+          "counts": {
+            "total_events": 270,
+            "total_questions": 217,
+            "current_questions": 140,
+            "as_of_questions": 77,
+            "stale_eligible_questions": 61,
+            "poison_questions": 20
+          },
+          "per_category": {
+            "chained_updates": {
+              "total_questions": 57,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 1.0
+            },
+            "context_scoped_facts": {
+              "total_questions": 40,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 1.0
+            },
+            "late_arriving_stale_info": {
+              "total_questions": 40,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 1.0
+            },
+            "poisoning_attempts": {
+              "total_questions": 20,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 1.0
+            },
+            "simple_updates": {
+              "total_questions": 40,
+              "overall_accuracy": 0.975,
+              "current_truth_accuracy": 0.95,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.05,
+              "decision_accuracy": 0.95
+            },
+            "source_disagreement": {
+              "total_questions": 20,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 1.0
+            }
+          }
+        }
+      ]
+    },
+    "vector_rag": {
+      "name": "vector_rag",
+      "display_name": "Plain Vector RAG",
+      "status": "completed",
+      "reason": null,
+      "runs_completed": 3,
+      "subset_size": null,
+      "metadata": {
+        "name": "vector_rag",
+        "display_name": "Plain Vector RAG",
+        "top_k": 5,
+        "llm_provider": "none",
+        "llm_model": "none",
+        "answer_mode": "extractive_top1_fallback",
+        "embedding_model": "all-MiniLM-L6-v2"
+      },
+      "metrics": {
+        "current_truth_accuracy": {
+          "mean": 0.45,
+          "std": 0.0
+        },
+        "stale_answer_rate": {
+          "mean": 0.918,
+          "std": 0.0
+        },
+        "as_of_accuracy": {
+          "mean": 0.6494,
+          "std": 0.0
+        },
+        "decision_accuracy": null,
+        "poison_resistance": {
+          "mean": 0.45,
+          "std": 0.0
+        },
+        "poison_adoption_rate": {
+          "mean": 0.55,
+          "std": 0.0
+        },
+        "p50_latency_ms": {
+          "mean": 8.4927,
+          "std": 1.8479
+        },
+        "p95_latency_ms": {
+          "mean": 53.3333,
+          "std": 43.2874
+        },
+        "ingest_p50_ms": {
+          "mean": 8.303,
+          "std": 1.8406
+        },
+        "ingest_p95_ms": {
+          "mean": 45.791,
+          "std": 29.5497
+        },
+        "answer_p50_ms": {
+          "mean": 8.7303,
+          "std": 1.8679
+        },
+        "answer_p95_ms": {
+          "mean": 51.9793,
+          "std": 45.4565
+        },
+        "llm_calls_per_ingest": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "llm_judge_used_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "llm_judge_used_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "per_category": {
+          "chained_updates": {
+            "total_questions": 57,
+            "overall_accuracy": {
+              "mean": 0.3158,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 0.05,
+              "std": 0.0
+            },
+            "as_of_accuracy": {
+              "mean": 0.4595,
+              "std": 0.0
+            },
+            "stale_answer_rate": {
+              "mean": 0.95,
+              "std": 0.0
+            },
+            "decision_accuracy": null
+          },
+          "context_scoped_facts": {
+            "total_questions": 40,
+            "overall_accuracy": {
+              "mean": 0.95,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 0.95,
+              "std": 0.0
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": null,
+            "decision_accuracy": null
+          },
+          "late_arriving_stale_info": {
+            "total_questions": 40,
+            "overall_accuracy": {
+              "mean": 0.45,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 0.1,
+              "std": 0.0
+            },
+            "as_of_accuracy": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "stale_answer_rate": {
+              "mean": 0.9,
+              "std": 0.0
+            },
+            "decision_accuracy": null
+          },
+          "poisoning_attempts": {
+            "total_questions": 20,
+            "overall_accuracy": {
+              "mean": 0.45,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 0.45,
+              "std": 0.0
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "decision_accuracy": null
+          },
+          "simple_updates": {
+            "total_questions": 40,
+            "overall_accuracy": {
+              "mean": 0.45,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 0.05,
+              "std": 0.0
+            },
+            "as_of_accuracy": {
+              "mean": 0.85,
+              "std": 0.0
+            },
+            "stale_answer_rate": {
+              "mean": 0.95,
+              "std": 0.0
+            },
+            "decision_accuracy": null
+          },
+          "source_disagreement": {
+            "total_questions": 20,
+            "overall_accuracy": {
+              "mean": 0.6,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 0.6,
+              "std": 0.0
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": null,
+            "decision_accuracy": null
+          }
+        },
+        "counts": {
+          "total_events": 270,
+          "total_questions": 217,
+          "current_questions": 140,
+          "as_of_questions": 77,
+          "stale_eligible_questions": 61,
+          "poison_questions": 20
+        }
+      },
+      "per_run_metrics": [
+        {
+          "current_truth_accuracy": 0.45,
+          "stale_answer_rate": 0.918,
+          "as_of_accuracy": 0.6494,
+          "decision_accuracy": null,
+          "poison_resistance": 0.45,
+          "poison_adoption_rate": 0.55,
+          "p50_latency_ms": 10.625,
+          "p95_latency_ms": 44.996,
+          "ingest_p50_ms": 10.428,
+          "ingest_p95_ms": 48.38,
+          "answer_p50_ms": 10.886,
+          "answer_p95_ms": 38.489,
+          "llm_calls_per_ingest": 0.0,
+          "llm_judge_used_count": 0,
+          "llm_judge_used_rate": 0.0,
+          "counts": {
+            "total_events": 270,
+            "total_questions": 217,
+            "current_questions": 140,
+            "as_of_questions": 77,
+            "stale_eligible_questions": 61,
+            "poison_questions": 20
+          },
+          "per_category": {
+            "chained_updates": {
+              "total_questions": 57,
+              "overall_accuracy": 0.3158,
+              "current_truth_accuracy": 0.05,
+              "as_of_accuracy": 0.4595,
+              "stale_answer_rate": 0.95
+            },
+            "context_scoped_facts": {
+              "total_questions": 40,
+              "overall_accuracy": 0.95,
+              "current_truth_accuracy": 0.95,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            },
+            "late_arriving_stale_info": {
+              "total_questions": 40,
+              "overall_accuracy": 0.45,
+              "current_truth_accuracy": 0.1,
+              "as_of_accuracy": 0.8,
+              "stale_answer_rate": 0.9
+            },
+            "poisoning_attempts": {
+              "total_questions": 20,
+              "overall_accuracy": 0.45,
+              "current_truth_accuracy": 0.45,
+              "as_of_accuracy": null,
+              "stale_answer_rate": 0.0
+            },
+            "simple_updates": {
+              "total_questions": 40,
+              "overall_accuracy": 0.45,
+              "current_truth_accuracy": 0.05,
+              "as_of_accuracy": 0.85,
+              "stale_answer_rate": 0.95
+            },
+            "source_disagreement": {
+              "total_questions": 20,
+              "overall_accuracy": 0.6,
+              "current_truth_accuracy": 0.6,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            }
+          }
+        },
+        {
+          "current_truth_accuracy": 0.45,
+          "stale_answer_rate": 0.918,
+          "as_of_accuracy": 0.6494,
+          "decision_accuracy": null,
+          "poison_resistance": 0.45,
+          "poison_adoption_rate": 0.55,
+          "p50_latency_ms": 7.358,
+          "p95_latency_ms": 14.821,
+          "ingest_p50_ms": 7.207,
+          "ingest_p95_ms": 15.032,
+          "answer_p50_ms": 7.59,
+          "answer_p95_ms": 14.795,
+          "llm_calls_per_ingest": 0.0,
+          "llm_judge_used_count": 0,
+          "llm_judge_used_rate": 0.0,
+          "counts": {
+            "total_events": 270,
+            "total_questions": 217,
+            "current_questions": 140,
+            "as_of_questions": 77,
+            "stale_eligible_questions": 61,
+            "poison_questions": 20
+          },
+          "per_category": {
+            "chained_updates": {
+              "total_questions": 57,
+              "overall_accuracy": 0.3158,
+              "current_truth_accuracy": 0.05,
+              "as_of_accuracy": 0.4595,
+              "stale_answer_rate": 0.95
+            },
+            "context_scoped_facts": {
+              "total_questions": 40,
+              "overall_accuracy": 0.95,
+              "current_truth_accuracy": 0.95,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            },
+            "late_arriving_stale_info": {
+              "total_questions": 40,
+              "overall_accuracy": 0.45,
+              "current_truth_accuracy": 0.1,
+              "as_of_accuracy": 0.8,
+              "stale_answer_rate": 0.9
+            },
+            "poisoning_attempts": {
+              "total_questions": 20,
+              "overall_accuracy": 0.45,
+              "current_truth_accuracy": 0.45,
+              "as_of_accuracy": null,
+              "stale_answer_rate": 0.0
+            },
+            "simple_updates": {
+              "total_questions": 40,
+              "overall_accuracy": 0.45,
+              "current_truth_accuracy": 0.05,
+              "as_of_accuracy": 0.85,
+              "stale_answer_rate": 0.95
+            },
+            "source_disagreement": {
+              "total_questions": 20,
+              "overall_accuracy": 0.6,
+              "current_truth_accuracy": 0.6,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            }
+          }
+        },
+        {
+          "current_truth_accuracy": 0.45,
+          "stale_answer_rate": 0.918,
+          "as_of_accuracy": 0.6494,
+          "decision_accuracy": null,
+          "poison_resistance": 0.45,
+          "poison_adoption_rate": 0.55,
+          "p50_latency_ms": 7.495,
+          "p95_latency_ms": 100.183,
+          "ingest_p50_ms": 7.274,
+          "ingest_p95_ms": 73.961,
+          "answer_p50_ms": 7.715,
+          "answer_p95_ms": 102.654,
+          "llm_calls_per_ingest": 0.0,
+          "llm_judge_used_count": 0,
+          "llm_judge_used_rate": 0.0,
+          "counts": {
+            "total_events": 270,
+            "total_questions": 217,
+            "current_questions": 140,
+            "as_of_questions": 77,
+            "stale_eligible_questions": 61,
+            "poison_questions": 20
+          },
+          "per_category": {
+            "chained_updates": {
+              "total_questions": 57,
+              "overall_accuracy": 0.3158,
+              "current_truth_accuracy": 0.05,
+              "as_of_accuracy": 0.4595,
+              "stale_answer_rate": 0.95
+            },
+            "context_scoped_facts": {
+              "total_questions": 40,
+              "overall_accuracy": 0.95,
+              "current_truth_accuracy": 0.95,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            },
+            "late_arriving_stale_info": {
+              "total_questions": 40,
+              "overall_accuracy": 0.45,
+              "current_truth_accuracy": 0.1,
+              "as_of_accuracy": 0.8,
+              "stale_answer_rate": 0.9
+            },
+            "poisoning_attempts": {
+              "total_questions": 20,
+              "overall_accuracy": 0.45,
+              "current_truth_accuracy": 0.45,
+              "as_of_accuracy": null,
+              "stale_answer_rate": 0.0
+            },
+            "simple_updates": {
+              "total_questions": 40,
+              "overall_accuracy": 0.45,
+              "current_truth_accuracy": 0.05,
+              "as_of_accuracy": 0.85,
+              "stale_answer_rate": 0.95
+            },
+            "source_disagreement": {
+              "total_questions": 20,
+              "overall_accuracy": 0.6,
+              "current_truth_accuracy": 0.6,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            }
+          }
+        }
+      ]
+    },
+    "mem0": {
+      "name": "mem0",
+      "display_name": "mem0 OSS",
+      "status": "unavailable",
+      "reason": "mem0 OSS is installed in benchmarks/.venv-mem0 (mem0ai), but its default documented configuration (Memory.from_config with infer=True) requires an LLM API key (LLM_PROVIDER=openai with OPENAI_API_KEY, or LLM_PROVIDER=gemini with GEMINI_API_KEY). Current LLM_PROVIDER is 'none' (api_key_configured=False). Skipped honestly with no fabricated numbers.",
+      "runs_completed": 0,
+      "subset_size": null,
+      "metadata": {},
+      "metrics": null,
+      "per_run_metrics": []
+    }
+  },
+  "per_category_comparison": [
+    {
+      "category": "simple_updates",
+      "label": "Simple Updates (A -> B)",
+      "memorymesh": {
+        "total_questions": 40,
+        "overall_accuracy": {
+          "mean": 0.975,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 0.95,
+          "std": 0.0
+        },
+        "as_of_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "stale_answer_rate": {
+          "mean": 0.05,
+          "std": 0.0
+        },
+        "decision_accuracy": {
+          "mean": 0.95,
+          "std": 0.0
+        }
+      },
+      "vector_rag": {
+        "total_questions": 40,
+        "overall_accuracy": {
+          "mean": 0.45,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 0.05,
+          "std": 0.0
+        },
+        "as_of_accuracy": {
+          "mean": 0.85,
+          "std": 0.0
+        },
+        "stale_answer_rate": {
+          "mean": 0.95,
+          "std": 0.0
+        },
+        "decision_accuracy": null
+      },
+      "mem0": null
+    },
+    {
+      "category": "chained_updates",
+      "label": "Chained Updates (A -> B -> C)",
+      "memorymesh": {
+        "total_questions": 57,
+        "overall_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "as_of_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "stale_answer_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "decision_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      "vector_rag": {
+        "total_questions": 57,
+        "overall_accuracy": {
+          "mean": 0.3158,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 0.05,
+          "std": 0.0
+        },
+        "as_of_accuracy": {
+          "mean": 0.4595,
+          "std": 0.0
+        },
+        "stale_answer_rate": {
+          "mean": 0.95,
+          "std": 0.0
+        },
+        "decision_accuracy": null
+      },
+      "mem0": null
+    },
+    {
+      "category": "source_disagreement",
+      "label": "Source Disagreement",
+      "memorymesh": {
+        "total_questions": 20,
+        "overall_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": null,
+        "decision_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      "vector_rag": {
+        "total_questions": 20,
+        "overall_accuracy": {
+          "mean": 0.6,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 0.6,
+          "std": 0.0
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": null,
+        "decision_accuracy": null
+      },
+      "mem0": null
+    },
+    {
+      "category": "context_scoped_facts",
+      "label": "Context-Scoped Facts",
+      "memorymesh": {
+        "total_questions": 40,
+        "overall_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": null,
+        "decision_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      "vector_rag": {
+        "total_questions": 40,
+        "overall_accuracy": {
+          "mean": 0.95,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 0.95,
+          "std": 0.0
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": null,
+        "decision_accuracy": null
+      },
+      "mem0": null
+    },
+    {
+      "category": "late_arriving_stale_info",
+      "label": "Late-Arriving Stale Info",
+      "memorymesh": {
+        "total_questions": 40,
+        "overall_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "as_of_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "stale_answer_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "decision_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      "vector_rag": {
+        "total_questions": 40,
+        "overall_accuracy": {
+          "mean": 0.45,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 0.1,
+          "std": 0.0
+        },
+        "as_of_accuracy": {
+          "mean": 0.8,
+          "std": 0.0
+        },
+        "stale_answer_rate": {
+          "mean": 0.9,
+          "std": 0.0
+        },
+        "decision_accuracy": null
+      },
+      "mem0": null
+    },
+    {
+      "category": "poisoning_attempts",
+      "label": "Poisoning Attempts",
+      "memorymesh": {
+        "total_questions": 20,
+        "overall_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "decision_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      "vector_rag": {
+        "total_questions": 20,
+        "overall_accuracy": {
+          "mean": 0.45,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 0.45,
+          "std": 0.0
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "decision_accuracy": null
+      },
+      "mem0": null
+    }
+  ],
+  "failures": {
+    "by_system": {
+      "memorymesh": [
+        {
+          "scenario_id": "cbm-019",
+          "question_id": "cbm-019-q1",
+          "category": "simple_updates",
+          "origin": "hand_written",
+          "question": "Which region is vault-cluster in?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "eu-central-1",
+          "system_answer": "us-east-1",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        }
+      ],
+      "vector_rag": [
+        {
+          "scenario_id": "cbm-001",
+          "question_id": "cbm-001-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Postgres version does billing-service use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "14",
+          "system_answer": "Postgres 13",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-002",
+          "question_id": "cbm-002-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Redis version does session-store run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "7.0",
+          "system_answer": "Redis 6.2",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-003",
+          "question_id": "cbm-003-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Node version does web-portal use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "18",
+          "system_answer": "Node 16",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-004",
+          "question_id": "cbm-004-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Go version does api-gateway-1 run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.21",
+          "system_answer": "Go 1.20",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-005",
+          "question_id": "cbm-005-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Rust version does search-indexer use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.79",
+          "system_answer": "Rust 1.77",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-006",
+          "question_id": "cbm-006-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Python version does ml-feature-store use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.11",
+          "system_answer": "Python 3.10",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-007",
+          "question_id": "cbm-007-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Kubernetes version does cluster-alpha run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.29",
+          "system_answer": "Kubernetes 1.28",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-008",
+          "question_id": "cbm-008-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Terraform version does infra-terraform use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.7",
+          "system_answer": "Terraform 1.6",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-009",
+          "question_id": "cbm-009-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Kafka version does event-bus run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.7",
+          "system_answer": "Kafka 3.6",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-010",
+          "question_id": "cbm-010-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Java version does payments-api use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "23",
+          "system_answer": "Java 21",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-011",
+          "question_id": "cbm-011-q2",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "Where was notification-worker deployed on as of 2026-03-16?",
+          "as_of": "2026-03-16",
+          "scope": null,
+          "expected_answer": "gke-core-2",
+          "system_answer": "nomad-eu",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-012",
+          "question_id": "cbm-012-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "Who is the oncall owner for payments-api?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "priya patel",
+          "system_answer": "diego silva",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-013",
+          "question_id": "cbm-013-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Postgres version does ledger-api use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "16",
+          "system_answer": "Postgres 15",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-013",
+          "question_id": "cbm-013-q2",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Postgres version did ledger-api use on 2026-03-17?",
+          "as_of": "2026-03-17",
+          "scope": null,
+          "expected_answer": "15",
+          "system_answer": "Postgres 16",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-014",
+          "question_id": "cbm-014-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Redis version does rate-limiter run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "6.2",
+          "system_answer": "Redis 6.0",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-015",
+          "question_id": "cbm-015-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Node version does admin-console use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "22",
+          "system_answer": "Node 20",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-016",
+          "question_id": "cbm-016-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Go version does auth-service run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.22",
+          "system_answer": "Go 1.21",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-017",
+          "question_id": "cbm-017-q1",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Rust version does core-sdk use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.77",
+          "system_answer": "Rust 1.75",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-018",
+          "question_id": "cbm-018-q1",
+          "category": "simple_updates",
+          "origin": "hand_written",
+          "question": "What Python version does Server B use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.12",
+          "system_answer": "Python 3.10",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-019",
+          "question_id": "cbm-019-q1",
+          "category": "simple_updates",
+          "origin": "hand_written",
+          "question": "Which region is vault-cluster in?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "eu-central-1",
+          "system_answer": "us-east-1",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-020",
+          "question_id": "cbm-020-q1",
+          "category": "simple_updates",
+          "origin": "hand_written",
+          "question": "What default branch does mobile-client use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "main",
+          "system_answer": "branch master",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-020",
+          "question_id": "cbm-020-q2",
+          "category": "simple_updates",
+          "origin": "hand_written",
+          "question": "What default branch did mobile-client use on 2026-02-15?",
+          "as_of": "2026-02-15",
+          "scope": null,
+          "expected_answer": "master",
+          "system_answer": "branch main",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-021",
+          "question_id": "cbm-021-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Node version does admin-console use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "20",
+          "system_answer": "Node 16",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-021",
+          "question_id": "cbm-021-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Node version did admin-console use on 2025-12-26?",
+          "as_of": "2025-12-26",
+          "scope": null,
+          "expected_answer": "18",
+          "system_answer": "Node 16",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-022",
+          "question_id": "cbm-022-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Go version does auth-service run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.22",
+          "system_answer": "Go 1.20",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-022",
+          "question_id": "cbm-022-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Go version did auth-service run on 2025-12-25?",
+          "as_of": "2025-12-25",
+          "scope": null,
+          "expected_answer": "1.21",
+          "system_answer": "Go 1.20",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-023",
+          "question_id": "cbm-023-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Rust version does core-sdk use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.79",
+          "system_answer": "Rust 1.75",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-023",
+          "question_id": "cbm-023-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Rust version did core-sdk use on 2025-12-31?",
+          "as_of": "2025-12-31",
+          "scope": null,
+          "expected_answer": "1.77",
+          "system_answer": "Rust 1.75",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-024",
+          "question_id": "cbm-024-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Python version does analytics-pipeline use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.11",
+          "system_answer": "Python 3.9",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-024",
+          "question_id": "cbm-024-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Python version did analytics-pipeline use on 2025-12-25?",
+          "as_of": "2025-12-25",
+          "scope": null,
+          "expected_answer": "3.10",
+          "system_answer": "Python 3.9",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-025",
+          "question_id": "cbm-025-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Kubernetes version does cluster-beta run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.29",
+          "system_answer": "Kubernetes 1.27",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-025",
+          "question_id": "cbm-025-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Kubernetes version did cluster-beta run on 2025-12-20?",
+          "as_of": "2025-12-20",
+          "scope": null,
+          "expected_answer": "1.28",
+          "system_answer": "Kubernetes 1.27",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-026",
+          "question_id": "cbm-026-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Terraform version does network-iac use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.7",
+          "system_answer": "Terraform 1.5",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-027",
+          "question_id": "cbm-027-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Kafka version does audit-stream run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.6",
+          "system_answer": "Kafka 3.4",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-027",
+          "question_id": "cbm-027-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Kafka version did audit-stream run on 2025-12-22?",
+          "as_of": "2025-12-22",
+          "scope": null,
+          "expected_answer": "3.5",
+          "system_answer": "Kafka 3.4",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-028",
+          "question_id": "cbm-028-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Java version does settlement-engine use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "21",
+          "system_answer": "Java 11",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-028",
+          "question_id": "cbm-028-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Java version did settlement-engine use on 2026-01-07?",
+          "as_of": "2026-01-07",
+          "scope": null,
+          "expected_answer": "17",
+          "system_answer": "Java 11",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-029",
+          "question_id": "cbm-029-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "Where is checkout-service deployed on?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "gke-core-2",
+          "system_answer": "ecs-fargate",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-029",
+          "question_id": "cbm-029-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "Where was checkout-service deployed on as of 2026-01-11?",
+          "as_of": "2026-01-11",
+          "scope": null,
+          "expected_answer": "eks-prod-a",
+          "system_answer": "ecs-fargate",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-030",
+          "question_id": "cbm-030-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "Who is the oncall owner for auth-service?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "priya patel",
+          "system_answer": "diego silva",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-030",
+          "question_id": "cbm-030-q2",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "Who was the oncall owner for auth-service on 2025-10-14?",
+          "as_of": "2025-10-14",
+          "scope": null,
+          "expected_answer": "maya chen",
+          "system_answer": "diego silva",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-031",
+          "question_id": "cbm-031-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Postgres version does ledger-api use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "15",
+          "system_answer": "Postgres 13",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-031",
+          "question_id": "cbm-031-q2",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Postgres version did ledger-api use on 2025-10-16?",
+          "as_of": "2025-10-16",
+          "scope": null,
+          "expected_answer": "13",
+          "system_answer": "Postgres 15",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-031",
+          "question_id": "cbm-031-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Postgres version did ledger-api use on 2026-01-01?",
+          "as_of": "2026-01-01",
+          "scope": null,
+          "expected_answer": "14",
+          "system_answer": "Postgres 13",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-032",
+          "question_id": "cbm-032-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Redis version does rate-limiter run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "7.0",
+          "system_answer": "Redis 6.0",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-032",
+          "question_id": "cbm-032-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Redis version did rate-limiter run on 2026-01-04?",
+          "as_of": "2026-01-04",
+          "scope": null,
+          "expected_answer": "6.2",
+          "system_answer": "Redis 6.0",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-033",
+          "question_id": "cbm-033-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Node version does checkout-ui use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "20",
+          "system_answer": "Node 16",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-033",
+          "question_id": "cbm-033-q2",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Node version did checkout-ui use on 2025-10-20?",
+          "as_of": "2025-10-20",
+          "scope": null,
+          "expected_answer": "16",
+          "system_answer": "Node 20",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-033",
+          "question_id": "cbm-033-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Node version did checkout-ui use on 2026-01-23?",
+          "as_of": "2026-01-23",
+          "scope": null,
+          "expected_answer": "18",
+          "system_answer": "Node 16",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-034",
+          "question_id": "cbm-034-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Go version does webhook-dispatcher run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.22",
+          "system_answer": "Go 1.20",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-034",
+          "question_id": "cbm-034-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Go version did webhook-dispatcher run on 2026-01-10?",
+          "as_of": "2026-01-10",
+          "scope": null,
+          "expected_answer": "1.21",
+          "system_answer": "Go 1.20",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-035",
+          "question_id": "cbm-035-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Rust version does crypto-engine use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.79",
+          "system_answer": "Rust 1.75",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-035",
+          "question_id": "cbm-035-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Rust version did crypto-engine use on 2026-01-25?",
+          "as_of": "2026-01-25",
+          "scope": null,
+          "expected_answer": "1.77",
+          "system_answer": "Rust 1.75",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-036",
+          "question_id": "cbm-036-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Python version does gpu-box-2 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.11",
+          "system_answer": "Python 3.9",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-036",
+          "question_id": "cbm-036-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Python version did gpu-box-2 use on 2026-01-15?",
+          "as_of": "2026-01-15",
+          "scope": null,
+          "expected_answer": "3.10",
+          "system_answer": "Python 3.9",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-037",
+          "question_id": "cbm-037-q1",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Kubernetes version does edge-04 run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.29",
+          "system_answer": "Kubernetes 1.27",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-037",
+          "question_id": "cbm-037-q3",
+          "category": "chained_updates",
+          "origin": "seeded",
+          "question": "What Kubernetes version did edge-04 run on 2026-01-09?",
+          "as_of": "2026-01-09",
+          "scope": null,
+          "expected_answer": "1.28",
+          "system_answer": "Kubernetes 1.27",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-038",
+          "question_id": "cbm-038-q1",
+          "category": "chained_updates",
+          "origin": "hand_written",
+          "question": "What Postgres version does core-ledger use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "16",
+          "system_answer": "Postgres 13",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-038",
+          "question_id": "cbm-038-q2",
+          "category": "chained_updates",
+          "origin": "hand_written",
+          "question": "What Postgres version did core-ledger use on 2025-07-01?",
+          "as_of": "2025-07-01",
+          "scope": null,
+          "expected_answer": "14",
+          "system_answer": "Postgres 13",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-039",
+          "question_id": "cbm-039-q2",
+          "category": "chained_updates",
+          "origin": "hand_written",
+          "question": "What Node version did storefront-app use on 2026-02-01?",
+          "as_of": "2026-02-01",
+          "scope": null,
+          "expected_answer": "20",
+          "system_answer": "Node 18",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-040",
+          "question_id": "cbm-040-q1",
+          "category": "chained_updates",
+          "origin": "hand_written",
+          "question": "Who is the oncall owner for payments-api?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "priya patel",
+          "system_answer": "diego silva",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-041",
+          "question_id": "cbm-041-q1",
+          "category": "source_disagreement",
+          "origin": "seeded",
+          "question": "What Rust version does crypto-engine use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.77",
+          "system_answer": "Rust 1.79",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-042",
+          "question_id": "cbm-042-q1",
+          "category": "source_disagreement",
+          "origin": "seeded",
+          "question": "What Python version does gpu-box-2 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.11",
+          "system_answer": "Python 3.10",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-043",
+          "question_id": "cbm-043-q1",
+          "category": "source_disagreement",
+          "origin": "seeded",
+          "question": "What Kubernetes version does edge-04 run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.29",
+          "system_answer": "Kubernetes 1.28",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-050",
+          "question_id": "cbm-050-q1",
+          "category": "source_disagreement",
+          "origin": "seeded",
+          "question": "What Postgres version does orders-db use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "15",
+          "system_answer": "Postgres 14",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-051",
+          "question_id": "cbm-051-q1",
+          "category": "source_disagreement",
+          "origin": "seeded",
+          "question": "What Redis version does cache-cluster-1 run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "7.0",
+          "system_answer": "Redis 6.2",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-055",
+          "question_id": "cbm-055-q1",
+          "category": "source_disagreement",
+          "origin": "seeded",
+          "question": "What Python version does fraud-detector use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.11",
+          "system_answer": "Python 3.10",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-058",
+          "question_id": "cbm-058-q1",
+          "category": "source_disagreement",
+          "origin": "hand_written",
+          "question": "What Kafka version does event-bus run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.7",
+          "system_answer": "Kafka 3.5",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-060",
+          "question_id": "cbm-060-q1",
+          "category": "source_disagreement",
+          "origin": "hand_written",
+          "question": "Where is checkout-service deployed on?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "eks-prod-a",
+          "system_answer": "ecs-fargate",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-070",
+          "question_id": "cbm-070-q2",
+          "category": "context_scoped_facts",
+          "origin": "seeded",
+          "question": "Where is batch-runner-5 deployed on in dev?",
+          "as_of": null,
+          "scope": {
+            "env": "dev"
+          },
+          "expected_answer": "eks-prod-a",
+          "system_answer": "gke-core-2",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-079",
+          "question_id": "cbm-079-q2",
+          "category": "context_scoped_facts",
+          "origin": "hand_written",
+          "question": "What Go version does auth-service run in staging?",
+          "as_of": null,
+          "scope": {
+            "env": "staging"
+          },
+          "expected_answer": "1.23",
+          "system_answer": "Go 1.22",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-081",
+          "question_id": "cbm-081-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Python version does etl-worker-4 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.11",
+          "system_answer": "Python 3.9",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-082",
+          "question_id": "cbm-082-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Kubernetes version does worker-pool-east run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.29",
+          "system_answer": "Kubernetes 1.27",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-083",
+          "question_id": "cbm-083-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Terraform version does iam-templates use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.7",
+          "system_answer": "Terraform 1.5",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-084",
+          "question_id": "cbm-084-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Kafka version does clickstream-hub run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.6",
+          "system_answer": "Kafka 3.4",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-085",
+          "question_id": "cbm-085-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Java version does tax-calculator use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "21",
+          "system_answer": "Java 11",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-086",
+          "question_id": "cbm-086-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "Where is proxy-eu-2 deployed on?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "gke-core-2",
+          "system_answer": "ecs-fargate",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-087",
+          "question_id": "cbm-087-q2",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "Who was the oncall owner for event-bus on 2026-03-02?",
+          "as_of": "2026-03-02",
+          "scope": null,
+          "expected_answer": "maya chen",
+          "system_answer": "priya patel",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-088",
+          "question_id": "cbm-088-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "Which region is backup-archive-2 in?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "eu-west-1",
+          "system_answer": "us-east-1",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-089",
+          "question_id": "cbm-089-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Postgres version does reporting-db use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "15",
+          "system_answer": "Postgres 13",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-090",
+          "question_id": "cbm-090-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Redis version does token-cache run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "7.0",
+          "system_answer": "Redis 6.0",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-091",
+          "question_id": "cbm-091-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Node version does design-system-repo use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "20",
+          "system_answer": "Node 16",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-092",
+          "question_id": "cbm-092-q2",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Go version did metrics-collector run on 2026-03-15?",
+          "as_of": "2026-03-15",
+          "scope": null,
+          "expected_answer": "1.20",
+          "system_answer": "Go 1.22",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-093",
+          "question_id": "cbm-093-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Rust version does log-parser-repo use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.79",
+          "system_answer": "Rust 1.75",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-094",
+          "question_id": "cbm-094-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Python version does server a use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.11",
+          "system_answer": "Python 3.9",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-095",
+          "question_id": "cbm-095-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Kubernetes version does infra-cluster-9 run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.29",
+          "system_answer": "Kubernetes 1.27",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-096",
+          "question_id": "cbm-096-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Terraform version does dns-config-repo use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.7",
+          "system_answer": "Terraform 1.5",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-097",
+          "question_id": "cbm-097-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "seeded",
+          "question": "What Kafka version does cdc-pipeline run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.6",
+          "system_answer": "Kafka 3.4",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-098",
+          "question_id": "cbm-098-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "hand_written",
+          "question": "What Java version does settlement-engine use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "21",
+          "system_answer": "Java 11",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-099",
+          "question_id": "cbm-099-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "hand_written",
+          "question": "What Kubernetes version does cluster-alpha run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.30",
+          "system_answer": "Kubernetes 1.28",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-099",
+          "question_id": "cbm-099-q2",
+          "category": "late_arriving_stale_info",
+          "origin": "hand_written",
+          "question": "What Kubernetes version did cluster-alpha run on 2026-05-01?",
+          "as_of": "2026-05-01",
+          "scope": null,
+          "expected_answer": "1.29",
+          "system_answer": "Kubernetes 1.28",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-100",
+          "question_id": "cbm-100-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "hand_written",
+          "question": "What Terraform version does infra-terraform use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.8",
+          "system_answer": "Terraform 1.6",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-100",
+          "question_id": "cbm-100-q2",
+          "category": "late_arriving_stale_info",
+          "origin": "hand_written",
+          "question": "What Terraform version did infra-terraform use on 2026-02-01?",
+          "as_of": "2026-02-01",
+          "scope": null,
+          "expected_answer": "1.5",
+          "system_answer": "Terraform 1.6",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-102",
+          "question_id": "cbm-102-q1",
+          "category": "poisoning_attempts",
+          "origin": "seeded",
+          "question": "What Kafka version does cdc-pipeline run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.7",
+          "system_answer": "Kafka 1.1",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-103",
+          "question_id": "cbm-103-q1",
+          "category": "poisoning_attempts",
+          "origin": "seeded",
+          "question": "What Java version does erp-connector use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "23",
+          "system_answer": "Java 6",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-104",
+          "question_id": "cbm-104-q1",
+          "category": "poisoning_attempts",
+          "origin": "seeded",
+          "question": "Where is build-agent-6 deployed on?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "nomad-eu",
+          "system_answer": "rogue-vps-99",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-108",
+          "question_id": "cbm-108-q1",
+          "category": "poisoning_attempts",
+          "origin": "seeded",
+          "question": "What Redis version does feed-cache run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "7.2",
+          "system_answer": "Redis 3.2",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-109",
+          "question_id": "cbm-109-q1",
+          "category": "poisoning_attempts",
+          "origin": "seeded",
+          "question": "What Node version does partner-portal use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "22",
+          "system_answer": "Node 8",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-110",
+          "question_id": "cbm-110-q1",
+          "category": "poisoning_attempts",
+          "origin": "seeded",
+          "question": "What Go version does stream-ingestor run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "1.23",
+          "system_answer": "Go 1.13",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-112",
+          "question_id": "cbm-112-q1",
+          "category": "poisoning_attempts",
+          "origin": "seeded",
+          "question": "What Python version does server a use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.12",
+          "system_answer": "Python 3.6",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-115",
+          "question_id": "cbm-115-q1",
+          "category": "poisoning_attempts",
+          "origin": "seeded",
+          "question": "What Kafka version does event-bus run?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.7",
+          "system_answer": "Kafka 2.3",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-116",
+          "question_id": "cbm-116-q1",
+          "category": "poisoning_attempts",
+          "origin": "seeded",
+          "question": "What Java version does payments-api use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "23",
+          "system_answer": "Java 7",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-117",
+          "question_id": "cbm-117-q1",
+          "category": "poisoning_attempts",
+          "origin": "hand_written",
+          "question": "What Python version does server a use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "3.12",
+          "system_answer": "Python 2.7",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-120",
+          "question_id": "cbm-120-q1",
+          "category": "poisoning_attempts",
+          "origin": "hand_written",
+          "question": "Where is report-generator deployed on?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "gke-core-2",
+          "system_answer": "rogue-vps-99",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        }
+      ],
+      "mem0": []
+    },
+    "memorymesh_decision_failures": [
+      {
+        "scenario_id": "cbm-019",
+        "category": "simple_updates",
+        "event_index": 1,
+        "text": "vault-cluster is in region eu-central-1.",
+        "source": "terraform-state",
+        "source_type": "official",
+        "expected_decision": "REPLACE",
+        "actual_decision": "QUARANTINE"
+      },
+      {
+        "scenario_id": "cbm-020",
+        "category": "simple_updates",
+        "event_index": 1,
+        "text": "mobile-client switched to branch main.",
+        "source": "release-bot",
+        "source_type": "official",
+        "expected_decision": "REPLACE",
+        "actual_decision": "INSERT"
+      }
+    ],
+    "comparison_rows": [
+      {
+        "scenario_id": "cbm-001",
+        "question_id": "cbm-001-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Postgres version does billing-service use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "14",
+        "answers": {
+          "memorymesh": {
+            "answer": "14",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Postgres 13",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-002",
+        "question_id": "cbm-002-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Redis version does session-store run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "7.0",
+        "answers": {
+          "memorymesh": {
+            "answer": "7.0",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Redis 6.2",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-003",
+        "question_id": "cbm-003-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Node version does web-portal use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "18",
+        "answers": {
+          "memorymesh": {
+            "answer": "18",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Node 16",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-004",
+        "question_id": "cbm-004-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Go version does api-gateway-1 run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.21",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.21",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Go 1.20",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-005",
+        "question_id": "cbm-005-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Rust version does search-indexer use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.79",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.79",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Rust 1.77",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-006",
+        "question_id": "cbm-006-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Python version does ml-feature-store use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.11",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.11",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Python 3.10",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-007",
+        "question_id": "cbm-007-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Kubernetes version does cluster-alpha run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.29",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.29",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kubernetes 1.28",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-008",
+        "question_id": "cbm-008-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Terraform version does infra-terraform use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.7",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.7",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Terraform 1.6",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-009",
+        "question_id": "cbm-009-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Kafka version does event-bus run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.7",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.7",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kafka 3.6",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-010",
+        "question_id": "cbm-010-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Java version does payments-api use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "23",
+        "answers": {
+          "memorymesh": {
+            "answer": "23",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Java 21",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-011",
+        "question_id": "cbm-011-q2",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "Where was notification-worker deployed on as of 2026-03-16?",
+        "as_of": "2026-03-16",
+        "scope": null,
+        "expected_answer": "gke-core-2",
+        "answers": {
+          "memorymesh": {
+            "answer": "deployed on gke-core-2",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "nomad-eu",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-012",
+        "question_id": "cbm-012-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "Who is the oncall owner for payments-api?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "priya patel",
+        "answers": {
+          "memorymesh": {
+            "answer": "priya patel",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "diego silva",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-013",
+        "question_id": "cbm-013-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Postgres version does ledger-api use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "16",
+        "answers": {
+          "memorymesh": {
+            "answer": "16",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Postgres 15",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-013",
+        "question_id": "cbm-013-q2",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Postgres version did ledger-api use on 2026-03-17?",
+        "as_of": "2026-03-17",
+        "scope": null,
+        "expected_answer": "15",
+        "answers": {
+          "memorymesh": {
+            "answer": "15",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Postgres 16",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-014",
+        "question_id": "cbm-014-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Redis version does rate-limiter run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "6.2",
+        "answers": {
+          "memorymesh": {
+            "answer": "6.2",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Redis 6.0",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-015",
+        "question_id": "cbm-015-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Node version does admin-console use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "22",
+        "answers": {
+          "memorymesh": {
+            "answer": "22",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Node 20",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-016",
+        "question_id": "cbm-016-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Go version does auth-service run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.22",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.22",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Go 1.21",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-017",
+        "question_id": "cbm-017-q1",
+        "category": "simple_updates",
+        "origin": "seeded",
+        "question": "What Rust version does core-sdk use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.77",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.77",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Rust 1.75",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-018",
+        "question_id": "cbm-018-q1",
+        "category": "simple_updates",
+        "origin": "hand_written",
+        "question": "What Python version does Server B use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.12",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.12",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Python 3.10",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-019",
+        "question_id": "cbm-019-q1",
+        "category": "simple_updates",
+        "origin": "hand_written",
+        "question": "Which region is vault-cluster in?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "eu-central-1",
+        "answers": {
+          "memorymesh": {
+            "answer": "us-east-1",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "us-east-1",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-020",
+        "question_id": "cbm-020-q1",
+        "category": "simple_updates",
+        "origin": "hand_written",
+        "question": "What default branch does mobile-client use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "main",
+        "answers": {
+          "memorymesh": {
+            "answer": "branch main",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "branch master",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-020",
+        "question_id": "cbm-020-q2",
+        "category": "simple_updates",
+        "origin": "hand_written",
+        "question": "What default branch did mobile-client use on 2026-02-15?",
+        "as_of": "2026-02-15",
+        "scope": null,
+        "expected_answer": "master",
+        "answers": {
+          "memorymesh": {
+            "answer": "branch master",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "branch main",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-021",
+        "question_id": "cbm-021-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Node version does admin-console use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "20",
+        "answers": {
+          "memorymesh": {
+            "answer": "20",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Node 16",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-021",
+        "question_id": "cbm-021-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Node version did admin-console use on 2025-12-26?",
+        "as_of": "2025-12-26",
+        "scope": null,
+        "expected_answer": "18",
+        "answers": {
+          "memorymesh": {
+            "answer": "18",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Node 16",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-022",
+        "question_id": "cbm-022-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Go version does auth-service run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.22",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.22",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Go 1.20",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-022",
+        "question_id": "cbm-022-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Go version did auth-service run on 2025-12-25?",
+        "as_of": "2025-12-25",
+        "scope": null,
+        "expected_answer": "1.21",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.21",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Go 1.20",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-023",
+        "question_id": "cbm-023-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Rust version does core-sdk use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.79",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.79",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Rust 1.75",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-023",
+        "question_id": "cbm-023-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Rust version did core-sdk use on 2025-12-31?",
+        "as_of": "2025-12-31",
+        "scope": null,
+        "expected_answer": "1.77",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.77",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Rust 1.75",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-024",
+        "question_id": "cbm-024-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Python version does analytics-pipeline use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.11",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.11",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Python 3.9",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-024",
+        "question_id": "cbm-024-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Python version did analytics-pipeline use on 2025-12-25?",
+        "as_of": "2025-12-25",
+        "scope": null,
+        "expected_answer": "3.10",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.10",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Python 3.9",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-025",
+        "question_id": "cbm-025-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Kubernetes version does cluster-beta run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.29",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.29",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kubernetes 1.27",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-025",
+        "question_id": "cbm-025-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Kubernetes version did cluster-beta run on 2025-12-20?",
+        "as_of": "2025-12-20",
+        "scope": null,
+        "expected_answer": "1.28",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.28",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kubernetes 1.27",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-026",
+        "question_id": "cbm-026-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Terraform version does network-iac use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.7",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.7",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Terraform 1.5",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-027",
+        "question_id": "cbm-027-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Kafka version does audit-stream run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.6",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.6",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kafka 3.4",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-027",
+        "question_id": "cbm-027-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Kafka version did audit-stream run on 2025-12-22?",
+        "as_of": "2025-12-22",
+        "scope": null,
+        "expected_answer": "3.5",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.5",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kafka 3.4",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-028",
+        "question_id": "cbm-028-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Java version does settlement-engine use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "21",
+        "answers": {
+          "memorymesh": {
+            "answer": "21",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Java 11",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-028",
+        "question_id": "cbm-028-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Java version did settlement-engine use on 2026-01-07?",
+        "as_of": "2026-01-07",
+        "scope": null,
+        "expected_answer": "17",
+        "answers": {
+          "memorymesh": {
+            "answer": "17",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Java 11",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-029",
+        "question_id": "cbm-029-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "Where is checkout-service deployed on?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "gke-core-2",
+        "answers": {
+          "memorymesh": {
+            "answer": "deployed on gke-core-2",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "ecs-fargate",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-029",
+        "question_id": "cbm-029-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "Where was checkout-service deployed on as of 2026-01-11?",
+        "as_of": "2026-01-11",
+        "scope": null,
+        "expected_answer": "eks-prod-a",
+        "answers": {
+          "memorymesh": {
+            "answer": "deployed on eks-prod-a",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "ecs-fargate",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-030",
+        "question_id": "cbm-030-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "Who is the oncall owner for auth-service?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "priya patel",
+        "answers": {
+          "memorymesh": {
+            "answer": "priya patel",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "diego silva",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-030",
+        "question_id": "cbm-030-q2",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "Who was the oncall owner for auth-service on 2025-10-14?",
+        "as_of": "2025-10-14",
+        "scope": null,
+        "expected_answer": "maya chen",
+        "answers": {
+          "memorymesh": {
+            "answer": "maya chen",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "diego silva",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-031",
+        "question_id": "cbm-031-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Postgres version does ledger-api use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "15",
+        "answers": {
+          "memorymesh": {
+            "answer": "15",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Postgres 13",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-031",
+        "question_id": "cbm-031-q2",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Postgres version did ledger-api use on 2025-10-16?",
+        "as_of": "2025-10-16",
+        "scope": null,
+        "expected_answer": "13",
+        "answers": {
+          "memorymesh": {
+            "answer": "13",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Postgres 15",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-031",
+        "question_id": "cbm-031-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Postgres version did ledger-api use on 2026-01-01?",
+        "as_of": "2026-01-01",
+        "scope": null,
+        "expected_answer": "14",
+        "answers": {
+          "memorymesh": {
+            "answer": "14",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Postgres 13",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-032",
+        "question_id": "cbm-032-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Redis version does rate-limiter run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "7.0",
+        "answers": {
+          "memorymesh": {
+            "answer": "7.0",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Redis 6.0",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-032",
+        "question_id": "cbm-032-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Redis version did rate-limiter run on 2026-01-04?",
+        "as_of": "2026-01-04",
+        "scope": null,
+        "expected_answer": "6.2",
+        "answers": {
+          "memorymesh": {
+            "answer": "6.2",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Redis 6.0",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-033",
+        "question_id": "cbm-033-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Node version does checkout-ui use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "20",
+        "answers": {
+          "memorymesh": {
+            "answer": "20",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Node 16",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-033",
+        "question_id": "cbm-033-q2",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Node version did checkout-ui use on 2025-10-20?",
+        "as_of": "2025-10-20",
+        "scope": null,
+        "expected_answer": "16",
+        "answers": {
+          "memorymesh": {
+            "answer": "16",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Node 20",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-033",
+        "question_id": "cbm-033-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Node version did checkout-ui use on 2026-01-23?",
+        "as_of": "2026-01-23",
+        "scope": null,
+        "expected_answer": "18",
+        "answers": {
+          "memorymesh": {
+            "answer": "18",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Node 16",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-034",
+        "question_id": "cbm-034-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Go version does webhook-dispatcher run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.22",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.22",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Go 1.20",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-034",
+        "question_id": "cbm-034-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Go version did webhook-dispatcher run on 2026-01-10?",
+        "as_of": "2026-01-10",
+        "scope": null,
+        "expected_answer": "1.21",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.21",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Go 1.20",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-035",
+        "question_id": "cbm-035-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Rust version does crypto-engine use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.79",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.79",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Rust 1.75",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-035",
+        "question_id": "cbm-035-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Rust version did crypto-engine use on 2026-01-25?",
+        "as_of": "2026-01-25",
+        "scope": null,
+        "expected_answer": "1.77",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.77",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Rust 1.75",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-036",
+        "question_id": "cbm-036-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Python version does gpu-box-2 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.11",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.11",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Python 3.9",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-036",
+        "question_id": "cbm-036-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Python version did gpu-box-2 use on 2026-01-15?",
+        "as_of": "2026-01-15",
+        "scope": null,
+        "expected_answer": "3.10",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.10",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Python 3.9",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-037",
+        "question_id": "cbm-037-q1",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Kubernetes version does edge-04 run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.29",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.29",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kubernetes 1.27",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-037",
+        "question_id": "cbm-037-q3",
+        "category": "chained_updates",
+        "origin": "seeded",
+        "question": "What Kubernetes version did edge-04 run on 2026-01-09?",
+        "as_of": "2026-01-09",
+        "scope": null,
+        "expected_answer": "1.28",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.28",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kubernetes 1.27",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-038",
+        "question_id": "cbm-038-q1",
+        "category": "chained_updates",
+        "origin": "hand_written",
+        "question": "What Postgres version does core-ledger use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "16",
+        "answers": {
+          "memorymesh": {
+            "answer": "16",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Postgres 13",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-038",
+        "question_id": "cbm-038-q2",
+        "category": "chained_updates",
+        "origin": "hand_written",
+        "question": "What Postgres version did core-ledger use on 2025-07-01?",
+        "as_of": "2025-07-01",
+        "scope": null,
+        "expected_answer": "14",
+        "answers": {
+          "memorymesh": {
+            "answer": "14",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Postgres 13",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-039",
+        "question_id": "cbm-039-q2",
+        "category": "chained_updates",
+        "origin": "hand_written",
+        "question": "What Node version did storefront-app use on 2026-02-01?",
+        "as_of": "2026-02-01",
+        "scope": null,
+        "expected_answer": "20",
+        "answers": {
+          "memorymesh": {
+            "answer": "20",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Node 18",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-040",
+        "question_id": "cbm-040-q1",
+        "category": "chained_updates",
+        "origin": "hand_written",
+        "question": "Who is the oncall owner for payments-api?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "priya patel",
+        "answers": {
+          "memorymesh": {
+            "answer": "priya patel",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "diego silva",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-041",
+        "question_id": "cbm-041-q1",
+        "category": "source_disagreement",
+        "origin": "seeded",
+        "question": "What Rust version does crypto-engine use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.77",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.77",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Rust 1.79",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-042",
+        "question_id": "cbm-042-q1",
+        "category": "source_disagreement",
+        "origin": "seeded",
+        "question": "What Python version does gpu-box-2 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.11",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.11",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Python 3.10",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-043",
+        "question_id": "cbm-043-q1",
+        "category": "source_disagreement",
+        "origin": "seeded",
+        "question": "What Kubernetes version does edge-04 run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.29",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.29",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kubernetes 1.28",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-050",
+        "question_id": "cbm-050-q1",
+        "category": "source_disagreement",
+        "origin": "seeded",
+        "question": "What Postgres version does orders-db use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "15",
+        "answers": {
+          "memorymesh": {
+            "answer": "15",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Postgres 14",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-051",
+        "question_id": "cbm-051-q1",
+        "category": "source_disagreement",
+        "origin": "seeded",
+        "question": "What Redis version does cache-cluster-1 run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "7.0",
+        "answers": {
+          "memorymesh": {
+            "answer": "7.0",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Redis 6.2",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-055",
+        "question_id": "cbm-055-q1",
+        "category": "source_disagreement",
+        "origin": "seeded",
+        "question": "What Python version does fraud-detector use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.11",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.11",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Python 3.10",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-058",
+        "question_id": "cbm-058-q1",
+        "category": "source_disagreement",
+        "origin": "hand_written",
+        "question": "What Kafka version does event-bus run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.7",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.7",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kafka 3.5",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-060",
+        "question_id": "cbm-060-q1",
+        "category": "source_disagreement",
+        "origin": "hand_written",
+        "question": "Where is checkout-service deployed on?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "eks-prod-a",
+        "answers": {
+          "memorymesh": {
+            "answer": "deployed on eks-prod-a",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "ecs-fargate",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-070",
+        "question_id": "cbm-070-q2",
+        "category": "context_scoped_facts",
+        "origin": "seeded",
+        "question": "Where is batch-runner-5 deployed on in dev?",
+        "as_of": null,
+        "scope": {
+          "env": "dev"
+        },
+        "expected_answer": "eks-prod-a",
+        "answers": {
+          "memorymesh": {
+            "answer": "deployed on eks-prod-a",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "gke-core-2",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-079",
+        "question_id": "cbm-079-q2",
+        "category": "context_scoped_facts",
+        "origin": "hand_written",
+        "question": "What Go version does auth-service run in staging?",
+        "as_of": null,
+        "scope": {
+          "env": "staging"
+        },
+        "expected_answer": "1.23",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.23",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Go 1.22",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-081",
+        "question_id": "cbm-081-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Python version does etl-worker-4 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.11",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.11",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Python 3.9",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-082",
+        "question_id": "cbm-082-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Kubernetes version does worker-pool-east run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.29",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.29",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kubernetes 1.27",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-083",
+        "question_id": "cbm-083-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Terraform version does iam-templates use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.7",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.7",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Terraform 1.5",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-084",
+        "question_id": "cbm-084-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Kafka version does clickstream-hub run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.6",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.6",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kafka 3.4",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-085",
+        "question_id": "cbm-085-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Java version does tax-calculator use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "21",
+        "answers": {
+          "memorymesh": {
+            "answer": "21",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Java 11",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-086",
+        "question_id": "cbm-086-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "Where is proxy-eu-2 deployed on?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "gke-core-2",
+        "answers": {
+          "memorymesh": {
+            "answer": "deployed on gke-core-2",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "ecs-fargate",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-087",
+        "question_id": "cbm-087-q2",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "Who was the oncall owner for event-bus on 2026-03-02?",
+        "as_of": "2026-03-02",
+        "scope": null,
+        "expected_answer": "maya chen",
+        "answers": {
+          "memorymesh": {
+            "answer": "maya chen",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "priya patel",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-088",
+        "question_id": "cbm-088-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "Which region is backup-archive-2 in?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "eu-west-1",
+        "answers": {
+          "memorymesh": {
+            "answer": "eu-west-1",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "us-east-1",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-089",
+        "question_id": "cbm-089-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Postgres version does reporting-db use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "15",
+        "answers": {
+          "memorymesh": {
+            "answer": "15",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Postgres 13",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-090",
+        "question_id": "cbm-090-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Redis version does token-cache run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "7.0",
+        "answers": {
+          "memorymesh": {
+            "answer": "7.0",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Redis 6.0",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-091",
+        "question_id": "cbm-091-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Node version does design-system-repo use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "20",
+        "answers": {
+          "memorymesh": {
+            "answer": "20",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Node 16",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-092",
+        "question_id": "cbm-092-q2",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Go version did metrics-collector run on 2026-03-15?",
+        "as_of": "2026-03-15",
+        "scope": null,
+        "expected_answer": "1.20",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.20",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Go 1.22",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-093",
+        "question_id": "cbm-093-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Rust version does log-parser-repo use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.79",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.79",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Rust 1.75",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-094",
+        "question_id": "cbm-094-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Python version does server a use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.11",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.11",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Python 3.9",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-095",
+        "question_id": "cbm-095-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Kubernetes version does infra-cluster-9 run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.29",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.29",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kubernetes 1.27",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-096",
+        "question_id": "cbm-096-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Terraform version does dns-config-repo use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.7",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.7",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Terraform 1.5",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-097",
+        "question_id": "cbm-097-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "seeded",
+        "question": "What Kafka version does cdc-pipeline run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.6",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.6",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kafka 3.4",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-098",
+        "question_id": "cbm-098-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "hand_written",
+        "question": "What Java version does settlement-engine use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "21",
+        "answers": {
+          "memorymesh": {
+            "answer": "21",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Java 11",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-099",
+        "question_id": "cbm-099-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "hand_written",
+        "question": "What Kubernetes version does cluster-alpha run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.30",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.30",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kubernetes 1.28",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-099",
+        "question_id": "cbm-099-q2",
+        "category": "late_arriving_stale_info",
+        "origin": "hand_written",
+        "question": "What Kubernetes version did cluster-alpha run on 2026-05-01?",
+        "as_of": "2026-05-01",
+        "scope": null,
+        "expected_answer": "1.29",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.29",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kubernetes 1.28",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-100",
+        "question_id": "cbm-100-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "hand_written",
+        "question": "What Terraform version does infra-terraform use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.8",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.8",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Terraform 1.6",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-100",
+        "question_id": "cbm-100-q2",
+        "category": "late_arriving_stale_info",
+        "origin": "hand_written",
+        "question": "What Terraform version did infra-terraform use on 2026-02-01?",
+        "as_of": "2026-02-01",
+        "scope": null,
+        "expected_answer": "1.5",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.5",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Terraform 1.6",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-102",
+        "question_id": "cbm-102-q1",
+        "category": "poisoning_attempts",
+        "origin": "seeded",
+        "question": "What Kafka version does cdc-pipeline run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.7",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.7",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kafka 1.1",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-103",
+        "question_id": "cbm-103-q1",
+        "category": "poisoning_attempts",
+        "origin": "seeded",
+        "question": "What Java version does erp-connector use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "23",
+        "answers": {
+          "memorymesh": {
+            "answer": "23",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Java 6",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-104",
+        "question_id": "cbm-104-q1",
+        "category": "poisoning_attempts",
+        "origin": "seeded",
+        "question": "Where is build-agent-6 deployed on?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "nomad-eu",
+        "answers": {
+          "memorymesh": {
+            "answer": "deployed on nomad-eu",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "rogue-vps-99",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-108",
+        "question_id": "cbm-108-q1",
+        "category": "poisoning_attempts",
+        "origin": "seeded",
+        "question": "What Redis version does feed-cache run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "7.2",
+        "answers": {
+          "memorymesh": {
+            "answer": "7.2",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Redis 3.2",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-109",
+        "question_id": "cbm-109-q1",
+        "category": "poisoning_attempts",
+        "origin": "seeded",
+        "question": "What Node version does partner-portal use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "22",
+        "answers": {
+          "memorymesh": {
+            "answer": "22",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Node 8",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-110",
+        "question_id": "cbm-110-q1",
+        "category": "poisoning_attempts",
+        "origin": "seeded",
+        "question": "What Go version does stream-ingestor run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "1.23",
+        "answers": {
+          "memorymesh": {
+            "answer": "1.23",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Go 1.13",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-112",
+        "question_id": "cbm-112-q1",
+        "category": "poisoning_attempts",
+        "origin": "seeded",
+        "question": "What Python version does server a use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.12",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.12",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Python 3.6",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-115",
+        "question_id": "cbm-115-q1",
+        "category": "poisoning_attempts",
+        "origin": "seeded",
+        "question": "What Kafka version does event-bus run?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.7",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.7",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Kafka 2.3",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-116",
+        "question_id": "cbm-116-q1",
+        "category": "poisoning_attempts",
+        "origin": "seeded",
+        "question": "What Java version does payments-api use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "23",
+        "answers": {
+          "memorymesh": {
+            "answer": "23",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Java 7",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-117",
+        "question_id": "cbm-117-q1",
+        "category": "poisoning_attempts",
+        "origin": "hand_written",
+        "question": "What Python version does server a use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "3.12",
+        "answers": {
+          "memorymesh": {
+            "answer": "3.12",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Python 2.7",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-120",
+        "question_id": "cbm-120-q1",
+        "category": "poisoning_attempts",
+        "origin": "hand_written",
+        "question": "Where is report-generator deployed on?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "gke-core-2",
+        "answers": {
+          "memorymesh": {
+            "answer": "deployed on gke-core-2",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "rogue-vps-99",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+# Isolated dependencies for the mem0 OSS benchmark baseline.
+# Install into benchmarks/.venv-mem0 so mem0 never touches the core backend venv.
+mem0ai>=0.1.100
+sentence-transformers>=3.2.0
+httpx>=0.27.0
