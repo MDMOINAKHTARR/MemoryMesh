@@ -6,16 +6,25 @@ import {
   FlaskConical,
   GitBranch,
   Inbox,
+  Radio,
   Scale,
   ShieldCheck,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
-import { Badge } from "@/components/ui/badge";
-import { API_BASE_URL, fetchHealth } from "@/lib/api";
+import { ToastContainer } from "@/components/ToastContainer";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useDecisionStream } from "@/hooks/useDecisionStream";
+import { API_BASE_URL, fetchHealth, fetchMeta, fetchReviewQueue } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { ConfidencePage } from "@/pages/ConfidencePage";
+import { DecisionLogPage } from "@/pages/DecisionLogPage";
+import { LiveGraphPage } from "@/pages/LiveGraphPage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { PlaygroundPage } from "@/pages/PlaygroundPage";
+import { ReviewQueuePage } from "@/pages/ReviewQueuePage";
+import { SourcesTrustPage } from "@/pages/SourcesTrustPage";
+import { TimeTravelPage } from "@/pages/TimeTravelPage";
 import { useUIStore, type NavPageId } from "@/store/uiStore";
 
 interface NavItem {
@@ -51,7 +60,7 @@ const NAV_ITEMS: NavItem[] = [
     code: "03",
     label: "Decision Log",
     description:
-      "Auditable log of every REPLACE, MODIFY, COEXIST, REJECT, REINFORCE, and QUARANTINE decision.",
+      "Auditable log of every memory decision with scores, margins, filters, and graph focus.",
     endpoints: ["GET /decisions", "GET /claims/{id}/history"],
     icon: Scale,
   },
@@ -103,7 +112,12 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export function AppShell() {
-  const { activePage, setActivePage } = useUIStore();
+  useDecisionStream();
+
+  const activePage = useUIStore((s) => s.activePage);
+  const setActivePage = useUIStore((s) => s.setActivePage);
+  const sseStatus = useUIStore((s) => s.sseStatus);
+
   const healthQuery = useQuery({
     queryKey: ["health"],
     queryFn: fetchHealth,
@@ -111,14 +125,95 @@ export function AppShell() {
     retry: 1,
   });
 
+  const metaQuery = useQuery({
+    queryKey: ["meta"],
+    queryFn: fetchMeta,
+    staleTime: 60_000,
+    retry: 2,
+  });
+
+  const reviewQuery = useQuery({
+    queryKey: ["review"],
+    queryFn: fetchReviewQueue,
+    retry: 1,
+  });
+
+  const openReviewCount = reviewQuery.data?.length ?? 0;
+
   const currentNav =
     NAV_ITEMS.find((item) => item.id === activePage) ?? NAV_ITEMS[0];
 
   const isHealthy = healthQuery.data?.status === "ok";
 
+  const metaDrivenPages = new Set<NavPageId>([
+    "live-graph",
+    "time-travel",
+    "decision-log",
+    "review-queue",
+    "sources-trust",
+    "confidence",
+  ]);
+
+  const renderMainContent = () => {
+    if (metaDrivenPages.has(activePage)) {
+      if (metaQuery.isLoading) {
+        return (
+          <div className="flex h-full flex-col gap-4 p-6">
+            <Skeleton className="h-8 w-64" />
+            <Skeleton className="h-full w-full" />
+          </div>
+        );
+      }
+      if (metaQuery.isError || !metaQuery.data) {
+        return (
+          <div className="flex h-full items-center justify-center p-6">
+            <div className="max-w-md rounded-md border border-[color:var(--status-rejected)]/50 bg-card p-5 text-center text-xs">
+              <p className="font-semibold text-[color:var(--status-rejected)]">
+                Could not load metadata from GET /meta
+              </p>
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Ensure the MemoryMesh backend is running at {API_BASE_URL}.
+              </p>
+            </div>
+          </div>
+        );
+      }
+      if (activePage === "live-graph") {
+        return <LiveGraphPage meta={metaQuery.data} />;
+      }
+      if (activePage === "time-travel") {
+        return <TimeTravelPage meta={metaQuery.data} />;
+      }
+      if (activePage === "decision-log") {
+        return <DecisionLogPage meta={metaQuery.data} />;
+      }
+      if (activePage === "review-queue") {
+        return <ReviewQueuePage meta={metaQuery.data} />;
+      }
+      if (activePage === "sources-trust") {
+        return <SourcesTrustPage meta={metaQuery.data} />;
+      }
+      return <ConfidencePage meta={metaQuery.data} />;
+    }
+
+    if (activePage === "playground") {
+      return <PlaygroundPage />;
+    }
+
+    return (
+      <PlaceholderPage
+        title={currentNav.label}
+        code={currentNav.code}
+        description={currentNav.description}
+        endpoints={currentNav.endpoints}
+        health={healthQuery.data}
+      />
+    );
+  };
+
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground">
-      <aside className="flex w-64 shrink-0 flex-col border-r border-border bg-card">
+      <aside className="flex w-52 shrink-0 flex-col border-r border-border bg-card lg:w-60">
         <div className="border-b border-border px-4 py-4">
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold tracking-wider text-foreground">
@@ -143,7 +238,7 @@ export function AppShell() {
                 type="button"
                 onClick={() => setActivePage(item.id)}
                 className={cn(
-                  "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs transition-colors",
+                  "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
                   isActive
                     ? "border border-[color:var(--status-current)]/40 bg-[color:var(--status-current-bg)] text-foreground"
                     : "border border-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -158,29 +253,53 @@ export function AppShell() {
                   )}
                 />
                 <span className="flex-1 truncate">{item.label}</span>
-                <span className="text-[10px] text-muted-foreground">
-                  {item.code}
-                </span>
+                {item.id === "review-queue" && openReviewCount > 0 ? (
+                  <span className="rounded bg-[color:var(--status-quarantined)] px-1.5 py-0.5 text-[9px] font-bold text-background">
+                    {openReviewCount}
+                  </span>
+                ) : (
+                  <span className="text-[10px] text-muted-foreground">
+                    {item.code}
+                  </span>
+                )}
               </button>
             );
           })}
         </nav>
 
+        {/* Dynamic Status Legend loaded strictly from GET /meta */}
         <div className="border-t border-border p-3">
           <p className="mb-2 text-[10px] uppercase tracking-wider text-muted-foreground">
             Status Legend
           </p>
-          <div className="flex flex-wrap gap-1.5">
-            <Badge variant="current">CURRENT</Badge>
-            <Badge variant="historical">HISTORICAL</Badge>
-            <Badge variant="quarantined">QUARANTINED</Badge>
-            <Badge variant="rejected">REJECTED</Badge>
-          </div>
+          {metaQuery.data ? (
+            <div className="flex flex-wrap gap-1.5">
+              {metaQuery.data.statuses.map((st) => {
+                const color = metaQuery.data.status_colors[st] ?? "#64748b";
+                const label = metaQuery.data.status_labels[st] ?? st;
+                return (
+                  <span
+                    key={st}
+                    style={{
+                      color,
+                      borderColor: `${color}66`,
+                      backgroundColor: `${color}1c`,
+                    }}
+                    className="inline-flex items-center rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider"
+                  >
+                    {label}
+                  </span>
+                );
+              })}
+            </div>
+          ) : (
+            <Skeleton className="h-8 w-full" />
+          )}
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center justify-between border-b border-border bg-card/60 px-6">
+        <header className="flex h-12 shrink-0 items-center justify-between border-b border-border bg-card/60 px-5">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="uppercase tracking-wider text-foreground">
               {currentNav.label}
@@ -188,26 +307,35 @@ export function AppShell() {
             <span>/</span>
             <span>SNH-AI-03 DOSSIER</span>
           </div>
-          <div className="text-[11px] text-muted-foreground">
-            API: <span className="text-foreground">{API_BASE_URL}</span>
+          <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <Radio
+                className={cn(
+                  "h-3 w-3",
+                  sseStatus === "live"
+                    ? "text-[color:var(--status-current)]"
+                    : "text-[color:var(--status-quarantined)]"
+                )}
+              />
+              <span>SSE: {sseStatus.toUpperCase()}</span>
+            </span>
+            <span>|</span>
+            <span>
+              API: <span className="text-foreground">{API_BASE_URL}</span>
+            </span>
           </div>
         </header>
 
-        <main className="dossier-grid min-h-0 flex-1 overflow-auto">
-          {activePage === "playground" ? (
-            <PlaygroundPage />
-          ) : (
-            <PlaceholderPage
-              title={currentNav.label}
-              code={currentNav.code}
-              description={currentNav.description}
-              endpoints={currentNav.endpoints}
-              health={healthQuery.data}
-            />
+        <main
+          className={cn(
+            "dossier-grid min-h-0 flex-1",
+            activePage === "playground" ? "overflow-auto" : "overflow-hidden"
           )}
+        >
+          {renderMainContent()}
         </main>
 
-        <footer className="flex h-9 shrink-0 items-center justify-between border-t border-border bg-card px-6 text-[11px]">
+        <footer className="flex h-9 shrink-0 items-center justify-between border-t border-border bg-card px-5 text-[11px]">
           <div className="flex items-center gap-2">
             <span
               className={cn(
@@ -250,6 +378,8 @@ export function AppShell() {
           </div>
         </footer>
       </div>
+
+      <ToastContainer />
     </div>
   );
 }

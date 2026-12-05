@@ -135,13 +135,13 @@ class OpenConflict:
     def from_dict(cls, data: dict[str, Any]) -> OpenConflict:
         """Construct an OpenConflict from GET /query open_conflicts entry."""
         return cls(
-            claim_id=str(data.get("claim_id", "")),
+            claim_id=str(data.get("claim_id", data.get("new_claim_id", ""))),
             subject=str(data.get("subject", "")),
             predicate=str(data.get("predicate", "")),
-            object=str(data.get("object", "")),
+            object=str(data.get("object", data.get("new_object", ""))),
             status=str(data.get("status", "QUARANTINED")),
-            source_id=str(data.get("source_id", "")),
-            review_item_id=data.get("review_item_id"),
+            source_id=str(data.get("source_id", data.get("new_source_id", ""))),
+            review_item_id=data.get("review_item_id", data.get("review_id")),
             decision_id=data.get("decision_id"),
             reason=data.get("reason"),
         )
@@ -163,9 +163,20 @@ class QueryAnswer:
     def from_dict(cls, data: dict[str, Any]) -> QueryAnswer:
         """Construct a QueryAnswer from GET /query JSON."""
         return cls(
-            question=str(data.get("question", "")),
+            question=str(data.get("question", data.get("query", ""))),
             answer=str(data.get("answer", "")),
-            confidence=float(data.get("confidence", 0.0)),
+            confidence=float(
+                data.get(
+                    "confidence",
+                    (
+                        data.get("supporting_claims", [{}])[0].get(
+                            "effective_confidence", 0.0
+                        )
+                        if data.get("supporting_claims")
+                        else 0.0
+                    ),
+                )
+            ),
             as_of=data.get("as_of"),
             scope=dict(data.get("scope") or {}),
             supporting_claims=[
@@ -261,8 +272,8 @@ class TrustUpdate:
             outcome=str(data.get("outcome", "")),
             trust_before=float(data.get("trust_before", 0.0)),
             trust_after=float(data.get("trust_after", 0.0)),
-            alpha=float(data.get("alpha", 0.0)),
-            beta=float(data.get("beta", 0.0)),
+            alpha=float(data.get("alpha", data.get("alpha_after", 0.0))),
+            beta=float(data.get("beta", data.get("beta_after", 0.0))),
         )
 
 
@@ -280,12 +291,16 @@ class ResolutionResult:
     def from_dict(cls, data: dict[str, Any]) -> ResolutionResult:
         """Construct a ResolutionResult from POST /review/{id}/resolve JSON."""
         item = data.get("item") or {}
+        trust_updates = data.get("trust_updates") or []
+        trust_event = data.get("trust_event")
+        if not trust_updates and trust_event:
+            trust_updates = [trust_event]
         return cls(
-            item_id=str(item.get("id", "")),
+            item_id=str(item.get("id", data.get("review_id", ""))),
             status=str(item.get("status", "RESOLVED")),
             resolution=str(data.get("resolution", "")),
             decision=DecisionRecord.from_dict(data.get("decision") or {}),
             trust_updates=[
-                TrustUpdate.from_dict(tu) for tu in data.get("trust_updates", [])
+                TrustUpdate.from_dict(tu) for tu in trust_updates
             ],
         )

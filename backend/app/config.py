@@ -87,16 +87,22 @@ class ThresholdsConfig(BaseModel):
 
 
 class ScoringConfig(BaseModel):
-    """Confidence reconfirmation, fallback certainty, and poison risk weights."""
+    """Confidence reconfirmation, fallback certainty, poison risk signals, and curve settings."""
 
     reconfirmation_weight: float
     fallback_certainty: float
     default_claim_confidence: float
-    poison_low_trust_threshold: float
-    poison_high_old_conf_threshold: float
-    poison_weight_untrust: float
-    poison_weight_old_conf: float
-    poison_weight_low_trust_flag: float
+    poison_low_trust_cutoff: float
+    poison_high_old_conf_cutoff: float
+    poison_new_source_max_claims: int
+    poison_semantic_distance_scale: float
+    poison_weight_low_trust: float
+    poison_weight_unverified: float
+    poison_weight_high_old_conf: float
+    poison_weight_semantic_distance: float
+    poison_weight_new_source: float
+    confidence_curve_points: int
+    confidence_curve_horizon_days: int
 
 
 class TrustConfig(BaseModel):
@@ -109,10 +115,11 @@ class TrustConfig(BaseModel):
 
 
 class RetrievalConfig(BaseModel):
-    """Retrieval ranking status weights, minimum similarity, and top_k cutoff."""
+    """Retrieval ranking status weights, similarity cutoffs, and top_k limit."""
 
     top_k: int
     min_similarity: float
+    relative_similarity_ratio: float
     as_of_valid_weight: float
     status_weights: dict[str, float]
 
@@ -157,12 +164,27 @@ class PredicateSeedConfig(BaseModel):
     aliases: list[str] = Field(default_factory=list)
 
 
+class EdgeStyleConfig(BaseModel):
+    """Visual styling metadata for a claim_links edge kind served via GET /meta."""
+
+    label: str
+    stroke: str
+    dasharray: str | None = None
+
+
 class UIMetaConfig(BaseModel):
-    """Shared labels and colors exposed via GET /meta."""
+    """Shared labels, colors, roles, and edge styles exposed via GET /meta."""
 
     status_colors: dict[str, str] = Field(default_factory=dict)
+    status_labels: dict[str, str] = Field(default_factory=dict)
+    status_roles: dict[str, list[str]] = Field(default_factory=dict)
     action_labels: dict[str, str] = Field(default_factory=dict)
+    action_colors: dict[str, str] = Field(default_factory=dict)
     conflict_labels: dict[str, str] = Field(default_factory=dict)
+    edge_styles: dict[str, EdgeStyleConfig] = Field(default_factory=dict)
+    review_kind_colors: dict[str, str] = Field(default_factory=dict)
+    review_kind_labels: dict[str, str] = Field(default_factory=dict)
+    review_resolutions: dict[str, str] = Field(default_factory=dict)
 
 
 class EngineConfig(BaseModel):

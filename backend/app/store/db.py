@@ -44,7 +44,8 @@ CREATE TABLE IF NOT EXISTS claims (
     last_confirmed_at TEXT NOT NULL,
     supersedes_id TEXT,
     embedding BLOB,
-    version INTEGER DEFAULT 1
+    version INTEGER DEFAULT 1,
+    needs_recheck INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS claim_links (
@@ -90,7 +91,9 @@ CREATE TABLE IF NOT EXISTS review_queue (
     status TEXT DEFAULT 'OPEN',
     suggested_action TEXT NOT NULL,
     resolution TEXT,
-    resolved_at TEXT
+    resolved_at TEXT,
+    target_claim_id TEXT,
+    reason TEXT
 );
 
 CREATE TABLE IF NOT EXISTS predicates (
@@ -115,7 +118,9 @@ CREATE TABLE IF NOT EXISTS trust_events (
     note TEXT,
     created_at TEXT NOT NULL
 );
+"""
 
+INDEX_SQL = """
 CREATE INDEX IF NOT EXISTS idx_claims_subject_predicate
     ON claims (subject, predicate);
 CREATE INDEX IF NOT EXISTS idx_claims_status
@@ -136,10 +141,13 @@ CREATE INDEX IF NOT EXISTS idx_trust_events_source_id
 
 # Column additions for seamless upgrades from Phase 0 SQLite files.
 _COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
+    ("claims", "needs_recheck", "INTEGER DEFAULT 0"),
     ("decisions", "source_id", "TEXT"),
     ("decisions", "diff_json", "TEXT"),
     ("predicates", "volatility", "TEXT DEFAULT 'medium'"),
     ("predicates", "auto_added", "INTEGER DEFAULT 0"),
+    ("review_queue", "target_claim_id", "TEXT"),
+    ("review_queue", "reason", "TEXT"),
 ]
 
 
@@ -181,6 +189,7 @@ class Database:
                 }
                 if column not in existing:
                     conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_def}")
+            conn.executescript(INDEX_SQL)
 
     def list_tables(self) -> list[str]:
         """Return all user table names present in SQLite."""

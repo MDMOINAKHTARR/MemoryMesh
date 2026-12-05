@@ -153,18 +153,22 @@ class MemoryMeshMCPClient:
         ]
         conflicts = [
             {
-                "review_item_id": oc.get("review_item_id"),
-                "claim_id": oc.get("claim_id"),
-                "object": oc.get("object"),
-                "source_id": oc.get("source_id"),
+                "review_item_id": oc.get("review_item_id", oc.get("review_id")),
+                "claim_id": oc.get("claim_id", oc.get("new_claim_id")),
+                "object": oc.get("object", oc.get("new_object")),
+                "source_id": oc.get("source_id", oc.get("new_source_id")),
                 "reason": oc.get("reason"),
             }
             for oc in raw.get("open_conflicts", [])
         ]
+        supporting = raw.get("supporting_claims", [])
         return {
-            "question": raw.get("question", question),
+            "question": raw.get("question", raw.get("query", question)),
             "answer": raw.get("answer", ""),
-            "confidence": raw.get("confidence", 0.0),
+            "confidence": raw.get(
+                "confidence",
+                supporting[0].get("effective_confidence", 0.0) if supporting else 0.0,
+            ),
             "as_of": raw.get("as_of"),
             "scope": raw.get("scope", {}),
             "supporting_claims": claims,
@@ -273,8 +277,18 @@ class MemoryMeshMCPClient:
             }
             for tu in raw.get("trust_updates", [])
         ]
+        if not trust_updates and raw.get("trust_event"):
+            trust_event = raw["trust_event"]
+            trust_updates.append(
+                {
+                    "source_id": trust_event.get("source_id"),
+                    "outcome": trust_event.get("outcome"),
+                    "trust_before": trust_event.get("trust_before"),
+                    "trust_after": trust_event.get("trust_after"),
+                }
+            )
         return {
-            "item_id": (raw.get("item") or {}).get("id", item_id),
+            "item_id": (raw.get("item") or {}).get("id", raw.get("review_id", item_id)),
             "status": (raw.get("item") or {}).get("status", "RESOLVED"),
             "resolution": raw.get("resolution", resolution),
             "decision_action": decision.get("action"),

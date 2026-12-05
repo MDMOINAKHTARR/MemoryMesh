@@ -84,6 +84,9 @@ def decide(
     source_trust: float,
     observed_at: str,
     settings: Settings,
+    *,
+    semantic_distance: float = 0.0,
+    source_claim_count: int = 0,
 ) -> DecisionPlan:
     """Evaluate PRD section 7 decision rules in strict order; first match wins."""
     thresholds = settings.thresholds
@@ -98,12 +101,21 @@ def decide(
         _SCORE_DECIMAL_PLACES,
     )
     score_old = round(
-        effective_confidence(old_claim, as_of=observed_at),
+        effective_confidence(old_claim, now=observed_at),
         _SCORE_DECIMAL_PLACES,
     )
     margin = round(score_new - score_old, _SCORE_DECIMAL_PLACES)
     poison_score = round(
-        compute_poison_score(source_trust, score_old, relation, settings),
+        compute_poison_score(
+            source_trust=source_trust,
+            source_type=source.type,
+            old_status=old_claim.status,
+            old_effective_conf=score_old,
+            semantic_distance=semantic_distance,
+            source_claim_count=source_claim_count,
+            relation=relation,
+            settings=settings,
+        ),
         _SCORE_DECIMAL_PLACES,
     )
 

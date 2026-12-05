@@ -137,3 +137,22 @@ def test_health_endpoint_and_cors(tmp_path: Path) -> None:
         assert payload["source_priors_count"] == 4
         assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
         assert app.state.embeddings.is_loaded is True
+
+        meta_resp = client.get("/meta")
+        assert meta_resp.status_code == 200
+        meta = meta_resp.json()
+        assert len(meta["statuses"]) == 5
+        assert len(meta["actions"]) == 7
+        assert len(meta["link_kinds"]) == 4
+        assert len(meta["predicates"]) == 9
+        assert meta["thresholds"]["replace_margin"] == pytest.approx(0.15)
+        assert meta["thresholds"]["reject_margin"] == pytest.approx(-0.15)
+        assert meta["thresholds"]["candidate_similarity"] == pytest.approx(0.82)
+        assert set(meta["edge_styles"].keys()) == set(meta["link_kinds"])
+
+        events_resp = client.get("/demo/events")
+        assert events_resp.status_code == 200
+        events = events_resp.json()
+        assert len(events) == len(DEMO_EVENTS)
+        assert events[0]["index"] == 1
+        assert events[0]["text"] == DEMO_EVENTS[0]["text"]

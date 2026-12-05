@@ -285,8 +285,30 @@ def normalize_claim(
     settings: Settings,
 ) -> tuple[ExtractedClaim, Predicate]:
     """Normalize subject, predicate, object, and scope of an ExtractedClaim."""
+    scope_cfg = settings.engine.scope_extraction
+    scope_lookup: dict[str, tuple[str, str]] = {}
+    for dimension, keywords in scope_cfg.dimensions.items():
+        for kw in keywords:
+            key = kw.strip().lower()
+            scope_lookup[key] = (dimension, scope_cfg.canonical_values.get(key, key))
+
+    normalized_scope = {
+        k.strip().lower(): scope_cfg.canonical_values.get(
+            v.strip().lower(), v.strip().lower()
+        )
+        for k, v in extracted.scope.items()
+        if k.strip() and v.strip()
+    }
+
+    raw_subject = extracted.subject
+    subj_clean = _clean_entity_surface(raw_subject)
+    if subj_clean in scope_lookup:
+        dim, canonical_val = scope_lookup[subj_clean]
+        normalized_scope.setdefault(dim, canonical_val)
+        raw_subject = scope_cfg.default_scoped_subject
+
     canonical_subject = normalize_entity(
-        extracted.subject, store=store, embeddings=embeddings, settings=settings
+        raw_subject, store=store, embeddings=embeddings, settings=settings
     )
     predicate = normalize_predicate(
         extracted.predicate,
@@ -298,13 +320,6 @@ def normalize_claim(
         settings=settings,
     )
     canonical_object = normalize_object(extracted.object)
-    normalized_scope = {
-        k.strip().lower(): settings.engine.scope_extraction.canonical_values.get(
-            v.strip().lower(), v.strip().lower()
-        )
-        for k, v in extracted.scope.items()
-        if k.strip() and v.strip()
-    }
     normalized = extracted.model_copy(
         update={
             "subject": canonical_subject,

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from pydantic import BaseModel, Field
 
 from app.config import Settings
@@ -9,19 +11,26 @@ from app.engine.applier import apply
 from app.engine.candidates import build_claim_embedding_text, find_candidates
 from app.engine.classifier import classify
 from app.engine.decider import decide, decide_insert
+from app.engine.events import DecisionEventBus
 from app.engine.extractor import extract_claims
+from app.engine.graph import MemoryGraphManager
 from app.engine.normalizer import normalize_claim
-from app.llm.embeddings import EmbeddingService
+from app.engine.trust import beta_trust
+from app.llm.embeddings import EmbeddingService, cosine_similarity, unpack_embedding
 from app.llm.providers import LLMProvider
 from app.store.models import (
     CandidateMatch,
     Decision,
+    ExtractedClaim,
     RelationType,
-    Source,
+    ReviewItem,
     SourceType,
     utc_now_iso,
 )
 from app.store.repositories import Store
+
+_NON_ALNUM_RE = re.compile(r"[^a-z0-9.]+")
+_LEADING_DEP_VERB_RE = re.compile(r"^(?:depends\s+on|depend\s+on|requires|needs)\s+", re.IGNORECASE)
 
 
 class IngestResult(BaseModel):
@@ -34,13 +43,63 @@ class IngestResult(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
-def _lookup_source_trust(source: Source, store: Store) -> float:
-    """Phase 1 source trust lookup using Beta parameters seeded from source type priors."""
-    # Newly created sources inherit alpha/beta from source_type_priors so source.trust == prior.
-    # If an existing source had custom trust parameters configured, source.trust reflects them.
-    if source.alpha + source.beta > 0.0:
-        return source.trust
-    return store.sources.get_prior(source.type).prior
+def _resolve_dependency_claim_ids(
+    claim: ExtractedClaim,
+    explicit_depends_on: list[str] | None,
+    store: Store,
+    embeddings: EmbeddingService,
+    settings: Settings,
+) -> list[str]:
+    """Merge explicit depends_on claim IDs with generically resolved depends_on_text links."""
+    matched_ids: list[str] = []
+    seen: set[str] = set()
+
+    for dep_id in explicit_depends_on or []:
+        cleaned_id = dep_id.strip()
+        if cleaned_id and cleaned_id not in seen and store.claims.get(cleaned_id) is not None:
+            matched_ids.append(cleaned_id)
+            seen.add(cleaned_id)
+
+    if not claim.depends_on_text or not claim.depends_on_text.strip():
+        return matched_ids
+
+    dep_clean = _LEADING_DEP_VERB_RE.sub("", claim.depends_on_text.strip()).strip().lower()
+    dep_tokens = {tok for tok in _NON_ALNUM_RE.split(dep_clean) if tok}
+    same_subject_active = store.claims.list_active(subject=claim.subject)
+    if not same_subject_active:
+        return matched_ids
+
+    lexical_hits: list[str] = []
+    for existing in same_subject_active:
+        pred_words = existing.predicate.replace("_", " ").lower()
+        obj_low = existing.object.lower()
+        existing_tokens = {
+            tok for tok in _NON_ALNUM_RE.split(f"{pred_words} {obj_low}") if tok
+        }
+        if dep_tokens and dep_tokens.issubset(existing_tokens):
+            lexical_hits.append(existing.id)
+
+    if lexical_hits:
+        for cid in lexical_hits:
+            if cid not in seen:
+                matched_ids.append(cid)
+                seen.add(cid)
+        return matched_ids
+
+    dep_vec = embeddings.embed(f"{claim.subject} {dep_clean}")
+    threshold = settings.thresholds.candidate_similarity
+    best_id: str | None = None
+    best_sim = -1.0
+    for existing in same_subject_active:
+        if existing.embedding is None:
+            continue
+        sim = cosine_similarity(dep_vec, unpack_embedding(existing.embedding))
+        if sim > best_sim:
+            best_sim = sim
+            best_id = existing.id
+    if best_id is not None and best_sim >= threshold and best_id not in seen:
+        matched_ids.append(best_id)
+    return matched_ids
 
 
 def _select_primary_relation(
@@ -74,11 +133,16 @@ def ingest(
     llm: LLMProvider,
     embeddings: EmbeddingService,
     settings: Settings,
+    depends_on: list[str] | None = None,
+    event_bus: DecisionEventBus | None = None,
+    graph_manager: MemoryGraphManager | None = None,
 ) -> IngestResult:
-    """Run the full Phase 1 ingestion pipeline for an input text event."""
+    """Run the full conflict-aware ingestion pipeline for an input text event."""
     effective_observed_at = observed_at or utc_now_iso()
     source = store.sources.get_or_create(source_id, source_type)
-    source_trust = _lookup_source_trust(source, store)
+    source_trust = beta_trust(source)
+    claim_counts = store.sources.count_claims_by_source()
+    source_claim_count = claim_counts.get(source.id, 0)
 
     known_predicates = [p.name for p in store.predicates.list_all()]
     extraction = extract_claims(
@@ -106,6 +170,9 @@ def ingest(
             normalized.scope,
         )
         new_embedding = embeddings.embed(embed_text)
+        dependency_ids = _resolve_dependency_claim_ids(
+            normalized, depends_on, store, embeddings, settings
+        )
 
         candidates = find_candidates(
             new_claim=normalized,
@@ -128,8 +195,12 @@ def ingest(
                 new_embedding=new_embedding,
                 store=store,
                 settings=settings,
+                dependency_claim_ids=dependency_ids,
             )
             decisions.append(decision)
+            source_claim_count += 1
+            if event_bus is not None:
+                event_bus.publish(decision)
             continue
 
         classified: list[tuple[CandidateMatch, RelationType, str]] = []
@@ -159,11 +230,21 @@ def ingest(
                 new_embedding=new_embedding,
                 store=store,
                 settings=settings,
+                dependency_claim_ids=dependency_ids,
             )
             decisions.append(decision)
+            source_claim_count += 1
+            if event_bus is not None:
+                event_bus.publish(decision)
             continue
 
         primary_match, primary_rel, siblings = _select_primary_relation(classified)
+        obj_sim = cosine_similarity(
+            embeddings.embed(primary_match.claim.object),
+            embeddings.embed(normalized.object),
+        )
+        semantic_distance = max(0.0, 1.0 - obj_sim)
+
         plan = decide(
             new_claim=normalized,
             old_claim=primary_match.claim,
@@ -172,7 +253,10 @@ def ingest(
             source_trust=source_trust,
             observed_at=effective_observed_at,
             settings=settings,
+            semantic_distance=semantic_distance,
+            source_claim_count=source_claim_count,
         )
+        created_rechecks: list[ReviewItem] = []
         decision = apply(
             plan=plan,
             extracted=normalized,
@@ -186,8 +270,18 @@ def ingest(
             store=store,
             settings=settings,
             sibling_scoped_claims=[s.claim for s in siblings],
+            dependency_claim_ids=dependency_ids,
+            created_rechecks=created_rechecks,
         )
         decisions.append(decision)
+        source_claim_count += 1
+        if event_bus is not None:
+            event_bus.publish(decision)
+            for recheck in created_rechecks:
+                event_bus.publish_recheck(recheck)
+
+    if decisions and graph_manager is not None:
+        graph_manager.rebuild(store)
 
     return IngestResult(
         source_id=source.id,

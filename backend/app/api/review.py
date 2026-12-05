@@ -1,55 +1,58 @@
-"""GET /review and POST /review/{id}/resolve endpoints for human/agent conflict resolution."""
+"""GET /review and POST /review/{id}/resolve endpoints for human-in-the-loop review."""
 
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from app.engine.review import (
     ResolveReviewResponse,
-    ReviewQueueItemView,
+    ReviewDetail,
     list_review_items,
     resolve_review_item,
 )
-from app.store.models import ReviewStatus
+from app.store.models import ReviewResolution, ReviewStatus
 
-router = APIRouter(tags=["review"])
+router = APIRouter(prefix="/review", tags=["review"])
 
 
 class ResolveReviewRequest(BaseModel):
-    """Input payload for POST /review/{item_id}/resolve."""
+    """Payload for POST /review/{id}/resolve."""
 
-    resolution: str = Field(
-        ...,
-        min_length=1,
-        description="Resolution action: approve_new, keep_old, coexist, or dismiss",
-    )
+    resolution: ReviewResolution
 
 
-@router.get("/review", response_model=list[ReviewQueueItemView])
+@router.get("", response_model=list[ReviewDetail])
 def get_review_queue(
     request: Request,
     status: ReviewStatus | None = Query(default=ReviewStatus.OPEN),
-) -> list[ReviewQueueItemView]:
-    """List review queue items (defaults to OPEN items)."""
-    return list_review_items(request.app.state.store, status=status)
+) -> list[ReviewDetail]:
+    """Return review queue items (OPEN by default) hydrated with both claims and scores."""
+    return list_review_items(
+        store=request.app.state.store,
+        status=status,
+        now=request.app.state.clock(),
+    )
 
 
-@router.post("/review/{item_id}/resolve", response_model=ResolveReviewResponse)
+@router.post("/{review_id}/resolve", response_model=ResolveReviewResponse)
 def resolve_review(
-    item_id: str,
+    review_id: str,
     payload: ResolveReviewRequest,
     request: Request,
 ) -> ResolveReviewResponse:
-    """Resolve an open review item, updating claims, decisions, and source trust."""
+    """Resolve an open review item via apply(), logging a human decision and updating trust."""
     try:
         return resolve_review_item(
-            item_id=item_id,
+            review_id=review_id,
             resolution=payload.resolution,
             store=request.app.state.store,
             settings=request.app.state.settings,
+            now=request.app.state.clock(),
+            event_bus=request.app.state.event_bus,
+            graph_manager=request.app.state.graph,
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        raise HTTPException(status_code=409, detail=str(exc)) from exc

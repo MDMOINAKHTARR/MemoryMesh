@@ -1,73 +1,47 @@
-"""Context-aware and temporal (as_of) retrieval engine for MemoryMesh (PRD F9)."""
+"""Context-aware temporal retrieval and grounded answer generation (PRD section 6 F9)."""
 
 from __future__ import annotations
 
 import json
-import re
+from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 from app.config import Settings
 from app.engine.candidates import build_claim_embedding_text
-from app.engine.scoring import effective_confidence
-from app.engine.temporal import claims_as_of
+from app.engine.prompts import render_prompt
+from app.engine.scoring import (
+    effective_confidence,
+    parse_as_of_timestamp,
+    parse_iso_timestamp,
+)
+from app.engine.temporal import filter_claims_as_of
 from app.llm.embeddings import EmbeddingService, cosine_similarity, unpack_embedding
 from app.llm.errors import LLMError
-from app.llm.providers import LLMProvider, NullProvider
+from app.llm.providers import LLMProvider
 from app.store.models import (
     Claim,
     QueryAnswerResponse,
     ReviewStatus,
     Status,
+    utc_now_iso,
 )
 from app.store.repositories import Store
 
-# Tokenization regex for lightweight lexical precision boost alongside dense cosine similarity.
-_TOKEN_RE = re.compile(r"[a-z0-9]+")
-_STOPWORDS = frozenset(
-    {
-        "a",
-        "an",
-        "the",
-        "what",
-        "which",
-        "who",
-        "where",
-        "when",
-        "does",
-        "do",
-        "did",
-        "is",
-        "are",
-        "was",
-        "were",
-        "use",
-        "uses",
-        "used",
-        "run",
-        "runs",
-        "running",
-        "in",
-        "on",
-        "of",
-        "for",
-        "to",
-        "at",
-        "by",
-        "with",
-        "we",
-        "our",
-        "currently",
-        "now",
-        "version",
-    }
-)
-_SCORE_DECIMAL_PLACES = 4
+ANSWER_PROMPT_FILE = "answer_query.txt"
+
+# Precision rounding constant for retrieval scores and similarity values.
+_RANK_DECIMAL_PLACES = 4
+# Tier ordering constants guaranteeing active claims outrank HISTORICAL and QUARANTINED for "now" queries.
+_TIER_ACTIVE = 0
+_TIER_HISTORICAL = 1
+_TIER_QUARANTINED = 2
+_TIER_OTHER = 3
 
 
 class SupportingClaimView(BaseModel):
-    """Serialized supporting claim returned by GET /query (without raw embedding blob)."""
+    """Ranked supporting claim returned by GET /query."""
 
     id: str
     subject: str
@@ -77,345 +51,404 @@ class SupportingClaimView(BaseModel):
     status: Status
     confidence: float
     effective_confidence: float
+    similarity: float
+    status_weight: float
+    rank_score: float
     valid_from: str
     valid_to: str | None = None
     source_id: str
-    raw_text: str
     observed_at: str
-    version: int = 1
-    score: float
+    last_confirmed_at: str
+    raw_text: str
+    version: int
 
 
 class OpenConflictView(BaseModel):
-    """Open quarantined conflict relevant to the queried topic."""
+    """Open review-queue conflict surfaced alongside query results."""
 
+    review_id: str
+    decision_id: str
+    kind: str
+    suggested_action: str
+    reason: str
+    new_claim_id: str | None = None
+    new_object: str | None = None
+    new_source_id: str | None = None
+    old_claim_id: str | None = None
+    old_object: str | None = None
     review_item_id: str | None = None
-    decision_id: str | None = None
-    claim_id: str
-    subject: str
-    predicate: str
-    object: str
-    status: Status
-    source_id: str
-    reason: str | None = None
+    claim_id: str | None = None
+    object: str | None = None
+    source_id: str | None = None
+    status: Status | None = None
 
 
 class QueryResponse(BaseModel):
-    """Structured response for GET /query, MCP memory_query, and Python SDK Mesh.ask."""
+    """Structured response payload for GET /query."""
 
+    query: str
     question: str
-    answer: str
-    confidence: float
-    as_of: str | None = None
     scope: dict[str, str] = Field(default_factory=dict)
+    as_of: str | None = None
+    answer: str
+    answer_source: str
+    confidence: float
     supporting_claims: list[SupportingClaimView] = Field(default_factory=list)
     open_conflicts: list[OpenConflictView] = Field(default_factory=list)
 
 
-def parse_scope_param(raw: str | dict[str, str] | None) -> dict[str, str]:
-    """Parse scope from a dict, JSON object string, or comma-separated key=value string."""
-    if raw is None:
+def parse_scope_filter(raw_scope: str | None, settings: Settings) -> dict[str, str]:
+    """Parse a scope query string ('env=prod', JSON object, or bare scope keyword)."""
+    if not raw_scope or not raw_scope.strip():
         return {}
-    if isinstance(raw, dict):
-        return {
-            str(k).strip().lower(): str(v).strip().lower()
-            for k, v in raw.items()
-            if str(k).strip() and str(v).strip()
-        }
-    cleaned = raw.strip()
-    if not cleaned:
-        return {}
-    if cleaned.startswith("{"):
-        parsed = json.loads(cleaned)
-        if isinstance(parsed, dict):
-            return {
-                str(k).strip().lower(): str(v).strip().lower()
-                for k, v in parsed.items()
-                if str(k).strip() and str(v).strip()
-            }
-    result: dict[str, str] = {}
-    for part in cleaned.split(","):
-        if "=" in part:
-            k, v = part.split("=", 1)
-            k_clean = k.strip().lower()
-            v_clean = v.strip().lower()
-            if k_clean and v_clean:
-                result[k_clean] = v_clean
-    return result
-
-
-def infer_scope_from_question(question: str, settings: Settings) -> dict[str, str]:
-    """Infer scope tags mentioned in a natural-language question using engine.yaml dimensions."""
-    tokens = set(_TOKEN_RE.findall(question.lower()))
-    inferred: dict[str, str] = {}
+    cleaned = raw_scope.strip()
     scope_cfg = settings.engine.scope_extraction
-    for dim, keywords in scope_cfg.dimensions.items():
-        for kw in keywords:
-            if kw.lower() in tokens:
-                canonical = scope_cfg.canonical_values.get(kw.lower(), kw.lower())
-                inferred[dim.lower()] = canonical.lower()
-                break
-    return inferred
+    parsed: dict[str, str] = {}
 
-
-def _normalize_scope_values(scope: dict[str, Any], settings: Settings) -> dict[str, str]:
-    canonical_map = settings.engine.scope_extraction.canonical_values
-    out: dict[str, str] = {}
-    for k, v in scope.items():
-        k_norm = str(k).strip().lower()
-        v_norm = str(v).strip().lower()
-        out[k_norm] = canonical_map.get(v_norm, v_norm)
-    return out
-
-
-def _scope_matches(
-    claim_scope: dict[str, Any],
-    requested_scope: dict[str, str],
-    settings: Settings,
-) -> bool:
-    if not requested_scope:
-        return True
-    norm_claim = _normalize_scope_values(claim_scope, settings)
-    norm_req = _normalize_scope_values(requested_scope, settings)
-    return all(norm_claim.get(k) == v for k, v in norm_req.items())
-
-
-def _lexical_overlap(question: str, claim: Claim) -> float:
-    q_tokens = set(_TOKEN_RE.findall(question.lower())) - _STOPWORDS
-    if not q_tokens:
-        return 0.0
-    claim_text = f"{claim.subject} {claim.predicate.replace('_', ' ')} {claim.object}"
-    c_tokens = set(_TOKEN_RE.findall(claim_text.lower())) - _STOPWORDS
-    if not c_tokens:
-        return 0.0
-    hits = len(q_tokens & c_tokens)
-    subj_tokens = set(_TOKEN_RE.findall(claim.subject.lower()))
-    subj_match = 1.0 if subj_tokens and subj_tokens.issubset(q_tokens) else 0.0
-    return (hits / len(q_tokens)) * 0.35 + subj_match * 0.25
-
-
-def _format_subject(subject: str) -> str:
-    words = subject.split()
-    formatted = []
-    for w in words:
-        if len(w) <= 2 and w.isalpha():
-            formatted.append(w.upper())
-        else:
-            formatted.append(w.capitalize())
-    return " ".join(formatted)
-
-
-def _format_claim_sentence(claim: Claim) -> str:
-    subj = _format_subject(claim.subject)
-    pred = claim.predicate
-    obj = claim.object
-    scope_suffix = ""
-    if claim.scope:
-        parts = [f"{k}={v}" for k, v in sorted(claim.scope.items())]
-        scope_suffix = f" ({', '.join(parts)})"
-
-    if pred.endswith("_version"):
-        tech = pred[: -len("_version")].replace("_", " ").title()
-        if claim.subject == "environment" and claim.scope.get("env"):
-            env_name = str(claim.scope["env"]).capitalize()
-            return f"{env_name} uses {tech} {obj}."
-        return f"{subj} uses {tech} {obj}{scope_suffix}."
-    if pred == "owns_service":
-        return f"{subj} owns {obj}{scope_suffix}."
-    if pred == "region":
-        return f"{subj} is deployed in region {obj}{scope_suffix}."
-    if pred == "uses_package":
-        return f"{subj} uses package {obj}{scope_suffix}."
-    if pred == "oncall_owner":
-        return f"{subj} on-call owner is {obj}{scope_suffix}."
-    return f"{subj} {pred.replace('_', ' ')} {obj}{scope_suffix}."
-
-
-def _synthesize_answer(
-    question: str,
-    ranked: list[tuple[Claim, float, float]],
-    as_of: str | None,
-    llm: LLMProvider | None,
-) -> str:
-    if not ranked:
-        if as_of:
-            return f"No believed claims found matching '{question}' as of {as_of}."
-        return f"No current claims found matching '{question}'."
-
-    if llm is not None and not isinstance(llm, NullProvider):
-        top_lines = [
-            f"- [{c.id}] ({c.status.value}) {c.subject} | {c.predicate} | {c.object} "
-            f"(scope={c.scope}, valid_from={c.valid_from}, valid_to={c.valid_to}, conf={eff:.2f})"
-            for c, _, eff in ranked[:5]
-        ]
-        prompt = (
-            "Answer the user's question concisely in one sentence using ONLY the supporting claims below.\n"
-            f"Question: {question}\n"
-            f"As-of date: {as_of or 'current'}\n"
-            "Supporting claims:\n"
-            + "\n".join(top_lines)
-            + '\nReturn strict JSON: {"answer": "...", "cited_claim_ids": ["..."]}'
-        )
+    if cleaned.startswith("{"):
         try:
-            resp = llm.complete_json(prompt, QueryAnswerResponse)
-            if resp.answer.strip():
-                return resp.answer.strip()
-        except LLMError:
+            obj = json.loads(cleaned)
+            if isinstance(obj, dict):
+                for k, v in obj.items():
+                    key_s = str(k).strip().lower()
+                    val_s = scope_cfg.canonical_values.get(
+                        str(v).strip().lower(), str(v).strip().lower()
+                    )
+                    if key_s and val_s:
+                        parsed[key_s] = val_s
+                return parsed
+        except json.JSONDecodeError:
             pass
 
-    top_claim, _, _ = ranked[0]
-    sentence = _format_claim_sentence(top_claim)
-    if as_of:
-        return f"As of {as_of}, {sentence[0].lower() + sentence[1:] if len(sentence) > 1 else sentence}"
-    return sentence
+    keyword_lookup: dict[str, tuple[str, str]] = {}
+    for dim, words in scope_cfg.dimensions.items():
+        for w in words:
+            kw = w.strip().lower()
+            keyword_lookup[kw] = (dim, scope_cfg.canonical_values.get(kw, kw))
+
+    for part in cleaned.split(","):
+        token = part.strip()
+        if not token:
+            continue
+        if "=" in token:
+            k, v = token.split("=", 1)
+            key_s = k.strip().lower()
+            val_s = scope_cfg.canonical_values.get(
+                v.strip().lower(), v.strip().lower()
+            )
+            if key_s and val_s:
+                parsed[key_s] = val_s
+        elif ":" in token:
+            k, v = token.split(":", 1)
+            key_s = k.strip().lower()
+            val_s = scope_cfg.canonical_values.get(
+                v.strip().lower(), v.strip().lower()
+            )
+            if key_s and val_s:
+                parsed[key_s] = val_s
+        else:
+            low = token.lower()
+            if low in keyword_lookup:
+                dim, canonical = keyword_lookup[low]
+                parsed[dim] = canonical
+    return parsed
 
 
-def _collect_open_conflicts(
-    store: Store,
-    supporting_claims: list[Claim],
-    question_vec: Any,
+def parse_scope_param(
+    raw_scope: str | dict[str, str] | None,
     settings: Settings,
-) -> list[OpenConflictView]:
-    quarantined = store.claims.list_all(status=Status.QUARANTINED)
-    if not quarantined:
-        return []
+) -> dict[str, str]:
+    """Parse scope values supplied as a dictionary or query string."""
+    if isinstance(raw_scope, dict):
+        raw_scope = json.dumps(raw_scope)
+    return parse_scope_filter(raw_scope, settings)
 
-    target_keys = {(c.subject, c.predicate) for c in supporting_claims}
+
+def _matches_scope(claim: Claim, scope_filter: dict[str, str]) -> bool:
+    if not scope_filter:
+        return True
+    claim_scope = {
+        str(k).strip().lower(): str(v).strip().lower()
+        for k, v in claim.scope.items()
+    }
+    return all(claim_scope.get(k) == v for k, v in scope_filter.items())
+
+
+def _status_tier(status: Status) -> int:
+    if status in (Status.CURRENT, Status.SCOPED):
+        return _TIER_ACTIVE
+    if status == Status.HISTORICAL:
+        return _TIER_HISTORICAL
+    if status == Status.QUARANTINED:
+        return _TIER_QUARANTINED
+    return _TIER_OTHER
+
+
+def _claim_similarity(
+    query_vec: Any,
+    claim: Claim,
+    embeddings: EmbeddingService,
+) -> float:
+    if claim.embedding is not None:
+        vec = unpack_embedding(claim.embedding)
+    else:
+        text = build_claim_embedding_text(
+            claim.subject,
+            claim.predicate,
+            claim.object,
+            {str(k): str(v) for k, v in claim.scope.items()},
+        )
+        vec = embeddings.embed(text)
+    return max(0.0, cosine_similarity(query_vec, vec))
+
+
+def _find_open_conflicts(
+    supporting: list[SupportingClaimView],
+    store: Store,
+    *,
+    as_of_dt: datetime | None = None,
+) -> list[OpenConflictView]:
+    """Return open review queue conflicts touching any subject+predicate in supporting claims."""
+    if not supporting:
+        return []
+    relevant_keys = {(c.subject, c.predicate) for c in supporting}
     open_reviews = store.reviews.list_all(status=ReviewStatus.OPEN)
-    review_by_claim: dict[str, tuple[str, str, str]] = {}
+    conflicts: list[OpenConflictView] = []
     for rev in open_reviews:
         dec = store.decisions.get(rev.decision_id)
-        if dec is not None and dec.new_claim_id is not None:
-            review_by_claim[dec.new_claim_id] = (rev.id, dec.id, dec.reason)
-
-    conflicts: list[OpenConflictView] = []
-    min_sim = settings.engine.retrieval.min_similarity
-    for q_claim in quarantined:
-        key_match = (q_claim.subject, q_claim.predicate) in target_keys
-        sim_match = False
-        if not key_match and q_claim.embedding is not None:
-            sim = cosine_similarity(question_vec, unpack_embedding(q_claim.embedding))
-            sim_match = sim >= max(min_sim, 0.45)
-        if not (key_match or sim_match):
+        if dec is None:
             continue
-        rev_id, dec_id, reason = review_by_claim.get(q_claim.id, (None, None, None))
+        new_claim = store.claims.get(dec.new_claim_id) if dec.new_claim_id else None
+        old_claim = store.claims.get(dec.old_claim_id) if dec.old_claim_id else None
+        if as_of_dt is not None and new_claim is not None:
+            if parse_iso_timestamp(new_claim.observed_at) > as_of_dt:
+                continue
+        keys: set[tuple[str, str]] = set()
+        if new_claim is not None:
+            keys.add((new_claim.subject, new_claim.predicate))
+        if old_claim is not None:
+            keys.add((old_claim.subject, old_claim.predicate))
+        if not (keys & relevant_keys):
+            continue
         conflicts.append(
             OpenConflictView(
-                review_item_id=rev_id,
-                decision_id=dec_id,
-                claim_id=q_claim.id,
-                subject=q_claim.subject,
-                predicate=q_claim.predicate,
-                object=q_claim.object,
-                status=q_claim.status,
-                source_id=q_claim.source_id,
-                reason=reason,
+                review_id=rev.id,
+                decision_id=dec.id,
+                kind=rev.kind.value,
+                suggested_action=rev.suggested_action,
+                reason=dec.reason,
+                new_claim_id=new_claim.id if new_claim else None,
+                new_object=new_claim.object if new_claim else None,
+                new_source_id=new_claim.source_id if new_claim else None,
+                old_claim_id=old_claim.id if old_claim else None,
+                old_object=old_claim.object if old_claim else None,
+                review_item_id=rev.id,
+                claim_id=new_claim.id if new_claim else None,
+                object=new_claim.object if new_claim else None,
+                source_id=new_claim.source_id if new_claim else None,
+                status=new_claim.status if new_claim else None,
             )
         )
     return conflicts
 
 
-def query_memory(
+def _template_answer(
+    supporting: list[SupportingClaimView],
+    open_conflicts: list[OpenConflictView],
+    as_of: str | None,
+) -> str:
+    """Domain-agnostic template answer built strictly from retrieved supporting claims."""
+    if not supporting:
+        return "No supporting claims found in memory for this query."
+
+    top = supporting[0]
+    same_fact_claims = [
+        c
+        for c in supporting
+        if c.subject == top.subject
+        and c.predicate == top.predicate
+        and _status_tier(c.status) == _status_tier(top.status)
+    ]
+    selected = same_fact_claims if same_fact_claims else [top]
+
+    parts: list[str] = []
+    for item in selected:
+        pred_label = item.predicate.replace("_", " ")
+        scope_text = (
+            " [" + ", ".join(f"{k}={v}" for k, v in sorted(item.scope.items())) + "]"
+            if item.scope
+            else ""
+        )
+        as_of_text = f" as of {as_of}" if as_of else ""
+        parts.append(
+            f"{item.subject} {pred_label}{scope_text}: {item.object}"
+            f" (confidence {item.effective_confidence:.2f}, status {item.status.value},"
+            f" source {item.source_id}{as_of_text})"
+        )
+
+    answer = "; ".join(parts) + "."
+    if open_conflicts:
+        conflict_note = "; ".join(
+            f"quarantined claim '{c.new_object}' from {c.new_source_id}"
+            for c in open_conflicts
+            if c.new_object is not None
+        )
+        if conflict_note:
+            answer = f"{answer} Open conflict pending review: {conflict_note}."
+    return answer
+
+
+def _generate_answer(
     question: str,
-    store: Store,
-    embeddings: EmbeddingService,
+    scope_filter: dict[str, str],
+    as_of: str | None,
+    supporting: list[SupportingClaimView],
+    open_conflicts: list[OpenConflictView],
+    llm: LLMProvider,
     settings: Settings,
-    llm: LLMProvider | None = None,
+) -> tuple[str, str]:
+    """Generate a grounded answer from supporting claims via cached LLM or template fallback."""
+    if not supporting:
+        return "No supporting claims found in memory for this query.", "template"
+
+    claims_payload = [
+        {
+            "id": c.id,
+            "subject": c.subject,
+            "predicate": c.predicate,
+            "object": c.object,
+            "scope": c.scope,
+            "status": c.status.value,
+            "effective_confidence": c.effective_confidence,
+            "source_id": c.source_id,
+            "valid_from": c.valid_from,
+            "valid_to": c.valid_to,
+        }
+        for c in supporting
+    ]
+    conflicts_payload = [c.model_dump(mode="json") for c in open_conflicts]
+
+    prompt = render_prompt(
+        settings.prompts_dir,
+        ANSWER_PROMPT_FILE,
+        question=question,
+        scope_filter=json.dumps(scope_filter, sort_keys=True) if scope_filter else "none",
+        as_of=as_of or "now",
+        claims_json=json.dumps(claims_payload, indent=2, sort_keys=True),
+        conflicts_json=json.dumps(conflicts_payload, indent=2, sort_keys=True),
+    )
+    try:
+        response = llm.complete_json(prompt, QueryAnswerResponse)
+        return response.answer.strip(), "llm"
+    except LLMError:
+        return _template_answer(supporting, open_conflicts, as_of), "template"
+
+
+def query_memory(
+    q: str,
     *,
-    scope: dict[str, str] | None = None,
+    scope: str | None = None,
     as_of: str | None = None,
     top_k: int | None = None,
+    now: str | datetime | None = None,
+    store: Store,
+    llm: LLMProvider,
+    embeddings: EmbeddingService,
+    settings: Settings,
 ) -> QueryResponse:
-    """Query MemoryMesh with status weighting, scope filtering, and optional as_of time travel."""
+    """Retrieve ranked supporting claims and produce a grounded answer."""
     retrieval_cfg = settings.engine.retrieval
-    effective_top_k = top_k or retrieval_cfg.top_k
+    scope_filter = parse_scope_filter(scope, settings)
 
-    explicit_scope = parse_scope_param(scope)
-    inferred_scope = (
-        infer_scope_from_question(question, settings) if not explicit_scope else {}
-    )
-    active_scope = explicit_scope or inferred_scope
-
-    if as_of:
-        pool = claims_as_of(store, as_of)
+    if as_of is not None and as_of.strip():
+        as_of_clean = as_of.strip()
+        ref_dt = parse_as_of_timestamp(as_of_clean)
+        pool = filter_claims_as_of(store.claims.list_all(), ref_dt)
     else:
-        # For "now" queries, historical/quarantined/rejected claims never outrank current truth.
-        pool = store.claims.list_active()
+        as_of_clean = None
+        ref_dt = parse_iso_timestamp(now if now is not None else utc_now_iso())
+        pool = [c for c in store.claims.list_all() if c.status != Status.REJECTED]
 
-    if explicit_scope:
-        pool = [c for c in pool if _scope_matches(c.scope, explicit_scope, settings)]
-    elif inferred_scope:
-        scoped_subset = [
-            c for c in pool if _scope_matches(c.scope, inferred_scope, settings)
-        ]
-        if scoped_subset:
-            pool = scoped_subset
+    filtered = [c for c in pool if _matches_scope(c, scope_filter)]
+    query_vec = embeddings.embed(q)
 
-    question_vec = embeddings.embed(question)
+    # Pre-score similarities to apply configured absolute and relative relevance floors.
+    scored_sims: list[tuple[Claim, float]] = [
+        (claim, _claim_similarity(query_vec, claim, embeddings)) for claim in filtered
+    ]
+    active_sims = [
+        sim
+        for claim, sim in scored_sims
+        if as_of_clean is not None or _status_tier(claim.status) == _TIER_ACTIVE
+    ]
+    best_active_sim = max(active_sims, default=0.0)
+    effective_sim_floor = max(
+        retrieval_cfg.min_similarity,
+        best_active_sim * retrieval_cfg.relative_similarity_ratio,
+    )
 
-    ranked: list[tuple[Claim, float, float]] = []
-    for claim in pool:
-        if claim.embedding is not None:
-            claim_vec = unpack_embedding(claim.embedding)
-        else:
-            claim_vec = embeddings.embed(
-                build_claim_embedding_text(
-                    claim.subject, claim.predicate, claim.object, claim.scope
-                )
-            )
-        sim = cosine_similarity(question_vec, claim_vec)
-        lex = _lexical_overlap(question, claim)
-        if sim < retrieval_cfg.min_similarity and lex < 0.25:
+    ranked_rows: list[tuple[int, float, float, SupportingClaimView]] = []
+    for claim, sim in scored_sims:
+        if sim < effective_sim_floor:
             continue
-
-        eff_conf = effective_confidence(claim, as_of=as_of)
-        if as_of:
+        eff_conf = effective_confidence(claim, now=ref_dt)
+        if as_of_clean is not None and claim.status == Status.HISTORICAL:
             status_weight = retrieval_cfg.as_of_valid_weight
         else:
-            status_weight = retrieval_cfg.status_weights.get(claim.status.value, 0.5)
-
-        combined = sim * status_weight * (0.5 + 0.5 * eff_conf) + lex
-        ranked.append((claim, round(combined, _SCORE_DECIMAL_PLACES), round(eff_conf, _SCORE_DECIMAL_PLACES)))
-
-    ranked.sort(key=lambda item: (item[1], item[2], item[0].observed_at), reverse=True)
-    top_ranked = ranked[:effective_top_k]
-
-    supporting_views = [
-        SupportingClaimView(
+            status_weight = retrieval_cfg.status_weights.get(
+                claim.status.value, retrieval_cfg.as_of_valid_weight
+            )
+        rank_score = sim * status_weight * eff_conf
+        tier = _TIER_ACTIVE if as_of_clean is not None else _status_tier(claim.status)
+        view = SupportingClaimView(
             id=claim.id,
             subject=claim.subject,
             predicate=claim.predicate,
             object=claim.object,
             scope=claim.scope,
             status=claim.status,
-            confidence=round(claim.confidence, _SCORE_DECIMAL_PLACES),
-            effective_confidence=eff_conf,
+            confidence=round(claim.confidence, _RANK_DECIMAL_PLACES),
+            effective_confidence=round(eff_conf, _RANK_DECIMAL_PLACES),
+            similarity=round(sim, _RANK_DECIMAL_PLACES),
+            status_weight=round(status_weight, _RANK_DECIMAL_PLACES),
+            rank_score=round(rank_score, _RANK_DECIMAL_PLACES),
             valid_from=claim.valid_from,
             valid_to=claim.valid_to,
             source_id=claim.source_id,
-            raw_text=claim.raw_text,
             observed_at=claim.observed_at,
+            last_confirmed_at=claim.last_confirmed_at,
+            raw_text=claim.raw_text,
             version=claim.version,
-            score=score,
         )
-        for claim, score, eff_conf in top_ranked
-    ]
+        ranked_rows.append((tier, rank_score, sim, view))
 
-    answer = _synthesize_answer(question, top_ranked, as_of, llm)
-    top_confidence = top_ranked[0][2] if top_ranked else 0.0
-    open_conflicts = _collect_open_conflicts(
+    # For "now" queries, active claims (tier 0) always precede HISTORICAL (tier 1) and QUARANTINED (tier 2).
+    ranked_rows.sort(key=lambda item: (item[0], -item[1], -item[2]))
+    supporting = [item[3] for item in ranked_rows[: top_k or retrieval_cfg.top_k]]
+
+    open_conflicts = _find_open_conflicts(
+        supporting,
         store,
-        [c for c, _, _ in top_ranked],
-        question_vec,
-        settings,
+        as_of_dt=ref_dt if as_of_clean is not None else None,
+    )
+    answer, answer_source = _generate_answer(
+        question=q,
+        scope_filter=scope_filter,
+        as_of=as_of_clean,
+        supporting=supporting,
+        open_conflicts=open_conflicts,
+        llm=llm,
+        settings=settings,
     )
 
     return QueryResponse(
-        question=question,
+        query=q,
+        question=q,
+        scope=scope_filter,
+        as_of=as_of_clean,
         answer=answer,
-        confidence=top_confidence,
-        as_of=as_of,
-        scope=active_scope,
-        supporting_claims=supporting_views,
+        answer_source=answer_source,
+        confidence=supporting[0].effective_confidence if supporting else 0.0,
+        supporting_claims=supporting,
         open_conflicts=open_conflicts,
     )

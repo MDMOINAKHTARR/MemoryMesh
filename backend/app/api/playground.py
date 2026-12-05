@@ -153,7 +153,7 @@ def run_playground(
     llm = request.app.state.llm
     live_store = request.app.state.store
 
-    parsed_scope = parse_scope_param(payload.scope)
+    parsed_scope = parse_scope_param(payload.scope, settings)
     scenario: BenchmarkScenario | None = (
         _find_scenario(payload.scenario_id) if payload.scenario_id else None
     )
