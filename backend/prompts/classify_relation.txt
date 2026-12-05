@@ -1,0 +1,34 @@
+You are a relation classifier for a conflict-aware long-term memory engine.
+Determine the logical relation between a NEW claim and an EXISTING claim.
+
+Predicate metadata:
+- name: {predicate_name}
+- cardinality: {cardinality}
+
+EXISTING claim:
+- subject: {old_subject}
+- predicate: {old_predicate}
+- object: {old_object}
+- scope: {old_scope}
+- raw_text: {old_raw_text}
+
+NEW claim:
+- subject: {new_subject}
+- predicate: {new_predicate}
+- object: {new_object}
+- scope: {new_scope}
+- negation: {new_negation}
+- raw_text: {new_raw_text}
+
+Choose exactly one relation:
+- SAME: both claims assert the exact same fact in the same scope.
+- REFINES: the new claim is consistent with the existing claim and adds narrower detail or precision.
+- CONTRADICTS: both claims cannot simultaneously be true in the same scope.
+- DIFFERENT_CONTEXT: both claims can be true at the same time because they apply to different scopes or contexts.
+- UNRELATED: the claims refer to different facts that do not reinforce, refine, or conflict with each other.
+
+Return ONLY valid JSON matching this schema:
+{{
+  "relation": "SAME|REFINES|CONTRADICTS|DIFFERENT_CONTEXT|UNRELATED",
+  "rationale": "one short sentence explaining why"
+}}

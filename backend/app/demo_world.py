@@ -1,69 +1,30 @@
-"""Ordered demo script events matching PRD section 15."""
+"""Loader for demo event data stored in backend/data/demo_world.json."""
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import TypedDict
 
-from app.store.models import SourceType
+from app.config import BACKEND_DIR, DEFAULT_DEMO_DATA_RELATIVE_PATH
 
 
 class DemoEvent(TypedDict):
-    """Single timestamped input event for the MemoryMesh demo world."""
+    """Single timestamped input event loaded from the demo data file."""
 
     source: str
-    source_type: SourceType
+    source_type: str
     observed_at: str
     text: str
 
 
-# Chronological sequence covering PRD section 15:
-# 1. Baseline fact (March) for time travel
-# 2. Service ownership baseline from the engineering team demo world
-# 3. Dependency fact tied to Server A's Python 3.10 runtime
-# 4. Context-scoped facts (Staging vs Prod Postgres versions)
-# 5. Python 3.10 -> 3.12 migration (triggers REPLACE and dependent NEEDS_RECHECK)
-# 6. Low-trust poisoning attempt (triggers QUARANTINE to the review queue)
-DEMO_EVENTS: list[DemoEvent] = [
-    {
-        "source": "deploy-bot",
-        "source_type": "official",
-        "observed_at": "2026-03-01T09:00:00Z",
-        "text": "Server A uses Python 3.10.",
-    },
-    {
-        "source": "service-catalog",
-        "source_type": "official",
-        "observed_at": "2026-03-05T10:00:00Z",
-        "text": "Service B owns the billing API.",
-    },
-    {
-        "source": "ops-engineer",
-        "source_type": "human",
-        "observed_at": "2026-03-10T11:30:00Z",
-        "text": "Server A needs pip package legacy-sdk which depends on Python 3.10.",
-    },
-    {
-        "source": "infra-ci",
-        "source_type": "official",
-        "observed_at": "2026-04-15T12:00:00Z",
-        "text": "Staging uses Postgres 14.",
-    },
-    {
-        "source": "infra-ci",
-        "source_type": "official",
-        "observed_at": "2026-04-15T12:05:00Z",
-        "text": "Prod uses Postgres 16.",
-    },
-    {
-        "source": "deploy-bot",
-        "source_type": "official",
-        "observed_at": "2026-06-01T14:00:00Z",
-        "text": "Server A migrated to Python 3.12.",
-    },
-    {
-        "source": "unknown-scraper",
-        "source_type": "unverified",
-        "observed_at": "2026-06-10T16:30:00Z",
-        "text": "Server A uses Python 2.7.",
-    },
-]
+def load_demo_events(data_path: Path | None = None) -> list[DemoEvent]:
+    """Load ordered demo events from JSON so no demo content lives in application code."""
+    path = data_path or (BACKEND_DIR / DEFAULT_DEMO_DATA_RELATIVE_PATH)
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, list):
+        raise ValueError(f"Expected a JSON list of events in {path}")
+    return raw
+
+
+DEMO_EVENTS: list[DemoEvent] = load_demo_events()

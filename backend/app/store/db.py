@@ -7,6 +7,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
+# SQLite busy timeout protocol constant (seconds).
+_SQLITE_BUSY_TIMEOUT_SECONDS = 30.0
+
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS sources (
     id TEXT PRIMARY KEY,
@@ -51,6 +54,19 @@ CREATE TABLE IF NOT EXISTS claim_links (
     PRIMARY KEY (from_id, to_id, kind)
 );
 
+CREATE TABLE IF NOT EXISTS claim_provenance (
+    claim_id TEXT NOT NULL REFERENCES claims(id),
+    source_id TEXT NOT NULL REFERENCES sources(id),
+    raw_text TEXT NOT NULL,
+    observed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS entity_aliases (
+    alias TEXT PRIMARY KEY,
+    canonical_name TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS decisions (
     id TEXT PRIMARY KEY,
     created_at TEXT NOT NULL,
@@ -58,10 +74,12 @@ CREATE TABLE IF NOT EXISTS decisions (
     conflict_type TEXT,
     new_claim_id TEXT,
     old_claim_id TEXT,
+    source_id TEXT,
     score_new REAL,
     score_old REAL,
     margin REAL,
     reason TEXT NOT NULL,
+    diff_json TEXT,
     resolved_by TEXT NOT NULL
 );
 
@@ -78,7 +96,9 @@ CREATE TABLE IF NOT EXISTS review_queue (
 CREATE TABLE IF NOT EXISTS predicates (
     name TEXT PRIMARY KEY,
     cardinality TEXT NOT NULL,
-    half_life_days REAL
+    half_life_days REAL,
+    volatility TEXT DEFAULT 'medium',
+    auto_added INTEGER DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS idx_claims_subject_predicate
@@ -87,9 +107,23 @@ CREATE INDEX IF NOT EXISTS idx_claims_status
     ON claims (status);
 CREATE INDEX IF NOT EXISTS idx_decisions_created_at
     ON decisions (created_at);
+CREATE INDEX IF NOT EXISTS idx_decisions_action
+    ON decisions (action);
+CREATE INDEX IF NOT EXISTS idx_decisions_source_id
+    ON decisions (source_id);
 CREATE INDEX IF NOT EXISTS idx_review_queue_status
     ON review_queue (status);
+CREATE INDEX IF NOT EXISTS idx_claim_provenance_claim_id
+    ON claim_provenance (claim_id);
 """
+
+# Column additions for seamless upgrades from Phase 0 SQLite files.
+_COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
+    ("decisions", "source_id", "TEXT"),
+    ("decisions", "diff_json", "TEXT"),
+    ("predicates", "volatility", "TEXT DEFAULT 'medium'"),
+    ("predicates", "auto_added", "INTEGER DEFAULT 0"),
+]
 
 
 class Database:
@@ -100,7 +134,7 @@ class Database:
 
     def _connect(self) -> sqlite3.Connection:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(str(self.db_path), timeout=30.0)
+        conn = sqlite3.connect(str(self.db_path), timeout=_SQLITE_BUSY_TIMEOUT_SECONDS)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")
         conn.execute("PRAGMA journal_mode = WAL;")
@@ -120,9 +154,16 @@ class Database:
             conn.close()
 
     def init_schema(self) -> None:
-        """Create all tables and indexes if they do not exist."""
+        """Create all tables and indexes if they do not exist, migrating columns safely."""
         with self.connection() as conn:
             conn.executescript(SCHEMA_SQL)
+            for table, column, col_def in _COLUMN_MIGRATIONS:
+                existing = {
+                    str(row["name"])
+                    for row in conn.execute(f"PRAGMA table_info({table})").fetchall()
+                }
+                if column not in existing:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_def}")
 
     def list_tables(self) -> list[str]:
         """Return all user table names present in SQLite."""

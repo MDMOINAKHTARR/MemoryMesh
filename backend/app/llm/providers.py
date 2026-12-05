@@ -35,20 +35,26 @@ def _parse_and_validate(raw: str, schema: type[SchemaT]) -> SchemaT:
 
 
 class LLMProvider(ABC):
-    """Thin provider interface with disk caching and single-retry JSON validation."""
+    """Thin provider interface with disk caching and configurable retry JSON validation."""
 
     provider_name: str = "base"
 
-    def __init__(self, model: str, cache: DiskLLMCache | None = None) -> None:
+    def __init__(
+        self,
+        model: str,
+        cache: DiskLLMCache | None = None,
+        max_retries: int = 1,
+    ) -> None:
         self.model = model
         self.cache = cache
+        self.max_retries = max(0, max_retries)
 
     @abstractmethod
     def _call_model(self, prompt: str, schema: type[BaseModel]) -> str:
-        """Execute a temperature-0 JSON completion call against the underlying provider."""
+        """Execute a structured JSON completion call against the underlying provider."""
 
     def complete_json(self, prompt: str, schema: type[SchemaT]) -> SchemaT:
-        """Return a schema-validated response using disk cache and one retry on bad JSON."""
+        """Return a schema-validated response using disk cache and configured retries."""
         if self.cache is not None:
             cached = self.cache.get(self.provider_name, self.model, prompt)
             if cached is not None:
@@ -59,13 +65,14 @@ class LLMProvider(ABC):
 
         last_error: Exception | None = None
         current_prompt = prompt
-        for attempt in range(2):
+        total_attempts = 1 + self.max_retries
+        for attempt in range(total_attempts):
             raw = self._call_model(current_prompt, schema)
             try:
                 parsed = _parse_and_validate(raw, schema)
             except (json.JSONDecodeError, ValidationError) as exc:
                 last_error = exc
-                if attempt == 0:
+                if attempt < self.max_retries:
                     schema_json = json.dumps(schema.model_json_schema())
                     current_prompt = (
                         f"{prompt}\n\n"
@@ -91,32 +98,34 @@ class LLMProvider(ABC):
 
 
 class GeminiProvider(LLMProvider):
-    """Google Gemini REST provider with temperature 0 and JSON response mode."""
+    """Google Gemini REST provider with JSON response mode."""
 
     provider_name = "gemini"
 
     def __init__(
         self,
         api_key: str,
-        model: str = "gemini-2.0-flash",
+        model: str,
+        base_url: str,
+        timeout_seconds: float,
+        temperature: float,
+        max_retries: int,
         cache: DiskLLMCache | None = None,
-        timeout_seconds: float = 30.0,
     ) -> None:
-        super().__init__(model=model, cache=cache)
+        super().__init__(model=model, cache=cache, max_retries=max_retries)
         self.api_key = api_key
+        self.base_url = base_url.rstrip("/")
         self.timeout_seconds = timeout_seconds
+        self.temperature = temperature
 
     def _call_model(self, prompt: str, schema: type[BaseModel]) -> str:
         if not self.api_key:
             raise LLMUnavailableError("Gemini API key is missing.")
-        url = (
-            "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{self.model}:generateContent"
-        )
+        url = f"{self.base_url}/{self.model}:generateContent"
         payload = {
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {
-                "temperature": 0.0,
+                "temperature": self.temperature,
                 "responseMimeType": "application/json",
             },
         }
@@ -135,32 +144,36 @@ class GeminiProvider(LLMProvider):
 
 
 class OpenAIProvider(LLMProvider):
-    """OpenAI Chat Completions provider with temperature 0 and JSON object mode."""
+    """OpenAI Chat Completions provider with JSON object mode."""
 
     provider_name = "openai"
 
     def __init__(
         self,
         api_key: str,
-        model: str = "gpt-4o-mini",
+        model: str,
+        endpoint_url: str,
+        timeout_seconds: float,
+        temperature: float,
+        max_retries: int,
         cache: DiskLLMCache | None = None,
-        timeout_seconds: float = 30.0,
     ) -> None:
-        super().__init__(model=model, cache=cache)
+        super().__init__(model=model, cache=cache, max_retries=max_retries)
         self.api_key = api_key
+        self.endpoint_url = endpoint_url
         self.timeout_seconds = timeout_seconds
+        self.temperature = temperature
 
     def _call_model(self, prompt: str, schema: type[BaseModel]) -> str:
         if not self.api_key:
             raise LLMUnavailableError("OpenAI API key is missing.")
-        url = "https://api.openai.com/v1/chat/completions"
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
         }
         payload = {
             "model": self.model,
-            "temperature": 0.0,
+            "temperature": self.temperature,
             "response_format": {"type": "json_object"},
             "messages": [
                 {
@@ -172,7 +185,9 @@ class OpenAIProvider(LLMProvider):
         }
         try:
             with httpx.Client(timeout=self.timeout_seconds) as client:
-                response = client.post(url, headers=headers, json=payload)
+                response = client.post(
+                    self.endpoint_url, headers=headers, json=payload
+                )
                 response.raise_for_status()
                 body = response.json()
         except httpx.HTTPError as exc:
@@ -194,28 +209,37 @@ class NullProvider(LLMProvider):
 
     def _call_model(self, prompt: str, schema: type[BaseModel]) -> str:
         raise LLMUnavailableError(
-            "LLM provider is set to 'none'; use the rule-based fallback extractor."
+            "LLM provider is set to 'none'; use the generic fallback parser."
         )
 
     def complete_json(self, prompt: str, schema: type[SchemaT]) -> SchemaT:
         raise LLMUnavailableError(
-            "LLM provider is set to 'none'; use the rule-based fallback extractor."
+            "LLM provider is set to 'none'; use the generic fallback parser."
         )
 
 
 def create_llm_provider(settings: Settings) -> LLMProvider:
     """Instantiate the configured LLM provider wrapped with disk caching."""
     cache = DiskLLMCache(settings.cache_dir)
+    llm_cfg = settings.engine.llm
     if settings.llm_provider == "gemini":
         return GeminiProvider(
             api_key=settings.resolved_api_key(),
             model=settings.resolved_model(),
+            base_url=llm_cfg.provider_urls["gemini_base"],
             cache=cache,
+            timeout_seconds=llm_cfg.timeout_seconds,
+            temperature=llm_cfg.temperature,
+            max_retries=llm_cfg.max_retries,
         )
     if settings.llm_provider == "openai":
         return OpenAIProvider(
             api_key=settings.resolved_api_key(),
             model=settings.resolved_model(),
+            endpoint_url=llm_cfg.provider_urls["openai_chat"],
             cache=cache,
+            timeout_seconds=llm_cfg.timeout_seconds,
+            temperature=llm_cfg.temperature,
+            max_retries=llm_cfg.max_retries,
         )
     return NullProvider(cache=cache)

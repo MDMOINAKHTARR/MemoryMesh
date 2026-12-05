@@ -8,12 +8,18 @@ from typing import AsyncIterator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.decisions import router as decisions_router
 from app.api.health import router as health_router
+from app.api.ingest import router as ingest_router
 from app.config import Settings, get_settings
 from app.llm.embeddings import EmbeddingService
 from app.llm.providers import create_llm_provider
 from app.store.db import Database
 from app.store.repositories import Store
+
+# API application metadata constants.
+_API_TITLE = "MemoryMesh API"
+_API_VERSION = "0.1.0"
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -23,28 +29,32 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         db = Database(cfg.db_path)
-        store = Store(db)
+        store = Store(db, engine_cfg=cfg.engine)
         store.initialize()
         app.state.settings = cfg
         app.state.store = store
         app.state.llm = create_llm_provider(cfg)
-        app.state.embeddings = EmbeddingService(cfg.embedding_model)
+        app.state.embeddings = EmbeddingService(
+            cfg.embedding_model or cfg.engine.embeddings.model
+        )
         yield
 
     app = FastAPI(
-        title="MemoryMesh API",
-        version="0.1.0",
+        title=_API_TITLE,
+        version=_API_VERSION,
         description="Conflict-aware long-term memory layer for AI agents.",
         lifespan=lifespan,
     )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=cfg.cors_origins,
+        allow_origins=cfg.cors_origins or [],
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
     app.include_router(health_router)
+    app.include_router(ingest_router)
+    app.include_router(decisions_router)
     return app
 
 

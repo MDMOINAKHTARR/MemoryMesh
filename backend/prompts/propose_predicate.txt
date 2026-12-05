@@ -1,0 +1,25 @@
+You are a schema designer for a conflict-aware long-term memory engine.
+An unknown predicate was encountered during ingestion. Propose its cardinality and volatility class.
+
+Predicate name: {predicate_name}
+Example claim:
+- subject: {subject}
+- predicate: {predicate_name}
+- object: {object}
+- raw_text: {raw_text}
+
+Definitions:
+- cardinality:
+  - "ONE": a subject can hold only one active value at a time in a given scope (examples: version, region, owner).
+  - "MANY": a subject can hold multiple active values simultaneously (examples: installed packages, owned services, dependencies).
+- volatility:
+  - "high": changes frequently (short decay half-life).
+  - "medium": changes occasionally (moderate decay half-life).
+  - "low": rarely changes (no confidence decay).
+
+Return ONLY valid JSON matching this schema:
+{{
+  "cardinality": "ONE|MANY",
+  "volatility": "high|medium|low",
+  "rationale": "one short sentence explaining the choice"
+}}

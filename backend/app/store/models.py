@@ -1,38 +1,120 @@
-"""Typed Pydantic v2 models matching the SQLite schema in PRD section 11."""
+"""Typed Pydantic v2 models and shared StrEnums matching PRD sections 5, 11, and 12."""
 
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, Literal
+from enum import StrEnum
+from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
-ClaimStatus = Literal["CURRENT", "HISTORICAL", "QUARANTINED", "SCOPED", "REJECTED"]
-LinkKind = Literal["DEPENDS_ON", "SUPERSEDES", "CONTRADICTS", "SCOPED_TO"]
-DecisionAction = Literal[
-    "INSERT",
-    "REINFORCE",
-    "REPLACE",
-    "MODIFY",
-    "COEXIST",
-    "REJECT",
-    "QUARANTINE",
-]
-ConflictType = Literal[
-    "NONE",
-    "UPDATE",
-    "SOURCE_DISAGREEMENT",
-    "CONTEXT_DIFFERENCE",
-    "REFINEMENT",
-    "DUPLICATE",
-    "POISON_SUSPECT",
-]
-ResolvedBy = Literal["engine", "human"]
-ReviewKind = Literal["CONFLICT", "RECHECK", "POISON"]
-ReviewStatus = Literal["OPEN", "RESOLVED"]
-Cardinality = Literal["ONE", "MANY"]
-SourceType = Literal["official", "human", "agent", "unverified"]
+
+class Status(StrEnum):
+    """Lifecycle status of a claim (PRD section 5)."""
+
+    CURRENT = "CURRENT"
+    HISTORICAL = "HISTORICAL"
+    QUARANTINED = "QUARANTINED"
+    SCOPED = "SCOPED"
+    REJECTED = "REJECTED"
+
+
+class Action(StrEnum):
+    """Decision action taken when ingesting a claim (PRD section 7)."""
+
+    INSERT = "INSERT"
+    REINFORCE = "REINFORCE"
+    REPLACE = "REPLACE"
+    MODIFY = "MODIFY"
+    COEXIST = "COEXIST"
+    REJECT = "REJECT"
+    QUARANTINE = "QUARANTINE"
+
+
+class ConflictType(StrEnum):
+    """Typed conflict classification (PRD section 5)."""
+
+    NONE = "NONE"
+    UPDATE = "UPDATE"
+    SOURCE_DISAGREEMENT = "SOURCE_DISAGREEMENT"
+    CONTEXT_DIFFERENCE = "CONTEXT_DIFFERENCE"
+    REFINEMENT = "REFINEMENT"
+    DUPLICATE = "DUPLICATE"
+    POISON_SUSPECT = "POISON_SUSPECT"
+
+
+class RelationType(StrEnum):
+    """Pairwise relation between a new claim and an existing candidate (PRD section 12)."""
+
+    SAME = "SAME"
+    REFINES = "REFINES"
+    CONTRADICTS = "CONTRADICTS"
+    DIFFERENT_CONTEXT = "DIFFERENT_CONTEXT"
+    UNRELATED = "UNRELATED"
+
+
+class LinkKind(StrEnum):
+    """Directed edge kind in claim_links (PRD section 11)."""
+
+    DEPENDS_ON = "DEPENDS_ON"
+    SUPERSEDES = "SUPERSEDES"
+    CONTRADICTS = "CONTRADICTS"
+    SCOPED_TO = "SCOPED_TO"
+
+
+class ResolvedBy(StrEnum):
+    """Actor that produced or resolved a decision."""
+
+    ENGINE = "engine"
+    HUMAN = "human"
+
+
+class ReviewKind(StrEnum):
+    """Category of a review queue entry (PRD section 11)."""
+
+    CONFLICT = "CONFLICT"
+    RECHECK = "RECHECK"
+    POISON = "POISON"
+
+
+class ReviewStatus(StrEnum):
+    """Status of a review queue item."""
+
+    OPEN = "OPEN"
+    RESOLVED = "RESOLVED"
+
+
+class Cardinality(StrEnum):
+    """Predicate cardinality controlling value contradiction rules (PRD section 5)."""
+
+    ONE = "ONE"
+    MANY = "MANY"
+
+
+class Volatility(StrEnum):
+    """Predicate volatility class mapping to confidence half-life (PRD section 5)."""
+
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+
+
+class SourceType(StrEnum):
+    """Source reliability tier for Beta trust priors (PRD section 8)."""
+
+    OFFICIAL = "official"
+    HUMAN = "human"
+    AGENT = "agent"
+    UNVERIFIED = "unverified"
+
+
+# Backward-compatible type aliases for Phase 0 callers.
+ClaimStatus = Status
+DecisionAction = Action
+
+# Protocol constant: compact 12-hex-char suffix for readable prefixed IDs.
+_ID_HEX_LENGTH = 12
 
 
 def utc_now_iso() -> str:
@@ -42,12 +124,12 @@ def utc_now_iso() -> str:
 
 def new_id(prefix: str = "") -> str:
     """Generate a compact unique identifier with an optional prefix."""
-    token = uuid4().hex[:12]
+    token = uuid4().hex[:_ID_HEX_LENGTH]
     return f"{prefix}_{token}" if prefix else token
 
 
 class SourceTypePrior(BaseModel):
-    """Beta prior parameters for a source type (prior strength 4)."""
+    """Beta prior parameters for a source type."""
 
     type: SourceType
     prior: float
@@ -61,6 +143,7 @@ class Source(BaseModel):
     id: str = Field(default_factory=lambda: new_id("src"))
     name: str
     type: SourceType
+    # Schema fallback defaults matching PRD section 11 (overridden by source_type_priors on creation).
     alpha: float = 2.0
     beta: float = 1.0
     created_at: str = Field(default_factory=utc_now_iso)
@@ -69,7 +152,43 @@ class Source(BaseModel):
     def trust(self) -> float:
         """Expected trust value alpha / (alpha + beta)."""
         total = self.alpha + self.beta
+        # Mathematical neutral midpoint 0.5 when alpha + beta == 0.
         return self.alpha / total if total > 0 else 0.5
+
+
+class ExtractedClaim(BaseModel):
+    """Structured claim emitted by claim extraction (PRD section 12)."""
+
+    subject: str = Field(..., min_length=1)
+    predicate: str = Field(..., min_length=1)
+    object: str = Field(..., min_length=1)
+    scope: dict[str, str] = Field(default_factory=dict)
+    valid_from: str | None = None
+    negation: bool = False
+    # Unit probability bounds [0.0, 1.0]; fallback extractor sets certainty from engine.yaml.
+    certainty: float = Field(default=1.0, ge=0.0, le=1.0)
+    depends_on_text: str | None = None
+
+
+class ExtractionResponse(BaseModel):
+    """JSON envelope validated against LLM claim extraction output (PRD section 12)."""
+
+    claims: list[ExtractedClaim] = Field(default_factory=list)
+
+
+class ClassificationResponse(BaseModel):
+    """JSON envelope validated against LLM relation classification output (PRD section 12)."""
+
+    relation: RelationType
+    rationale: str = ""
+
+
+class PredicateProposalResponse(BaseModel):
+    """JSON envelope validated against LLM unknown-predicate proposal output."""
+
+    cardinality: Cardinality
+    volatility: Volatility
+    rationale: str = ""
 
 
 class Claim(BaseModel):
@@ -80,8 +199,9 @@ class Claim(BaseModel):
     predicate: str
     object: str
     scope: dict[str, Any] = Field(default_factory=dict)
-    status: ClaimStatus = "CURRENT"
-    confidence: float = 0.8
+    status: Status = Status.CURRENT
+    # Unit probability upper bound default; applier computes actual confidence from source trust * certainty.
+    confidence: float = 1.0
     half_life_days: float | None = None
     valid_from: str = Field(default_factory=utc_now_iso)
     valid_to: str | None = None
@@ -94,6 +214,14 @@ class Claim(BaseModel):
     version: int = 1
 
 
+class CandidateMatch(BaseModel):
+    """Candidate existing claim returned by candidate search with real cosine similarity."""
+
+    claim: Claim
+    similarity: float
+    matched_by: str
+
+
 class ClaimLink(BaseModel):
     """Directed edge between two claims."""
 
@@ -102,20 +230,39 @@ class ClaimLink(BaseModel):
     kind: LinkKind
 
 
+class ClaimProvenance(BaseModel):
+    """Additional reinforcing provenance record for an existing claim."""
+
+    claim_id: str
+    source_id: str
+    raw_text: str
+    observed_at: str
+
+
+class EntityAlias(BaseModel):
+    """Canonical entity alias mapping persisted in SQLite."""
+
+    alias: str
+    canonical_name: str
+    created_at: str = Field(default_factory=utc_now_iso)
+
+
 class Decision(BaseModel):
     """Immutable audit record for every memory change."""
 
     id: str = Field(default_factory=lambda: new_id("dec"))
     created_at: str = Field(default_factory=utc_now_iso)
-    action: DecisionAction
-    conflict_type: str = "NONE"
+    action: Action
+    conflict_type: ConflictType = ConflictType.NONE
     new_claim_id: str | None = None
     old_claim_id: str | None = None
+    source_id: str | None = None
     score_new: float | None = None
     score_old: float | None = None
     margin: float | None = None
     reason: str
-    resolved_by: ResolvedBy = "engine"
+    diff: dict[str, Any] | None = None
+    resolved_by: ResolvedBy = ResolvedBy.ENGINE
 
 
 class ReviewItem(BaseModel):
@@ -124,15 +271,17 @@ class ReviewItem(BaseModel):
     id: str = Field(default_factory=lambda: new_id("rev"))
     decision_id: str
     kind: ReviewKind
-    status: ReviewStatus = "OPEN"
+    status: ReviewStatus = ReviewStatus.OPEN
     suggested_action: str
     resolution: str | None = None
     resolved_at: str | None = None
 
 
 class Predicate(BaseModel):
-    """Predicate metadata defining cardinality and confidence decay half-life."""
+    """Predicate metadata defining cardinality, volatility, and confidence decay half-life."""
 
     name: str
     cardinality: Cardinality
     half_life_days: float | None = None
+    volatility: Volatility = Volatility.MEDIUM
+    auto_added: bool = False

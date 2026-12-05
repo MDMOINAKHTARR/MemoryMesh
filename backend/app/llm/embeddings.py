@@ -37,9 +37,9 @@ def cosine_similarity(vec_a: np.ndarray, vec_b: np.ndarray) -> float:
 
 
 class EmbeddingService:
-    """Lazy-loaded singleton wrapper around all-MiniLM-L6-v2."""
+    """Lazy-loaded wrapper around a configured SentenceTransformer model."""
 
-    def __init__(self, model_name: str = "all-MiniLM-L6-v2") -> None:
+    def __init__(self, model_name: str) -> None:
         self.model_name = model_name
         self._model: SentenceTransformer | None = None
         self._lock = threading.Lock()

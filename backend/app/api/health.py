@@ -9,6 +9,13 @@ from app.store.models import utc_now_iso
 
 router = APIRouter(tags=["health"])
 
+# Protocol metadata and required core SQLite tables from PRD section 11.
+_SERVICE_NAME = "memorymesh"
+_SERVICE_VERSION = "0.1.0"
+_REQUIRED_CORE_TABLES = frozenset(
+    {"sources", "claims", "claim_links", "decisions", "review_queue", "predicates"}
+)
+
 
 class HealthResponse(BaseModel):
     """Structured health check response consumed by the UI and CLI."""
@@ -36,12 +43,12 @@ def health_check(request: Request) -> HealthResponse:
     priors = store.sources.list_priors()
     return HealthResponse(
         status="ok",
-        service="memorymesh",
-        version="0.1.0",
+        service=_SERVICE_NAME,
+        version=_SERVICE_VERSION,
         llm_provider=settings.llm_provider,
         llm_model=settings.resolved_model(),
         embedding_model=settings.embedding_model,
-        db_ready=len(tables) >= 6,
+        db_ready=_REQUIRED_CORE_TABLES.issubset(set(tables)),
         tables=tables,
         predicates_count=len(predicates),
         source_priors_count=len(priors),

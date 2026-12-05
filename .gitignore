@@ -23,7 +23,8 @@ frontend/.vite/
 *.sqlite3
 *.db-wal
 *.db-shm
-backend/data/
+backend/data/*
+!backend/data/*.json
 backend/.llm_cache/
 .llm_cache/
 

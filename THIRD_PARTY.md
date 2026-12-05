@@ -15,6 +15,7 @@ MemoryMesh core engine code is written from scratch. Every third-party library, 
 | all-MiniLM-L6-v2 (pretrained model) | Apache-2.0 | 384-dim sentence embeddings for normalization and retrieval |
 | httpx | BSD-3-Clause | HTTP client for Gemini/OpenAI APIs and FastAPI tests |
 | python-dotenv | BSD-3-Clause | Loading `.env` files into Settings |
+| PyYAML | MIT | Loading typed engine configuration from `backend/engine.yaml` |
 | pytest | MIT | Unit and integration testing |
 
 ## Frontend (TypeScript / React)

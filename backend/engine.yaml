@@ -1,0 +1,180 @@
+# MemoryMesh Engine Configuration
+# Every behavioral parameter, threshold, weight, timeout, and registry default lives here.
+# Environment variables (.env) override runtime paths, provider selection, API keys, and ports.
+
+server:
+  host: "0.0.0.0"            # API bind host (overridable via API_HOST)
+  port: 8000                 # API bind port (overridable via API_PORT)
+  cors_origins:
+    - "http://localhost:5173"
+    - "http://127.0.0.1:5173"
+
+llm:
+  provider: "none"           # Active provider: gemini, openai, or none
+  default_models:
+    gemini: "gemini-2.0-flash"
+    openai: "gpt-4o-mini"
+    none: "none"
+  provider_urls:
+    gemini_base: "https://generativelanguage.googleapis.com/v1beta/models"
+    openai_chat: "https://api.openai.com/v1/chat/completions"
+  temperature: 0.0           # Deterministic JSON completions (PRD section 12)
+  timeout_seconds: 30.0      # HTTP request timeout for LLM provider calls
+  max_retries: 1             # Retries on invalid JSON or schema output (PRD section 12)
+
+embeddings:
+  model: "all-MiniLM-L6-v2"  # Local Sentence Transformers model (PRD section 10)
+
+thresholds:
+  candidate_similarity: 0.82       # Cosine threshold for fallback candidate search (PRD section 7)
+  entity_alias_similarity: 0.82    # Cosine threshold for resolving entity names to known entities
+  predicate_similarity: 0.82       # Cosine threshold for resolving unknown predicate phrases
+  replace_margin: 0.15             # Minimum (score_new - score_old) to REPLACE (PRD section 7)
+  reject_margin: -0.15             # Maximum (score_new - score_old) to REJECT (PRD section 7)
+  recency_bonus: 0.10              # Bonus added to score_new when newer than old claim (PRD section 7)
+  quarantine_trust_cutoff: 0.25    # Sources with trust below this are quarantined (PRD section 7)
+  poison_score_cutoff: 0.60        # Poison score at or above this triggers QUARANTINE (PRD section 7)
+
+scoring:
+  reconfirmation_weight: 0.50      # Weight on source trust during reconfirmation (PRD section 8)
+  fallback_certainty: 0.85         # Extraction certainty assigned by generic fallback extractor
+  default_claim_confidence: 0.80   # Initial fallback confidence when no source trust is available
+  poison_low_trust_threshold: 0.40 # Source trust below this contributes low-trust poison risk
+  poison_high_old_conf_threshold: 0.50 # Existing confidence above this raises poison risk on contradiction
+  poison_weight_untrust: 0.50      # Weight on (1 - source_trust) in poison score
+  poison_weight_old_conf: 0.30     # Weight on existing effective confidence in poison score
+  poison_weight_low_trust_flag: 0.20 # Added risk when a low-trust source contradicts a confident fact
+
+trust:
+  prior_strength: 4.0              # Beta prior strength (PRD section 8)
+  confirm_alpha_delta: 1.0         # Alpha increment on confirmed claim (PRD section 8)
+  refute_beta_delta: 2.0           # Beta increment on refuted claim (PRD section 8)
+  source_type_priors:
+    official: 0.9
+    human: 0.7
+    agent: 0.5
+    unverified: 0.3
+
+volatility_half_lives:             # Mapping from volatility class to half-life in days (null = no decay)
+  high: 30.0
+  medium: 180.0
+  low: null
+
+retrieval:
+  top_k: 10
+  status_weights:
+    CURRENT: 1.0
+    SCOPED: 0.95
+    HISTORICAL: 0.25
+    QUARANTINED: 0.10
+    REJECTED: 0.05
+
+decisions_api:
+  default_limit: 200               # Default max rows returned by GET /decisions
+  max_limit: 1000                  # Upper bound on limit parameter for GET /decisions
+
+scope_extraction:
+  default_scoped_subject: "environment" # Generic subject when grammatical subject is a scope tag
+  dimensions:
+    env:
+      - "prod"
+      - "production"
+      - "staging"
+      - "stage"
+      - "dev"
+      - "development"
+      - "qa"
+      - "test"
+      - "sandbox"
+      - "canary"
+  canonical_values:
+    production: "prod"
+    stage: "staging"
+    development: "dev"
+
+unknown_predicate_defaults:
+  default_cardinality: "ONE"
+  default_volatility: "medium"
+  many_verb_prefixes:
+    - "owns"
+    - "uses"
+    - "needs"
+    - "requires"
+    - "depends"
+    - "contains"
+    - "includes"
+    - "supports"
+    - "maintains"
+    - "manages"
+    - "has"
+
+predicates:                        # Seed predicate registry (PRD sections 5 and 6)
+  - name: "python_version"
+    cardinality: "ONE"
+    volatility: "high"
+    half_life_days: 30.0
+    aliases: ["uses_python", "python", "runs_python", "migrated_to_python"]
+  - name: "postgres_version"
+    cardinality: "ONE"
+    volatility: "medium"
+    half_life_days: 180.0
+    aliases: ["uses_postgres", "postgres", "postgresql_version", "uses_postgresql"]
+  - name: "owns_service"
+    cardinality: "MANY"
+    volatility: "medium"
+    half_life_days: 180.0
+    aliases: ["owns", "owner_of", "maintains_service"]
+  - name: "uses_package"
+    cardinality: "MANY"
+    volatility: "medium"
+    half_life_days: 180.0
+    aliases: ["needs_package", "needs_pip_package", "requires_package", "pip_package", "depends_on_package", "installs_package"]
+  - name: "region"
+    cardinality: "ONE"
+    volatility: "low"
+    half_life_days: null
+    aliases: ["in_region", "aws_region", "hosted_in_region"]
+  - name: "deployed_on"
+    cardinality: "ONE"
+    volatility: "medium"
+    half_life_days: 90.0
+    aliases: ["runs_on", "hosted_on"]
+  - name: "runtime_env"
+    cardinality: "ONE"
+    volatility: "medium"
+    half_life_days: 90.0
+    aliases: ["environment", "runs_in_env"]
+  - name: "oncall_owner"
+    cardinality: "ONE"
+    volatility: "high"
+    half_life_days: 30.0
+    aliases: ["oncall", "on_call_owner"]
+  - name: "depends_on_service"
+    cardinality: "MANY"
+    volatility: "medium"
+    half_life_days: 180.0
+    aliases: ["depends_on", "requires_service"]
+
+ui_meta:                           # Shared labels and status colors served via GET /meta (H3)
+  status_colors:
+    CURRENT: "#10b981"
+    SCOPED: "#38bdf8"
+    HISTORICAL: "#64748b"
+    QUARANTINED: "#f59e0b"
+    REJECTED: "#ef4444"
+  action_labels:
+    INSERT: "Insert"
+    REINFORCE: "Reinforce"
+    REPLACE: "Replace"
+    MODIFY: "Modify"
+    COEXIST: "Coexist"
+    REJECT: "Reject"
+    QUARANTINE: "Quarantine"
+  conflict_labels:
+    NONE: "None"
+    UPDATE: "Update"
+    SOURCE_DISAGREEMENT: "Source Disagreement"
+    CONTEXT_DIFFERENCE: "Context Difference"
+    REFINEMENT: "Refinement"
+    DUPLICATE: "Duplicate"
+    POISON_SUSPECT: "Poison Suspect"
