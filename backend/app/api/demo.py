@@ -12,6 +12,16 @@ from app.store.models import Decision, SourceType
 router = APIRouter(prefix="/demo", tags=["demo"])
 
 
+class DemoEventItem(BaseModel):
+    """Single demo event exposed to the UI so preset buttons never hardcode demo text."""
+
+    index: int
+    source: str
+    source_type: SourceType
+    observed_at: str
+    text: str
+
+
 class DemoSeedResponse(BaseModel):
     """Summary returned after ingesting all events from backend/data/demo_world.json."""
 
@@ -27,6 +37,23 @@ class DemoResetResponse(BaseModel):
     claims_count: int
     decisions_count: int
     sources_count: int
+
+
+@router.get("/events", response_model=list[DemoEventItem])
+def list_demo_events(request: Request) -> list[DemoEventItem]:
+    """Return the ordered demo_world.json event list for dynamic UI preset buttons."""
+    settings = request.app.state.settings
+    events = load_demo_events(settings.demo_data_path)
+    return [
+        DemoEventItem(
+            index=idx,
+            source=ev["source"],
+            source_type=SourceType(ev["source_type"]),
+            observed_at=ev["observed_at"],
+            text=ev["text"],
+        )
+        for idx, ev in enumerate(events, start=1)
+    ]
 
 
 @router.post("/seed", response_model=DemoSeedResponse)

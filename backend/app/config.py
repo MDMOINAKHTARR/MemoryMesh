@@ -158,12 +158,24 @@ class PredicateSeedConfig(BaseModel):
     aliases: list[str] = Field(default_factory=list)
 
 
+class EdgeStyleConfig(BaseModel):
+    """Visual styling metadata for a claim_links edge kind served via GET /meta."""
+
+    label: str
+    stroke: str
+    dasharray: str | None = None
+
+
 class UIMetaConfig(BaseModel):
-    """Shared labels and colors exposed via GET /meta."""
+    """Shared labels, colors, roles, and edge styles exposed via GET /meta."""
 
     status_colors: dict[str, str] = Field(default_factory=dict)
+    status_labels: dict[str, str] = Field(default_factory=dict)
+    status_roles: dict[str, list[str]] = Field(default_factory=dict)
     action_labels: dict[str, str] = Field(default_factory=dict)
+    action_colors: dict[str, str] = Field(default_factory=dict)
     conflict_labels: dict[str, str] = Field(default_factory=dict)
+    edge_styles: dict[str, EdgeStyleConfig] = Field(default_factory=dict)
 
 
 class EngineConfig(BaseModel):

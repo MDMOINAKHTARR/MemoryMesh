@@ -162,13 +162,23 @@ predicates:                        # Seed predicate registry (PRD sections 5 and
     half_life_days: 180.0
     aliases: ["depends_on", "requires_service"]
 
-ui_meta:                           # Shared labels and status colors served via GET /meta (H3)
+ui_meta:                           # Shared labels, roles, edge styles, and colors served via GET /meta (H3)
   status_colors:
-    CURRENT: "#10b981"
-    SCOPED: "#38bdf8"
+    CURRENT: "#22d3ee"
+    SCOPED: "#14b8a6"
     HISTORICAL: "#64748b"
     QUARANTINED: "#f59e0b"
     REJECTED: "#ef4444"
+  status_labels:
+    CURRENT: "Current"
+    SCOPED: "Scoped"
+    HISTORICAL: "Historical"
+    QUARANTINED: "Quarantined"
+    REJECTED: "Rejected"
+  status_roles:
+    active: ["CURRENT", "SCOPED"]
+    dimmed: ["HISTORICAL", "REJECTED"]
+    review: ["QUARANTINED"]
   action_labels:
     INSERT: "Insert"
     REINFORCE: "Reinforce"
@@ -177,6 +187,14 @@ ui_meta:                           # Shared labels and status colors served via 
     COEXIST: "Coexist"
     REJECT: "Reject"
     QUARANTINE: "Quarantine"
+  action_colors:
+    INSERT: "#22d3ee"
+    REINFORCE: "#38bdf8"
+    REPLACE: "#22d3ee"
+    MODIFY: "#818cf8"
+    COEXIST: "#14b8a6"
+    REJECT: "#ef4444"
+    QUARANTINE: "#f59e0b"
   conflict_labels:
     NONE: "None"
     UPDATE: "Update"
@@ -185,3 +203,20 @@ ui_meta:                           # Shared labels and status colors served via 
     REFINEMENT: "Refinement"
     DUPLICATE: "Duplicate"
     POISON_SUSPECT: "Poison Suspect"
+  edge_styles:
+    SUPERSEDES:
+      label: "Supersedes"
+      stroke: "#22d3ee"
+      dasharray: null
+    DEPENDS_ON:
+      label: "Depends On"
+      stroke: "#94a3b8"
+      dasharray: "6 4"
+    CONTRADICTS:
+      label: "Contradicts"
+      stroke: "#ef4444"
+      dasharray: null
+    SCOPED_TO:
+      label: "Scoped To"
+      stroke: "#14b8a6"
+      dasharray: "2 4"

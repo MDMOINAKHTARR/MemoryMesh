@@ -115,7 +115,9 @@ CREATE TABLE IF NOT EXISTS trust_events (
     note TEXT,
     created_at TEXT NOT NULL
 );
+"""
 
+INDEX_SQL = """
 CREATE INDEX IF NOT EXISTS idx_claims_subject_predicate
     ON claims (subject, predicate);
 CREATE INDEX IF NOT EXISTS idx_claims_status
@@ -181,6 +183,7 @@ class Database:
                 }
                 if column not in existing:
                     conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {col_def}")
+            conn.executescript(INDEX_SQL)
 
     def list_tables(self) -> list[str]:
         """Return all user table names present in SQLite."""

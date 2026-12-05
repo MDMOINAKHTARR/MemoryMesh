@@ -13,6 +13,7 @@ from app.api.demo import router as demo_router
 from app.api.graph import router as graph_router
 from app.api.health import router as health_router
 from app.api.ingest import router as ingest_router
+from app.api.meta import router as meta_router
 from app.api.query import router as query_router
 from app.api.sources import router as sources_router
 from app.api.stream import router as stream_router
@@ -70,6 +71,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(health_router)
+    app.include_router(meta_router)
     app.include_router(ingest_router)
     app.include_router(decisions_router)
     app.include_router(sources_router)
