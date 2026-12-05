@@ -36,3 +36,5 @@ MemoryMesh core engine code is written from scratch. Every third-party library, 
 | zustand | MIT | Lightweight client UI state store |
 | @tanstack/react-query | MIT | Server state fetching and caching |
 | zod | MIT | Runtime validation of backend API responses |
+| @playwright/test | Apache-2.0 | Headless Chrome end-to-end UI verification and screenshot capture |
+| ESLint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, globals | MIT | Static linting for React and TypeScript frontend sources |
