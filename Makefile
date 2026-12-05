@@ -1,4 +1,4 @@
-.PHONY: dev-backend dev-frontend test seed
+.PHONY: dev-backend dev-frontend test seed bench bench-validate bench-setup-mem0
 
 dev-backend:
 	cd backend && uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
@@ -11,3 +11,13 @@ test:
 
 seed:
 	cd backend && uv run python -m app.store.seed_cli
+
+bench-validate:
+	uv run --project backend python benchmarks/validate_dataset.py
+
+bench-setup-mem0:
+	uv venv benchmarks/.venv-mem0 --python 3.11 && uv pip install --python benchmarks/.venv-mem0 -r benchmarks/requirements-mem0.txt
+
+bench:
+	uv run --project backend python benchmarks/validate_dataset.py
+	uv run --project backend python benchmarks/run_bench.py --runs 3

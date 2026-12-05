@@ -48,6 +48,8 @@ class LLMProvider(ABC):
         self.model = model
         self.cache = cache
         self.max_retries = max(0, max_retries)
+        self.call_count = 0
+        self.network_call_count = 0
 
     @abstractmethod
     def _call_model(self, prompt: str, schema: type[BaseModel]) -> str:
@@ -55,6 +57,8 @@ class LLMProvider(ABC):
 
     def complete_json(self, prompt: str, schema: type[SchemaT]) -> SchemaT:
         """Return a schema-validated response using disk cache and configured retries."""
+        if self.provider_name != "none":
+            self.call_count += 1
         if self.cache is not None:
             cached = self.cache.get(self.provider_name, self.model, prompt)
             if cached is not None:
@@ -67,6 +71,7 @@ class LLMProvider(ABC):
         current_prompt = prompt
         total_attempts = 1 + self.max_retries
         for attempt in range(total_attempts):
+            self.network_call_count += 1
             raw = self._call_model(current_prompt, schema)
             try:
                 parsed = _parse_and_validate(raw, schema)

@@ -95,6 +95,7 @@ class QueryResponse(BaseModel):
     confidence: float
     supporting_claims: list[SupportingClaimView] = Field(default_factory=list)
     open_conflicts: list[OpenConflictView] = Field(default_factory=list)
+    llm_calls: int = 0
 
 
 def parse_scope_filter(raw_scope: str | None, settings: Settings) -> dict[str, str]:
@@ -357,6 +358,7 @@ def query_memory(
     settings: Settings,
 ) -> QueryResponse:
     """Retrieve ranked supporting claims and produce a grounded answer."""
+    llm_calls_before = getattr(llm, "call_count", 0)
     retrieval_cfg = settings.engine.retrieval
     scope_filter = parse_scope_filter(scope, settings)
 
@@ -451,4 +453,5 @@ def query_memory(
         confidence=supporting[0].effective_confidence if supporting else 0.0,
         supporting_claims=supporting,
         open_conflicts=open_conflicts,
+        llm_calls=max(0, getattr(llm, "call_count", 0) - llm_calls_before),
     )

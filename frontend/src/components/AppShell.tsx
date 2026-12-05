@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { ConfidencePage } from "@/pages/ConfidencePage";
 import { DecisionLogPage } from "@/pages/DecisionLogPage";
 import { LiveGraphPage } from "@/pages/LiveGraphPage";
+import { BenchmarkPage } from "@/pages/BenchmarkPage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { PlaygroundPage } from "@/pages/PlaygroundPage";
 import { ReviewQueuePage } from "@/pages/ReviewQueuePage";
@@ -198,6 +199,14 @@ export function AppShell() {
 
     if (activePage === "playground") {
       return <PlaygroundPage />;
+    }
+
+    if (activePage === "benchmark") {
+      return (
+        <div className="h-full overflow-y-auto">
+          <BenchmarkPage />
+        </div>
+      );
     }
 
     return (

@@ -8,6 +8,7 @@ from typing import AsyncIterator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.bench import router as bench_router
 from app.api.claims import router as claims_router
 from app.api.decisions import router as decisions_router
 from app.api.demo import router as demo_router
@@ -85,6 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(graph_router)
     app.include_router(stream_router)
     app.include_router(demo_router)
+    app.include_router(bench_router)
     app.include_router(playground_router)
     return app
 

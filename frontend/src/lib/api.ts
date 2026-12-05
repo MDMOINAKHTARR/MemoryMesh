@@ -127,7 +127,7 @@ export interface PlaygroundRequestPayload {
 
 async function requestJson<T>(
   path: string,
-  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+  schema: { parse: (input: unknown) => T },
   init?: RequestInit
 ): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -297,5 +297,165 @@ export function seedDemoWorld(): Promise<DemoSeedResponse> {
 export function resetDemoWorld(): Promise<DemoResetResponse> {
   return requestJson("/demo/reset", DemoResetResponseSchema, {
     method: "POST",
+  });
+}
+
+export const MetricStatSchema = z.object({
+  mean: z.number(),
+  std: z.number(),
+});
+
+export type MetricStat = z.infer<typeof MetricStatSchema>;
+
+export const CategoryMetricsSchema = z.object({
+  total_questions: z.number(),
+  overall_accuracy: MetricStatSchema.nullable().optional(),
+  current_truth_accuracy: MetricStatSchema.nullable().optional(),
+  as_of_accuracy: MetricStatSchema.nullable().optional(),
+  stale_answer_rate: MetricStatSchema.nullable().optional(),
+  decision_accuracy: MetricStatSchema.nullable().optional(),
+});
+
+export const SystemMetricsSchema = z.object({
+  current_truth_accuracy: MetricStatSchema.nullable().optional(),
+  stale_answer_rate: MetricStatSchema.nullable().optional(),
+  as_of_accuracy: MetricStatSchema.nullable().optional(),
+  decision_accuracy: MetricStatSchema.nullable().optional(),
+  poison_resistance: MetricStatSchema.nullable().optional(),
+  poison_adoption_rate: MetricStatSchema.nullable().optional(),
+  p50_latency_ms: MetricStatSchema.nullable().optional(),
+  p95_latency_ms: MetricStatSchema.nullable().optional(),
+  ingest_p50_ms: MetricStatSchema.nullable().optional(),
+  ingest_p95_ms: MetricStatSchema.nullable().optional(),
+  answer_p50_ms: MetricStatSchema.nullable().optional(),
+  answer_p95_ms: MetricStatSchema.nullable().optional(),
+  llm_calls_per_ingest: MetricStatSchema.nullable().optional(),
+  llm_judge_used_count: MetricStatSchema.nullable().optional(),
+  llm_judge_used_rate: MetricStatSchema.nullable().optional(),
+  per_category: z.record(z.string(), CategoryMetricsSchema).optional(),
+  counts: z.record(z.string(), z.number()).optional(),
+});
+
+export const SystemSummarySchema = z.object({
+  name: z.string(),
+  display_name: z.string(),
+  status: z.string(),
+  reason: z.string().nullable().optional(),
+  runs_completed: z.number(),
+  subset_size: z.number().nullable().optional(),
+  metadata: z.record(z.string(), z.unknown()).default({}),
+  metrics: SystemMetricsSchema.nullable().optional(),
+});
+
+export type SystemSummary = z.infer<typeof SystemSummarySchema>;
+
+export const PerCategoryComparisonRowSchema = z.object({
+  category: z.string(),
+  label: z.string(),
+  memorymesh: CategoryMetricsSchema.nullable().optional(),
+  vector_rag: CategoryMetricsSchema.nullable().optional(),
+  mem0: CategoryMetricsSchema.nullable().optional(),
+});
+
+export const ComparisonAnswerSchema = z.object({
+  answer: z.string(),
+  is_correct: z.boolean(),
+  is_stale: z.boolean(),
+  is_poisoned: z.boolean(),
+});
+
+export const FailureComparisonRowSchema = z.object({
+  scenario_id: z.string(),
+  question_id: z.string(),
+  category: z.string(),
+  origin: z.string(),
+  question: z.string(),
+  as_of: z.string().nullable().optional(),
+  scope: z.record(z.string(), z.string()).nullable().optional(),
+  expected_answer: z.string(),
+  answers: z.object({
+    memorymesh: ComparisonAnswerSchema.nullable().optional(),
+    vector_rag: ComparisonAnswerSchema.nullable().optional(),
+    mem0: ComparisonAnswerSchema.nullable().optional(),
+  }),
+});
+
+export const DecisionFailureSchema = z.object({
+  scenario_id: z.string(),
+  category: z.string(),
+  event_index: z.number(),
+  text: z.string(),
+  source: z.string(),
+  source_type: z.string(),
+  expected_decision: z.string(),
+  actual_decision: z.string().nullable().optional(),
+});
+
+export const BenchJobStatusSchema = z.object({
+  job_id: z.string(),
+  status: z.string(),
+  runs: z.number().default(3),
+  systems: z.array(z.string()).default([]),
+  limit: z.number().nullable().optional(),
+  started_at: z.string().nullable().optional(),
+  finished_at: z.string().nullable().optional(),
+  progress: z.string().default(""),
+  error: z.string().nullable().optional(),
+  already_running: z.boolean().default(false),
+});
+
+export type BenchJobStatus = z.infer<typeof BenchJobStatusSchema>;
+
+export const BenchmarkResultsSchema = z.object({
+  benchmark_name: z.string(),
+  generated_at: z.string(),
+  runs_per_system: z.number(),
+  dataset: z.object({
+    name: z.string(),
+    version: z.string(),
+    path: z.string(),
+    sha256: z.string(),
+    scenario_count: z.number(),
+    total_events: z.number(),
+    total_questions: z.number(),
+    as_of_questions: z.number(),
+    scoped_questions: z.number(),
+    categories: z.array(z.string()),
+    caveat: z.string(),
+  }),
+  environment: z.object({
+    llm_provider: z.string(),
+    llm_model: z.string(),
+    embedding_model: z.string(),
+    python_version: z.string(),
+  }),
+  systems: z.record(z.string(), SystemSummarySchema),
+  per_category_comparison: z.array(PerCategoryComparisonRowSchema),
+  failures: z.object({
+    by_system: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
+    memorymesh_decision_failures: z.array(DecisionFailureSchema).default([]),
+    comparison_rows: z.array(FailureComparisonRowSchema),
+  }),
+  job: BenchJobStatusSchema.optional(),
+});
+
+export type BenchmarkResults = z.infer<typeof BenchmarkResultsSchema>;
+
+export function fetchBenchmarkResults(): Promise<BenchmarkResults> {
+  return requestJson("/bench/results", BenchmarkResultsSchema);
+}
+
+export function fetchBenchmarkStatus(): Promise<BenchJobStatus> {
+  return requestJson("/bench/status", BenchJobStatusSchema);
+}
+
+export function triggerBenchmarkRun(payload?: {
+  runs?: number;
+  systems?: string[];
+  limit?: number;
+}): Promise<BenchJobStatus> {
+  return requestJson("/bench/run", BenchJobStatusSchema, {
+    method: "POST",
+    body: JSON.stringify(payload ?? { runs: 3 }),
   });
 }

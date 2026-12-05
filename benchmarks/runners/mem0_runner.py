@@ -1,16 +1,35 @@
-"""mem0 OSS baseline runner (live mem0ai when installed + configured, else vector-memory compat)."""
+"""mem0 OSS baseline runner for Playground compat and isolated ConflictBench-mini execution."""
 
 from __future__ import annotations
 
+import json
 import os
+import subprocess
+import sys
 import time
+from pathlib import Path
 from typing import Any
 
-from app.llm.embeddings import EmbeddingService, cosine_similarity
-from app.llm.errors import LLMError
-from app.llm.providers import LLMProvider, NullProvider
-from app.store.models import QueryAnswerResponse
-from benchmarks.runners.base import BenchmarkFact, RunnerOutput
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+BACKEND_DIR = REPO_ROOT / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from app.config import Settings, get_settings  # noqa: E402
+from app.llm.embeddings import EmbeddingService, cosine_similarity  # noqa: E402
+from app.llm.errors import LLMError  # noqa: E402
+from app.llm.providers import LLMProvider, NullProvider  # noqa: E402
+from app.store.models import QueryAnswerResponse  # noqa: E402
+from benchmarks.runners.base import (  # noqa: E402
+    AnswerTrace,
+    BenchmarkFact,
+    BenchmarkRunner,
+    IngestTrace,
+    RunnerOutput,
+)
+
+MEM0_VENV_DIR = REPO_ROOT / "benchmarks" / ".venv-mem0"
+MEM0_WORKER_PATH = Path(__file__).resolve().parent / "mem0_worker.py"
 
 
 def _try_live_mem0(
@@ -175,3 +194,149 @@ def run_mem0_baseline(
         confidence=retrieved_items[0]["similarity"] if retrieved_items else 0.0,
         retrieved_items=retrieved_items,
     )
+
+
+class RunnerUnavailableError(RuntimeError):
+    """Raised when an optional baseline runner cannot run in the current environment."""
+
+
+def resolve_mem0_python(venv_dir: Path = MEM0_VENV_DIR) -> Path | None:
+    """Return the Python executable inside benchmarks/.venv-mem0 if present."""
+    candidates = [
+        venv_dir / "Scripts" / "python.exe",
+        venv_dir / "bin" / "python",
+    ]
+    for path in candidates:
+        if path.exists():
+            return path
+    return None
+
+
+class Mem0Runner(BenchmarkRunner):
+    """Subprocess-isolated runner for mem0 OSS (default add + search configuration)."""
+
+    name = "mem0"
+    display_name = "mem0 OSS"
+
+    def __init__(
+        self,
+        *,
+        settings: Settings | None = None,
+        top_k: int = 5,
+        venv_dir: Path = MEM0_VENV_DIR,
+    ) -> None:
+        self.settings = settings or get_settings()
+        self.top_k = top_k
+        self._proc: subprocess.Popen[str] | None = None
+
+        python_bin = resolve_mem0_python(venv_dir)
+        if python_bin is None:
+            raise RunnerUnavailableError(
+                "Isolated mem0 virtualenv not found at benchmarks/.venv-mem0. "
+                "Create it with: uv venv benchmarks/.venv-mem0 --python 3.11 && "
+                "uv pip install --python benchmarks/.venv-mem0/Scripts/python.exe -r benchmarks/requirements-mem0.txt"
+            )
+
+        provider = (self.settings.llm_provider or "none").strip().lower()
+        api_key = self.settings.resolved_api_key()
+        model = self.settings.resolved_model()
+        embedding_model = self.settings.embedding_model or self.settings.engine.embeddings.model
+
+        if provider not in ("openai", "gemini") or not api_key:
+            raise RunnerUnavailableError(
+                "mem0 OSS is installed in benchmarks/.venv-mem0 (mem0ai), but its default "
+                "documented configuration (Memory.from_config with infer=True) requires an LLM "
+                "API key (LLM_PROVIDER=openai with OPENAI_API_KEY, or LLM_PROVIDER=gemini with "
+                "GEMINI_API_KEY). Current LLM_PROVIDER is "
+                f"'{provider}' (api_key_configured={bool(api_key)}). "
+                "Skipped honestly with no fabricated numbers."
+            )
+
+        env = os.environ.copy()
+        env["BENCH_LLM_PROVIDER"] = provider
+        env["BENCH_LLM_MODEL"] = model
+        env["BENCH_LLM_API_KEY"] = api_key
+        env["BENCH_EMBEDDING_MODEL"] = embedding_model
+        env["BENCH_TOP_K"] = str(top_k)
+
+        self._proc = subprocess.Popen(
+            [str(python_bin), str(MEM0_WORKER_PATH)],
+            cwd=str(REPO_ROOT),
+            env=env,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        ready_line = self._proc.stdout.readline() if self._proc.stdout else ""
+        if not ready_line:
+            stderr = self._proc.stderr.read() if self._proc.stderr else ""
+            self.close()
+            raise RunnerUnavailableError(f"mem0 worker failed to start: {stderr.strip()}")
+
+        ready = json.loads(ready_line)
+        if not ready.get("ok"):
+            self.close()
+            raise RunnerUnavailableError(str(ready.get("error", "mem0 worker startup failed.")))
+
+        self._worker_meta = ready
+
+    def _rpc(self, payload: dict[str, Any]) -> dict[str, Any]:
+        if self._proc is None or self._proc.stdin is None or self._proc.stdout is None:
+            raise RuntimeError("mem0 worker process is not running.")
+        self._proc.stdin.write(json.dumps(payload) + "\n")
+        self._proc.stdin.flush()
+        line = self._proc.stdout.readline()
+        if not line:
+            stderr = self._proc.stderr.read() if self._proc.stderr else ""
+            raise RuntimeError(f"mem0 worker terminated unexpectedly: {stderr.strip()}")
+        resp = json.loads(line)
+        if not resp.get("ok"):
+            raise RuntimeError(f"mem0 worker error: {resp.get('error')}")
+        return resp
+
+    def metadata(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "display_name": self.display_name,
+            "isolated_venv": str(MEM0_VENV_DIR),
+            "top_k": self.top_k,
+            "llm_provider": self._worker_meta.get("llm_provider"),
+            "llm_model": self._worker_meta.get("llm_model"),
+            "embedding_model": self._worker_meta.get("embedding_model"),
+        }
+
+    def reset(self) -> None:
+        self._rpc({"op": "reset"})
+
+    def ingest(self, event: dict[str, Any]) -> IngestTrace:
+        resp = self._rpc({"op": "ingest", "event": event})
+        return IngestTrace(
+            latency_ms=float(resp.get("latency_ms", 0.0)),
+            llm_calls=int(resp.get("llm_calls", 0)),
+            decisions=[],
+            raw_output=resp.get("raw_output", {}),
+        )
+
+    def answer(self, question: dict[str, Any]) -> AnswerTrace:
+        resp = self._rpc({"op": "answer", "question": question})
+        return AnswerTrace(
+            answer=str(resp.get("answer", "")),
+            latency_ms=float(resp.get("latency_ms", 0.0)),
+            llm_calls=int(resp.get("llm_calls", 0)),
+            retrieved_context=list(resp.get("retrieved_context", [])),
+            raw_output=resp.get("raw_output", {}),
+        )
+
+    def close(self) -> None:
+        if self._proc is not None:
+            try:
+                if self._proc.stdin and self._proc.poll() is None:
+                    self._proc.stdin.write(json.dumps({"op": "close"}) + "\n")
+                    self._proc.stdin.flush()
+                    self._proc.wait(timeout=5.0)
+            except Exception:
+                self._proc.kill()
+            finally:
+                self._proc = None
