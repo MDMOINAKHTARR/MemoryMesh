@@ -10,11 +10,11 @@ Caller-provided context tags (merge into each claim's scope unless overridden by
 Rules:
 1. Each claim must be an atomic (subject, predicate, object) triple with metadata.
 2. Normalize version statements into a "<tool>_version" predicate with only the version identifier as object (for example: subject "node alpha", predicate "runtime_version", object "1.2").
-3. Put environment, region, or tenant qualifiers into "scope" as key-value string pairs (for example: {{"env": "staging"}}). If the sentence's grammatical subject is itself an environment name, use "{default_scoped_subject}" as the subject and put the environment in "scope".
+3. Put environment, region, or tenant qualifiers into "scope" as key-value string pairs (for example: {{"env": "dev"}}). If the sentence's grammatical subject is itself an environment or tier name (for example: "Dev uses Runtime 2.0"), ALWAYS set "subject" to "{default_scoped_subject}" (never the tool or environment name) and put the environment in "scope" (for example: {{"env": "dev"}}).
 4. Set "negation" to true when the sentence explicitly negates, removes, or stops a previously true fact (for example: "no longer uses").
 5. Set "certainty" in [0.0, 1.0] reflecting how explicit and unambiguous the claim is in the text.
 6. Set "valid_from" to an ISO-8601 date/timestamp only if the text explicitly states when the fact took effect; otherwise null.
-7. If a claim mentions a dependency clause ("which depends on ..."), place the referenced fact in "depends_on_text"; otherwise null.
+7. If a claim contains a dependency clause ("which depends on <fact>" or "that requires <fact>"), set "depends_on_text" to "<fact>" (without leading "depends on") on the main claim, and do NOT emit a separate claim for the dependency clause itself; otherwise null.
 8. If the input contains no factual claims (for example, a greeting or question), return {{"claims": []}}.
 
 Return ONLY valid JSON matching this schema:

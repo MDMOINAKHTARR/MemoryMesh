@@ -30,6 +30,7 @@ from app.store.models import (
 from app.store.repositories import Store
 
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9.]+")
+_LEADING_DEP_VERB_RE = re.compile(r"^(?:depends\s+on|depend\s+on|requires|needs)\s+", re.IGNORECASE)
 
 
 class IngestResult(BaseModel):
@@ -62,7 +63,7 @@ def _resolve_dependency_claim_ids(
     if not claim.depends_on_text or not claim.depends_on_text.strip():
         return matched_ids
 
-    dep_clean = claim.depends_on_text.strip().lower()
+    dep_clean = _LEADING_DEP_VERB_RE.sub("", claim.depends_on_text.strip()).strip().lower()
     dep_tokens = {tok for tok in _NON_ALNUM_RE.split(dep_clean) if tok}
     same_subject_active = store.claims.list_active(subject=claim.subject)
     if not same_subject_active:
