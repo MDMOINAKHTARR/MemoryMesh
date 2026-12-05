@@ -83,6 +83,7 @@ def apply(
     settings: Settings,
     *,
     sibling_scoped_claims: list[Claim] | None = None,
+    dependency_claim_ids: list[str] | None = None,
 ) -> Decision:
     """Apply a DecisionPlan atomically inside a single SQLite transaction."""
     embedding_blob = pack_embedding(new_embedding)
@@ -307,6 +308,18 @@ def apply(
                 conn=conn,
             )
             new_claim_id = claim.id
+
+        if new_claim_id is not None and dependency_claim_ids:
+            for dep_id in dependency_claim_ids:
+                if dep_id != new_claim_id:
+                    store.links.upsert(
+                        ClaimLink(
+                            from_id=new_claim_id,
+                            to_id=dep_id,
+                            kind=LinkKind.DEPENDS_ON,
+                        ),
+                        conn=conn,
+                    )
 
         decision = Decision(
             created_at=created_at,

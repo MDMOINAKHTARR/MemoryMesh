@@ -109,10 +109,11 @@ class TrustConfig(BaseModel):
 
 
 class RetrievalConfig(BaseModel):
-    """Retrieval ranking status weights, minimum similarity, and top_k cutoff."""
+    """Retrieval ranking status weights, similarity cutoffs, and top_k limit."""
 
     top_k: int
     min_similarity: float
+    relative_similarity_ratio: float
     as_of_valid_weight: float
     status_weights: dict[str, float]
 

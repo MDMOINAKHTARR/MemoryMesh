@@ -38,4 +38,6 @@ def ingest_text(payload: IngestRequest, request: Request) -> IngestResult:
         llm=request.app.state.llm,
         embeddings=request.app.state.embeddings,
         settings=request.app.state.settings,
+        event_bus=request.app.state.event_bus,
+        graph_manager=request.app.state.graph,
     )

@@ -62,7 +62,8 @@ volatility_half_lives:             # Mapping from volatility class to half-life 
 
 retrieval:
   top_k: 10
-  min_similarity: 0.15             # Minimum cosine similarity for a claim to support a query
+  min_similarity: 0.20             # Minimum cosine similarity floor for a claim to match a query
+  relative_similarity_ratio: 0.60  # Keep active candidates within this fraction of top active similarity
   as_of_valid_weight: 1.0          # Status weight for historical claims valid at an explicit as_of date
   status_weights:
     CURRENT: 1.0
