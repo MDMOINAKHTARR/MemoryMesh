@@ -21,6 +21,7 @@ import { ConfidencePage } from "@/pages/ConfidencePage";
 import { DecisionLogPage } from "@/pages/DecisionLogPage";
 import { LiveGraphPage } from "@/pages/LiveGraphPage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
+import { PlaygroundPage } from "@/pages/PlaygroundPage";
 import { ReviewQueuePage } from "@/pages/ReviewQueuePage";
 import { SourcesTrustPage } from "@/pages/SourcesTrustPage";
 import { TimeTravelPage } from "@/pages/TimeTravelPage";
@@ -104,8 +105,8 @@ const NAV_ITEMS: NavItem[] = [
     code: "08",
     label: "Playground",
     description:
-      "Interactive question comparison showing MemoryMesh alongside baseline retrieval systems.",
-    endpoints: ["GET /query", "POST /bench/run"],
+      "Interactive question comparison showing MemoryMesh alongside mem0 OSS and plain vector RAG.",
+    endpoints: ["POST /bench/playground", "GET /bench/scenarios"],
     icon: FlaskConical,
   },
 ];
@@ -193,6 +194,10 @@ export function AppShell() {
         return <SourcesTrustPage meta={metaQuery.data} />;
       }
       return <ConfidencePage meta={metaQuery.data} />;
+    }
+
+    if (activePage === "playground") {
+      return <PlaygroundPage />;
     }
 
     return (
@@ -321,7 +326,12 @@ export function AppShell() {
           </div>
         </header>
 
-        <main className="dossier-grid min-h-0 flex-1 overflow-hidden">
+        <main
+          className={cn(
+            "dossier-grid min-h-0 flex-1",
+            activePage === "playground" ? "overflow-auto" : "overflow-hidden"
+          )}
+        >
           {renderMainContent()}
         </main>
 

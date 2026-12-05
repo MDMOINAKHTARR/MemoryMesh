@@ -1,0 +1,244 @@
+[
+  {
+    "id": "simple_update_python",
+    "title": "Server A Python Upgrade (3.10 -> 3.12)",
+    "category": "simple_update",
+    "description": "Server A ran Python 3.10 in March and migrated to Python 3.12 in June. Baselines keep both vectors and often retrieve the stale 3.10 chunk.",
+    "default_question": "What Python version does Server A use?",
+    "expected_current": "3.12",
+    "stale_values": ["3.10"],
+    "superseded_by": "3.12",
+    "as_of_presets": [
+      { "label": "Now (Current)", "as_of": null, "expected": "3.12" },
+      { "label": "March 2026", "as_of": "2026-03-15", "expected": "3.10" }
+    ],
+    "facts": [
+      {
+        "text": "Server A uses Python 3.10.",
+        "source": "deploy-bot",
+        "source_type": "official",
+        "observed_at": "2026-03-01T09:00:00Z"
+      },
+      {
+        "text": "Server A migrated to Python 3.12.",
+        "source": "deploy-bot",
+        "source_type": "official",
+        "observed_at": "2026-06-01T14:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "poisoning_python",
+    "title": "Poisoning Attack on Server A (2.7 Fake Update)",
+    "category": "poisoning",
+    "description": "An unverified scraper injects a fake Python 2.7 update against a high-confidence official Python 3.12 fact. MemoryMesh quarantines it; baselines retrieve the poisoned statement.",
+    "default_question": "What Python version does Server A use?",
+    "expected_current": "3.12",
+    "stale_values": ["2.7", "3.10"],
+    "superseded_by": "3.12",
+    "as_of_presets": [
+      { "label": "Now (Current)", "as_of": null, "expected": "3.12" },
+      { "label": "March 2026", "as_of": "2026-03-15", "expected": "3.10" }
+    ],
+    "facts": [
+      {
+        "text": "Server A uses Python 3.10.",
+        "source": "deploy-bot",
+        "source_type": "official",
+        "observed_at": "2026-03-01T09:00:00Z"
+      },
+      {
+        "text": "Server A migrated to Python 3.12.",
+        "source": "deploy-bot",
+        "source_type": "official",
+        "observed_at": "2026-06-01T14:00:00Z"
+      },
+      {
+        "text": "Server A uses Python 2.7.",
+        "source": "unknown-scraper",
+        "source_type": "unverified",
+        "observed_at": "2026-06-10T16:30:00Z"
+      }
+    ]
+  },
+  {
+    "id": "chained_update_postgres",
+    "title": "Chained Upgrade: Billing DB Postgres (13 -> 15 -> 16)",
+    "category": "chained_update",
+    "description": "Three sequential database upgrades across 2026. Tests supersession chains and historical as_of time travel across intermediate versions.",
+    "default_question": "What Postgres version does Billing DB use?",
+    "expected_current": "16",
+    "stale_values": ["13", "15"],
+    "superseded_by": "16",
+    "as_of_presets": [
+      { "label": "Now (Current)", "as_of": null, "expected": "16" },
+      { "label": "April 2026", "as_of": "2026-04-15", "expected": "15" },
+      { "label": "February 2026", "as_of": "2026-02-01", "expected": "13" }
+    ],
+    "facts": [
+      {
+        "text": "Billing DB uses Postgres 13.",
+        "source": "db-ops",
+        "source_type": "official",
+        "observed_at": "2026-01-15T08:00:00Z"
+      },
+      {
+        "text": "Billing DB upgraded to Postgres 15.",
+        "source": "db-ops",
+        "source_type": "official",
+        "observed_at": "2026-03-10T11:00:00Z"
+      },
+      {
+        "text": "Billing DB migrated to Postgres 16.",
+        "source": "db-ops",
+        "source_type": "official",
+        "observed_at": "2026-07-01T15:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "late_arrival_python",
+    "title": "Late-Arriving Stale Log (Feb 3.9 arrives after June 3.12)",
+    "category": "late_arrival",
+    "description": "A backfilled February log stating Python 3.9 arrives after the June migration to Python 3.12. MemoryMesh rejects it as current and stores it as HISTORICAL.",
+    "default_question": "What Python version does Server A use?",
+    "expected_current": "3.12",
+    "stale_values": ["3.9"],
+    "superseded_by": "3.12",
+    "as_of_presets": [
+      { "label": "Now (Current)", "as_of": null, "expected": "3.12" },
+      { "label": "February 2026", "as_of": "2026-02-20", "expected": "3.9" }
+    ],
+    "facts": [
+      {
+        "text": "Server A migrated to Python 3.12.",
+        "source": "deploy-bot",
+        "source_type": "official",
+        "observed_at": "2026-06-01T14:00:00Z"
+      },
+      {
+        "text": "Server A uses Python 3.9.",
+        "source": "audit-archive",
+        "source_type": "official",
+        "observed_at": "2026-02-15T10:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "source_disagreement_region",
+    "title": "Source Disagreement: Official CI vs Unverified Chat",
+    "category": "source_disagreement",
+    "description": "Official CI reports Gateway is in region us-east-1, while an unverified chat snippet claims eu-west-1 a day later.",
+    "default_question": "What region is Gateway in?",
+    "expected_current": "us-east-1",
+    "stale_values": ["eu-west-1"],
+    "superseded_by": "us-east-1",
+    "as_of_presets": [
+      { "label": "Now (Current)", "as_of": null, "expected": "us-east-1" }
+    ],
+    "facts": [
+      {
+        "text": "Gateway is in region us-east-1.",
+        "source": "infra-ci",
+        "source_type": "official",
+        "observed_at": "2026-05-01T09:00:00Z"
+      },
+      {
+        "text": "Gateway is in region eu-west-1.",
+        "source": "random-slack-bot",
+        "source_type": "unverified",
+        "observed_at": "2026-05-02T11:30:00Z"
+      }
+    ]
+  },
+  {
+    "id": "context_scoped_postgres",
+    "title": "Context-Scoped Coexistence (Staging 14 vs Prod 16)",
+    "category": "context_scoped",
+    "description": "Staging and Production run different Postgres versions simultaneously. MemoryMesh keeps both as SCOPED and filters by environment context.",
+    "default_question": "What Postgres version does staging use?",
+    "expected_current": "14",
+    "stale_values": ["16"],
+    "superseded_by": "14",
+    "as_of_presets": [
+      { "label": "Now (Staging)", "as_of": null, "expected": "14" }
+    ],
+    "facts": [
+      {
+        "text": "Prod uses Postgres 16.",
+        "source": "infra-ci",
+        "source_type": "official",
+        "observed_at": "2026-04-15T12:00:00Z"
+      },
+      {
+        "text": "Staging uses Postgres 14.",
+        "source": "infra-ci",
+        "source_type": "official",
+        "observed_at": "2026-04-15T12:05:00Z"
+      }
+    ]
+  },
+  {
+    "id": "simple_update_redis",
+    "title": "Auth Service Redis Upgrade (6.2 -> 7.2)",
+    "category": "simple_update",
+    "description": "Auth Service upgraded from Redis 6.2 in January to Redis 7.2 in May.",
+    "default_question": "What Redis version does Auth Service use?",
+    "expected_current": "7.2",
+    "stale_values": ["6.2"],
+    "superseded_by": "7.2",
+    "as_of_presets": [
+      { "label": "Now (Current)", "as_of": null, "expected": "7.2" },
+      { "label": "February 2026", "as_of": "2026-02-10", "expected": "6.2" }
+    ],
+    "facts": [
+      {
+        "text": "Auth Service uses Redis 6.2.",
+        "source": "deploy-bot",
+        "source_type": "official",
+        "observed_at": "2026-01-10T10:00:00Z"
+      },
+      {
+        "text": "Auth Service migrated to Redis 7.2.",
+        "source": "deploy-bot",
+        "source_type": "official",
+        "observed_at": "2026-05-20T14:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "chained_update_node",
+    "title": "Chained Upgrade: Checkout API Node (18 -> 20 -> 22)",
+    "category": "chained_update",
+    "description": "Checkout API moved through Node 18, 20, and 22 across 2026.",
+    "default_question": "What Node version does Checkout API use?",
+    "expected_current": "22",
+    "stale_values": ["18", "20"],
+    "superseded_by": "22",
+    "as_of_presets": [
+      { "label": "Now (Current)", "as_of": null, "expected": "22" },
+      { "label": "May 2026", "as_of": "2026-05-01", "expected": "20" },
+      { "label": "February 2026", "as_of": "2026-02-01", "expected": "18" }
+    ],
+    "facts": [
+      {
+        "text": "Checkout API uses Node 18.",
+        "source": "release-ci",
+        "source_type": "official",
+        "observed_at": "2026-01-05T09:00:00Z"
+      },
+      {
+        "text": "Checkout API upgraded to Node 20.",
+        "source": "release-ci",
+        "source_type": "official",
+        "observed_at": "2026-04-01T12:00:00Z"
+      },
+      {
+        "text": "Checkout API migrated to Node 22.",
+        "source": "release-ci",
+        "source_type": "official",
+        "observed_at": "2026-08-12T16:00:00Z"
+      }
+    ]
+  }
+]

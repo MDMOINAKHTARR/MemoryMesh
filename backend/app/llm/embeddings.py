@@ -50,8 +50,18 @@ class EmbeddingService:
                 if self._model is None:
                     from sentence_transformers import SentenceTransformer
 
-                    self._model = SentenceTransformer(self.model_name)
+                    try:
+                        # Prefer locally cached weights first to avoid slow/blocked HF Hub network checks.
+                        self._model = SentenceTransformer(
+                            self.model_name, local_files_only=True
+                        )
+                    except Exception:  # noqa: BLE001
+                        self._model = SentenceTransformer(self.model_name)
         return self._model
+
+    def warmup(self) -> None:
+        """Eagerly load the embedding model into memory so the first request never cold-starts."""
+        self._get_model()
 
     @property
     def is_loaded(self) -> bool:

@@ -76,16 +76,23 @@ class OpenConflictView(BaseModel):
     new_source_id: str | None = None
     old_claim_id: str | None = None
     old_object: str | None = None
+    review_item_id: str | None = None
+    claim_id: str | None = None
+    object: str | None = None
+    source_id: str | None = None
+    status: Status | None = None
 
 
 class QueryResponse(BaseModel):
     """Structured response payload for GET /query."""
 
     query: str
+    question: str
     scope: dict[str, str] = Field(default_factory=dict)
     as_of: str | None = None
     answer: str
     answer_source: str
+    confidence: float
     supporting_claims: list[SupportingClaimView] = Field(default_factory=list)
     open_conflicts: list[OpenConflictView] = Field(default_factory=list)
 
@@ -145,6 +152,16 @@ def parse_scope_filter(raw_scope: str | None, settings: Settings) -> dict[str, s
                 dim, canonical = keyword_lookup[low]
                 parsed[dim] = canonical
     return parsed
+
+
+def parse_scope_param(
+    raw_scope: str | dict[str, str] | None,
+    settings: Settings,
+) -> dict[str, str]:
+    """Parse scope values supplied as a dictionary or query string."""
+    if isinstance(raw_scope, dict):
+        raw_scope = json.dumps(raw_scope)
+    return parse_scope_filter(raw_scope, settings)
 
 
 def _matches_scope(claim: Claim, scope_filter: dict[str, str]) -> bool:
@@ -225,6 +242,11 @@ def _find_open_conflicts(
                 new_source_id=new_claim.source_id if new_claim else None,
                 old_claim_id=old_claim.id if old_claim else None,
                 old_object=old_claim.object if old_claim else None,
+                review_item_id=rev.id,
+                claim_id=new_claim.id if new_claim else None,
+                object=new_claim.object if new_claim else None,
+                source_id=new_claim.source_id if new_claim else None,
+                status=new_claim.status if new_claim else None,
             )
         )
     return conflicts
@@ -327,6 +349,7 @@ def query_memory(
     *,
     scope: str | None = None,
     as_of: str | None = None,
+    top_k: int | None = None,
     now: str | datetime | None = None,
     store: Store,
     llm: LLMProvider,
@@ -401,7 +424,7 @@ def query_memory(
 
     # For "now" queries, active claims (tier 0) always precede HISTORICAL (tier 1) and QUARANTINED (tier 2).
     ranked_rows.sort(key=lambda item: (item[0], -item[1], -item[2]))
-    supporting = [item[3] for item in ranked_rows[: retrieval_cfg.top_k]]
+    supporting = [item[3] for item in ranked_rows[: top_k or retrieval_cfg.top_k]]
 
     open_conflicts = _find_open_conflicts(
         supporting,
@@ -420,10 +443,12 @@ def query_memory(
 
     return QueryResponse(
         query=q,
+        question=q,
         scope=scope_filter,
         as_of=as_of_clean,
         answer=answer,
         answer_source=answer_source,
+        confidence=supporting[0].effective_confidence if supporting else 0.0,
         supporting_claims=supporting,
         open_conflicts=open_conflicts,
     )
