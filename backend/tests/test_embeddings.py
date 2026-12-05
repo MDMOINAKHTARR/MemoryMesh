@@ -5,7 +5,12 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from app.llm.embeddings import cosine_similarity, pack_embedding, unpack_embedding
+from app.llm.embeddings import (
+    EmbeddingService,
+    cosine_similarity,
+    pack_embedding,
+    unpack_embedding,
+)
 
 
 def test_pack_and_unpack_embedding_roundtrip() -> None:
@@ -37,3 +42,26 @@ def test_cosine_similarity_rejects_mismatched_shapes() -> None:
     b = np.array([1.0, 2.0, 3.0], dtype=np.float32)
     with pytest.raises(ValueError):
         cosine_similarity(a, b)
+
+
+def test_embedding_service_prefers_local_cache_on_warmup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import sentence_transformers
+
+    calls: list[tuple[str, bool | None]] = []
+
+    class FakeModel:
+        def encode(self, text: str, convert_to_numpy: bool = True) -> np.ndarray:
+            return np.ones(4, dtype=np.float32)
+
+    def fake_st(model_name: str, **kwargs: object) -> FakeModel:
+        calls.append((model_name, kwargs.get("local_files_only")))  # type: ignore[arg-type]
+        return FakeModel()
+
+    monkeypatch.setattr(sentence_transformers, "SentenceTransformer", fake_st)
+    svc = EmbeddingService("all-MiniLM-L6-v2")
+    assert svc.is_loaded is False
+    svc.warmup()
+    assert svc.is_loaded is True
+    assert calls == [("all-MiniLM-L6-v2", True)]

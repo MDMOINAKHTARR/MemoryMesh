@@ -8,9 +8,13 @@ from typing import AsyncIterator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.claims import router as claims_router
 from app.api.decisions import router as decisions_router
 from app.api.health import router as health_router
 from app.api.ingest import router as ingest_router
+from app.api.playground import router as playground_router
+from app.api.query import router as query_router
+from app.api.review import router as review_router
 from app.config import Settings, get_settings
 from app.llm.embeddings import EmbeddingService
 from app.llm.providers import create_llm_provider
@@ -37,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.embeddings = EmbeddingService(
             cfg.embedding_model or cfg.engine.embeddings.model
         )
+        app.state.embeddings.warmup()
         yield
 
     app = FastAPI(
@@ -55,6 +60,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health_router)
     app.include_router(ingest_router)
     app.include_router(decisions_router)
+    app.include_router(query_router)
+    app.include_router(claims_router)
+    app.include_router(review_router)
+    app.include_router(playground_router)
     return app
 
 

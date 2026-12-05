@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { API_BASE_URL, fetchHealth } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
+import { PlaygroundPage } from "@/pages/PlaygroundPage";
 import { useUIStore, type NavPageId } from "@/store/uiStore";
 
 interface NavItem {
@@ -95,8 +96,8 @@ const NAV_ITEMS: NavItem[] = [
     code: "08",
     label: "Playground",
     description:
-      "Interactive question comparison showing MemoryMesh alongside baseline retrieval systems.",
-    endpoints: ["GET /query", "POST /bench/run"],
+      "Interactive question comparison showing MemoryMesh alongside mem0 OSS and plain vector RAG.",
+    endpoints: ["POST /bench/playground", "GET /bench/scenarios"],
     icon: FlaskConical,
   },
 ];
@@ -193,13 +194,17 @@ export function AppShell() {
         </header>
 
         <main className="dossier-grid min-h-0 flex-1 overflow-auto">
-          <PlaceholderPage
-            title={currentNav.label}
-            code={currentNav.code}
-            description={currentNav.description}
-            endpoints={currentNav.endpoints}
-            health={healthQuery.data}
-          />
+          {activePage === "playground" ? (
+            <PlaygroundPage />
+          ) : (
+            <PlaceholderPage
+              title={currentNav.label}
+              code={currentNav.code}
+              description={currentNav.description}
+              endpoints={currentNav.endpoints}
+              health={healthQuery.data}
+            />
+          )}
         </main>
 
         <footer className="flex h-9 shrink-0 items-center justify-between border-t border-border bg-card px-6 text-[11px]">

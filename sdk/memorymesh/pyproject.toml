@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memorymesh"
+version = "0.1.0"
+description = "Lightweight httpx Python SDK for MemoryMesh conflict-aware agent memory"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["memorymesh*"]
+
+[tool.setuptools.package-data]
+memorymesh = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

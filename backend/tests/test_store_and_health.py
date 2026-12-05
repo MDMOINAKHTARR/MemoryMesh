@@ -136,3 +136,4 @@ def test_health_endpoint_and_cors(tmp_path: Path) -> None:
         assert payload["predicates_count"] == 9
         assert payload["source_priors_count"] == 4
         assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
+        assert app.state.embeddings.is_loaded is True
