@@ -25,6 +25,7 @@ interface UIState {
   activePage: NavPageId;
   selectedClaimId: string | null;
   focusClaimId: string | null;
+  focusedReviewId: string | null;
   asOf: string | null;
   decisionActionFilter: string;
   decisionSourceFilter: string;
@@ -38,6 +39,7 @@ interface UIState {
   setActivePage: (page: NavPageId) => void;
   setSelectedClaimId: (claimId: string | null) => void;
   focusClaimOnGraph: (claimId: string) => void;
+  openReviewItem: (reviewId: string | null) => void;
   clearFocusClaim: () => void;
   setAsOf: (asOf: string | null) => void;
   setDecisionActionFilter: (action: string) => void;
@@ -55,6 +57,7 @@ export const useUIStore = create<UIState>((set) => ({
   activePage: "live-graph",
   selectedClaimId: null,
   focusClaimId: null,
+  focusedReviewId: null,
   asOf: null,
   decisionActionFilter: "",
   decisionSourceFilter: "",
@@ -72,6 +75,11 @@ export const useUIStore = create<UIState>((set) => ({
       activePage: "live-graph",
       selectedClaimId: claimId,
       focusClaimId: claimId,
+    }),
+  openReviewItem: (reviewId) =>
+    set({
+      activePage: "review-queue",
+      focusedReviewId: reviewId,
     }),
   clearFocusClaim: () => set({ focusClaimId: null }),
   setAsOf: (asOf) => set({ asOf }),

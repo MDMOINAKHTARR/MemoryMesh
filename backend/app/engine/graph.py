@@ -20,6 +20,8 @@ from app.store.models import (
     Claim,
     ClaimLink,
     LinkKind,
+    ReviewKind,
+    ReviewStatus,
     Source,
     SourceType,
     Status,
@@ -54,6 +56,8 @@ class GraphNode(BaseModel):
     supersedes_id: str | None = None
     version: int
     raw_text: str
+    needs_recheck: bool = False
+    recheck_review_id: str | None = None
 
 
 class GraphEdge(BaseModel):
@@ -88,6 +92,7 @@ def _to_graph_node(
     ref_dt: datetime,
     *,
     as_of_active: bool = False,
+    recheck_review_id: str | None = None,
 ) -> GraphNode:
     eff_conf = effective_confidence(claim, now=ref_dt)
     if as_of_active:
@@ -120,6 +125,8 @@ def _to_graph_node(
         supersedes_id=claim.supersedes_id,
         version=claim.version,
         raw_text=claim.raw_text,
+        needs_recheck=claim.needs_recheck,
+        recheck_review_id=recheck_review_id,
     )
 
 
@@ -158,6 +165,10 @@ class MemoryGraphManager:
         """Return graph nodes and edges, optionally filtered to a point-in-time as_of date."""
         graph = self.rebuild(store)
         sources_by_id = {s.id: s for s in store.sources.list_all()}
+        open_recheck_by_claim: dict[str, str] = {}
+        for rev in store.reviews.list_all(status=ReviewStatus.OPEN):
+            if rev.kind == ReviewKind.RECHECK and rev.target_claim_id:
+                open_recheck_by_claim[rev.target_claim_id] = rev.id
 
         if as_of is not None and as_of.strip():
             as_of_clean = as_of.strip()
@@ -181,6 +192,7 @@ class MemoryGraphManager:
                     sources_by_id.get(claim.source_id),
                     ref_dt,
                     as_of_active=as_of_mode,
+                    recheck_review_id=open_recheck_by_claim.get(claim.id),
                 )
             )
 

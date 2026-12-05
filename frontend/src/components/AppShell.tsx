@@ -15,11 +15,15 @@ import type { ComponentType } from "react";
 import { ToastContainer } from "@/components/ToastContainer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDecisionStream } from "@/hooks/useDecisionStream";
-import { API_BASE_URL, fetchHealth, fetchMeta } from "@/lib/api";
+import { API_BASE_URL, fetchHealth, fetchMeta, fetchReviewQueue } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { ConfidencePage } from "@/pages/ConfidencePage";
 import { DecisionLogPage } from "@/pages/DecisionLogPage";
 import { LiveGraphPage } from "@/pages/LiveGraphPage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
+import { ReviewQueuePage } from "@/pages/ReviewQueuePage";
+import { SourcesTrustPage } from "@/pages/SourcesTrustPage";
+import { TimeTravelPage } from "@/pages/TimeTravelPage";
 import { useUIStore, type NavPageId } from "@/store/uiStore";
 
 interface NavItem {
@@ -127,13 +131,30 @@ export function AppShell() {
     retry: 2,
   });
 
+  const reviewQuery = useQuery({
+    queryKey: ["review"],
+    queryFn: fetchReviewQueue,
+    retry: 1,
+  });
+
+  const openReviewCount = reviewQuery.data?.length ?? 0;
+
   const currentNav =
     NAV_ITEMS.find((item) => item.id === activePage) ?? NAV_ITEMS[0];
 
   const isHealthy = healthQuery.data?.status === "ok";
 
+  const metaDrivenPages = new Set<NavPageId>([
+    "live-graph",
+    "time-travel",
+    "decision-log",
+    "review-queue",
+    "sources-trust",
+    "confidence",
+  ]);
+
   const renderMainContent = () => {
-    if (activePage === "live-graph" || activePage === "decision-log") {
+    if (metaDrivenPages.has(activePage)) {
       if (metaQuery.isLoading) {
         return (
           <div className="flex h-full flex-col gap-4 p-6">
@@ -159,7 +180,19 @@ export function AppShell() {
       if (activePage === "live-graph") {
         return <LiveGraphPage meta={metaQuery.data} />;
       }
-      return <DecisionLogPage meta={metaQuery.data} />;
+      if (activePage === "time-travel") {
+        return <TimeTravelPage meta={metaQuery.data} />;
+      }
+      if (activePage === "decision-log") {
+        return <DecisionLogPage meta={metaQuery.data} />;
+      }
+      if (activePage === "review-queue") {
+        return <ReviewQueuePage meta={metaQuery.data} />;
+      }
+      if (activePage === "sources-trust") {
+        return <SourcesTrustPage meta={metaQuery.data} />;
+      }
+      return <ConfidencePage meta={metaQuery.data} />;
     }
 
     return (
@@ -215,9 +248,15 @@ export function AppShell() {
                   )}
                 />
                 <span className="flex-1 truncate">{item.label}</span>
-                <span className="text-[10px] text-muted-foreground">
-                  {item.code}
-                </span>
+                {item.id === "review-queue" && openReviewCount > 0 ? (
+                  <span className="rounded bg-[color:var(--status-quarantined)] px-1.5 py-0.5 text-[9px] font-bold text-background">
+                    {openReviewCount}
+                  </span>
+                ) : (
+                  <span className="text-[10px] text-muted-foreground">
+                    {item.code}
+                  </span>
+                )}
               </button>
             );
           })}

@@ -7,11 +7,11 @@ import json
 import threading
 from typing import AsyncIterator
 
-from app.store.models import Decision
+from app.store.models import Decision, ReviewItem
 
 
 class DecisionEventBus:
-    """In-process pub/sub bus broadcasting Decision records to SSE subscribers."""
+    """In-process pub/sub bus broadcasting Decision and Recheck records to SSE subscribers."""
 
     def __init__(self, max_queue_size: int) -> None:
         self._max_queue_size = max_queue_size
@@ -30,9 +30,13 @@ class DecisionEventBus:
         payload = json.dumps(decision.model_dump(mode="json"), sort_keys=True)
         return f"event: decision\nid: {decision.id}\ndata: {payload}\n\n"
 
-    def publish(self, decision: Decision) -> int:
-        """Broadcast a Decision to all active SSE subscribers from any thread."""
-        frame = self.format_sse(decision)
+    @staticmethod
+    def format_recheck_sse(review_item: ReviewItem) -> str:
+        """Format a dependency RECHECK ReviewItem as a standard SSE frame."""
+        payload = json.dumps(review_item.model_dump(mode="json"), sort_keys=True)
+        return f"event: recheck\nid: {review_item.id}\ndata: {payload}\n\n"
+
+    def _broadcast(self, frame: str) -> int:
         delivered = 0
         with self._lock:
             targets = list(self._subscribers)
@@ -54,6 +58,14 @@ class DecisionEventBus:
             loop.call_soon_threadsafe(_enqueue)
             delivered += 1
         return delivered
+
+    def publish(self, decision: Decision) -> int:
+        """Broadcast a Decision to all active SSE subscribers from any thread."""
+        return self._broadcast(self.format_sse(decision))
+
+    def publish_recheck(self, review_item: ReviewItem) -> int:
+        """Broadcast a dependency RECHECK event to all active SSE subscribers."""
+        return self._broadcast(self.format_recheck_sse(review_item))
 
     async def subscribe(self, heartbeat_seconds: float) -> AsyncIterator[str]:
         """Yield SSE frames as decisions are published, with periodic keepalive comments."""

@@ -2,40 +2,57 @@ import { z } from "zod";
 
 import {
   ClaimHistoryResponseSchema,
+  ConfidenceCurveResponseSchema,
   DecisionSchema,
   DemoEventSchema,
   DemoResetResponseSchema,
   DemoSeedResponseSchema,
+  FeedbackResultSchema,
   GraphResponseSchema,
   HealthResponseSchema,
   IngestResponseSchema,
   MetaResponseSchema,
+  QueryResponseSchema,
+  ResolveReviewResponseSchema,
+  ReviewDetailSchema,
   SourceSummarySchema,
   type ClaimHistoryResponse,
+  type ConfidenceCurveResponse,
   type Decision,
   type DemoEvent,
   type DemoResetResponse,
   type DemoSeedResponse,
+  type FeedbackResult,
   type GraphResponse,
   type HealthResponse,
   type IngestResponse,
   type MetaResponse,
+  type QueryResponse,
+  type ResolveReviewResponse,
+  type ReviewDetail,
   type SourceSummary,
 } from "@/lib/schemas";
 
 export type {
   ClaimHistoryResponse,
+  ConfidenceCurvePoint,
+  ConfidenceCurveResponse,
   Decision,
   DemoEvent,
   DemoResetResponse,
   DemoSeedResponse,
+  FeedbackResult,
   GraphEdge,
   GraphNode,
   GraphResponse,
   HealthResponse,
   IngestResponse,
   MetaResponse,
+  QueryResponse,
+  ResolveReviewResponse,
+  ReviewDetail,
   SourceSummary,
+  TrustEvent,
 } from "@/lib/schemas";
 
 export const API_BASE_URL =
@@ -43,7 +60,7 @@ export const API_BASE_URL =
 
 async function requestJson<T>(
   path: string,
-  schema: z.ZodType<T>,
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
   init?: RequestInit
 ): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -132,10 +149,60 @@ export interface IngestPayload {
   source_type: string;
   observed_at?: string;
   context?: Record<string, string>;
+  depends_on?: string[];
 }
 
 export function ingestText(payload: IngestPayload): Promise<IngestResponse> {
   return requestJson("/ingest", IngestResponseSchema, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchReviewQueue(): Promise<ReviewDetail[]> {
+  return requestJson("/review", z.array(ReviewDetailSchema));
+}
+
+export function resolveReviewItem(
+  reviewId: string,
+  resolution: string
+): Promise<ResolveReviewResponse> {
+  return requestJson(
+    `/review/${encodeURIComponent(reviewId)}/resolve`,
+    ResolveReviewResponseSchema,
+    {
+      method: "POST",
+      body: JSON.stringify({ resolution }),
+    }
+  );
+}
+
+export function queryMemory(params: {
+  q: string;
+  scope?: string | null;
+  as_of?: string | null;
+}): Promise<QueryResponse> {
+  const qs = new URLSearchParams({ q: params.q });
+  if (params.scope) qs.set("scope", params.scope);
+  if (params.as_of) qs.set("as_of", params.as_of);
+  return requestJson(`/query?${qs.toString()}`, QueryResponseSchema);
+}
+
+export function fetchConfidenceCurve(
+  claimId: string
+): Promise<ConfidenceCurveResponse> {
+  return requestJson(
+    `/claims/${encodeURIComponent(claimId)}/confidence-curve`,
+    ConfidenceCurveResponseSchema
+  );
+}
+
+export function submitFeedback(payload: {
+  claim_id: string;
+  outcome: string;
+  note?: string;
+}): Promise<FeedbackResult> {
+  return requestJson("/feedback", FeedbackResultSchema, {
     method: "POST",
     body: JSON.stringify(payload),
   });

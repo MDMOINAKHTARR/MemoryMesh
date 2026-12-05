@@ -15,6 +15,7 @@ from app.api.health import router as health_router
 from app.api.ingest import router as ingest_router
 from app.api.meta import router as meta_router
 from app.api.query import router as query_router
+from app.api.review import router as review_router
 from app.api.sources import router as sources_router
 from app.api.stream import router as stream_router
 from app.config import Settings, get_settings
@@ -76,6 +77,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(decisions_router)
     app.include_router(sources_router)
     app.include_router(query_router)
+    app.include_router(review_router)
     app.include_router(graph_router)
     app.include_router(stream_router)
     app.include_router(demo_router)

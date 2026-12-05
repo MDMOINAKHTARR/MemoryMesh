@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Request
-from pydantic import AliasChoices, BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field, field_validator
 
 from app.engine.pipeline import IngestResult, ingest
 from app.store.models import SourceType
@@ -23,6 +23,18 @@ class IngestRequest(BaseModel):
     source_type: SourceType = SourceType.AGENT
     observed_at: str | None = None
     context: dict[str, str] = Field(default_factory=dict)
+    depends_on: list[str] = Field(default_factory=list)
+
+    @field_validator("depends_on", mode="before")
+    @classmethod
+    def _coerce_depends_on(cls, value: object) -> list[str]:
+        if value is None:
+            return []
+        if isinstance(value, str):
+            return [value] if value.strip() else []
+        if isinstance(value, list):
+            return [str(v) for v in value if str(v).strip()]
+        return []
 
 
 @router.post("/ingest", response_model=IngestResult)
@@ -34,6 +46,7 @@ def ingest_text(payload: IngestRequest, request: Request) -> IngestResult:
         source_type=payload.source_type,
         observed_at=payload.observed_at,
         context=payload.context,
+        depends_on=payload.depends_on,
         store=request.app.state.store,
         llm=request.app.state.llm,
         embeddings=request.app.state.embeddings,

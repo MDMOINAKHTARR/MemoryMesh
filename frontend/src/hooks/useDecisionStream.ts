@@ -24,16 +24,22 @@ export function useDecisionStream(): void {
       setSSEStatus("live");
     };
 
+    const invalidateLiveQueries = () => {
+      void queryClient.invalidateQueries({ queryKey: ["graph"] });
+      void queryClient.invalidateQueries({ queryKey: ["decisions"] });
+      void queryClient.invalidateQueries({ queryKey: ["sources"] });
+      void queryClient.invalidateQueries({ queryKey: ["review"] });
+      void queryClient.invalidateQueries({ queryKey: ["claim-history"] });
+      void queryClient.invalidateQueries({ queryKey: ["confidence-curve"] });
+      void queryClient.invalidateQueries({ queryKey: ["meta"] });
+    };
+
     const handleDecision = (event: MessageEvent<string>) => {
       try {
         const raw: unknown = JSON.parse(event.data);
         const decision = DecisionSchema.parse(raw);
         pushLiveDecision(decision);
-        void queryClient.invalidateQueries({ queryKey: ["graph"] });
-        void queryClient.invalidateQueries({ queryKey: ["decisions"] });
-        void queryClient.invalidateQueries({ queryKey: ["sources"] });
-        void queryClient.invalidateQueries({ queryKey: ["claim-history"] });
-        void queryClient.invalidateQueries({ queryKey: ["meta"] });
+        invalidateLiveQueries();
       } catch (err) {
         pushToast({
           kind: "error",
@@ -43,7 +49,12 @@ export function useDecisionStream(): void {
       }
     };
 
+    const handleRecheck = () => {
+      invalidateLiveQueries();
+    };
+
     source.addEventListener("decision", handleDecision as EventListener);
+    source.addEventListener("recheck", handleRecheck as EventListener);
 
     source.onerror = () => {
       setSSEStatus("reconnecting");
@@ -51,6 +62,7 @@ export function useDecisionStream(): void {
 
     return () => {
       source.removeEventListener("decision", handleDecision as EventListener);
+      source.removeEventListener("recheck", handleRecheck as EventListener);
       source.close();
     };
   }, [pushLiveDecision, pushToast, queryClient, setSSEStatus]);

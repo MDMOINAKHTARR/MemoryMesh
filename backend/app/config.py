@@ -87,16 +87,22 @@ class ThresholdsConfig(BaseModel):
 
 
 class ScoringConfig(BaseModel):
-    """Confidence reconfirmation, fallback certainty, and poison risk weights."""
+    """Confidence reconfirmation, fallback certainty, poison risk signals, and curve settings."""
 
     reconfirmation_weight: float
     fallback_certainty: float
     default_claim_confidence: float
-    poison_low_trust_threshold: float
-    poison_high_old_conf_threshold: float
-    poison_weight_untrust: float
-    poison_weight_old_conf: float
-    poison_weight_low_trust_flag: float
+    poison_low_trust_cutoff: float
+    poison_high_old_conf_cutoff: float
+    poison_new_source_max_claims: int
+    poison_semantic_distance_scale: float
+    poison_weight_low_trust: float
+    poison_weight_unverified: float
+    poison_weight_high_old_conf: float
+    poison_weight_semantic_distance: float
+    poison_weight_new_source: float
+    confidence_curve_points: int
+    confidence_curve_horizon_days: int
 
 
 class TrustConfig(BaseModel):
@@ -176,6 +182,9 @@ class UIMetaConfig(BaseModel):
     action_colors: dict[str, str] = Field(default_factory=dict)
     conflict_labels: dict[str, str] = Field(default_factory=dict)
     edge_styles: dict[str, EdgeStyleConfig] = Field(default_factory=dict)
+    review_kind_colors: dict[str, str] = Field(default_factory=dict)
+    review_kind_labels: dict[str, str] = Field(default_factory=dict)
+    review_resolutions: dict[str, str] = Field(default_factory=dict)
 
 
 class EngineConfig(BaseModel):

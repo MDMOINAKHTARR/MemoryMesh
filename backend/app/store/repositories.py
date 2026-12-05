@@ -47,6 +47,7 @@ def _row_to_source(row: sqlite3.Row) -> Source:
 
 
 def _row_to_claim(row: sqlite3.Row) -> Claim:
+    keys = row.keys()
     return Claim(
         id=row["id"],
         subject=row["subject"],
@@ -65,6 +66,7 @@ def _row_to_claim(row: sqlite3.Row) -> Claim:
         supersedes_id=row["supersedes_id"],
         embedding=bytes(row["embedding"]) if row["embedding"] is not None else None,
         version=row["version"],
+        needs_recheck=bool(row["needs_recheck"]) if "needs_recheck" in keys else False,
     )
 
 
@@ -99,6 +101,7 @@ def _row_to_decision(row: sqlite3.Row) -> Decision:
 
 
 def _row_to_review(row: sqlite3.Row) -> ReviewItem:
+    keys = row.keys()
     return ReviewItem(
         id=row["id"],
         decision_id=row["decision_id"],
@@ -107,6 +110,8 @@ def _row_to_review(row: sqlite3.Row) -> ReviewItem:
         suggested_action=row["suggested_action"],
         resolution=row["resolution"],
         resolved_at=row["resolved_at"],
+        target_claim_id=row["target_claim_id"] if "target_claim_id" in keys else None,
+        reason=row["reason"] if "reason" in keys else None,
     )
 
 
@@ -303,8 +308,8 @@ class ClaimRepository:
                 id, subject, predicate, object, scope_json, status,
                 confidence, half_life_days, valid_from, valid_to,
                 source_id, raw_text, observed_at, last_confirmed_at,
-                supersedes_id, embedding, version
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                supersedes_id, embedding, version, needs_recheck
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
         params = (
             claim.id,
@@ -324,6 +329,7 @@ class ClaimRepository:
             claim.supersedes_id,
             claim.embedding,
             claim.version,
+            int(claim.needs_recheck),
         )
         if conn is not None:
             conn.execute(sql, params)
@@ -456,6 +462,66 @@ class ClaimRepository:
                 "UPDATE claims SET confidence = ?, last_confirmed_at = ? WHERE id = ?",
                 (confidence, confirmed, claim_id),
             )
+        return self.get(claim_id)
+
+    def set_needs_recheck(
+        self,
+        claim_id: str,
+        needs_recheck: bool,
+        *,
+        conn: sqlite3.Connection | None = None,
+    ) -> Claim | None:
+        if conn is not None:
+            conn.execute(
+                "UPDATE claims SET needs_recheck = ? WHERE id = ?",
+                (int(needs_recheck), claim_id),
+            )
+            row = conn.execute(
+                "SELECT * FROM claims WHERE id = ?", (claim_id,)
+            ).fetchone()
+            return _row_to_claim(row) if row is not None else None
+        with self.db.connection() as managed:
+            managed.execute(
+                "UPDATE claims SET needs_recheck = ? WHERE id = ?",
+                (int(needs_recheck), claim_id),
+            )
+        return self.get(claim_id)
+
+    def update_claim_resolution(
+        self,
+        claim_id: str,
+        *,
+        status: Status,
+        valid_to: str | None = None,
+        supersedes_id: str | None = None,
+        version: int | None = None,
+        needs_recheck: bool | None = None,
+        conn: sqlite3.Connection | None = None,
+    ) -> Claim | None:
+        clauses = ["status = ?"]
+        params: list[Any] = [Status(status).value]
+        if valid_to is not None:
+            clauses.append("valid_to = ?")
+            params.append(valid_to)
+        if supersedes_id is not None:
+            clauses.append("supersedes_id = ?")
+            params.append(supersedes_id)
+        if version is not None:
+            clauses.append("version = ?")
+            params.append(version)
+        if needs_recheck is not None:
+            clauses.append("needs_recheck = ?")
+            params.append(int(needs_recheck))
+        params.append(claim_id)
+        sql = f"UPDATE claims SET {', '.join(clauses)} WHERE id = ?"
+        if conn is not None:
+            conn.execute(sql, params)
+            row = conn.execute(
+                "SELECT * FROM claims WHERE id = ?", (claim_id,)
+            ).fetchone()
+            return _row_to_claim(row) if row is not None else None
+        with self.db.connection() as managed:
+            managed.execute(sql, params)
         return self.get(claim_id)
 
 
@@ -666,8 +732,9 @@ class ReviewQueueRepository:
     ) -> ReviewItem:
         sql = """
             INSERT INTO review_queue (
-                id, decision_id, kind, status, suggested_action, resolution, resolved_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                id, decision_id, kind, status, suggested_action,
+                resolution, resolved_at, target_claim_id, reason
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
         params = (
             item.id,
@@ -677,6 +744,8 @@ class ReviewQueueRepository:
             item.suggested_action,
             item.resolution,
             item.resolved_at,
+            item.target_claim_id,
+            item.reason,
         )
         if conn is not None:
             conn.execute(sql, params)
@@ -696,26 +765,38 @@ class ReviewQueueRepository:
         with self.db.connection() as conn:
             if status is not None:
                 rows = conn.execute(
-                    "SELECT * FROM review_queue WHERE status = ? ORDER BY id ASC",
+                    "SELECT * FROM review_queue WHERE status = ? ORDER BY rowid DESC",
                     (ReviewStatus(status).value,),
                 ).fetchall()
             else:
                 rows = conn.execute(
-                    "SELECT * FROM review_queue ORDER BY id ASC"
+                    "SELECT * FROM review_queue ORDER BY rowid DESC"
                 ).fetchall()
         return [_row_to_review(r) for r in rows]
 
-    def resolve(self, item_id: str, resolution: str) -> ReviewItem | None:
-        resolved_at = utc_now_iso()
-        with self.db.connection() as conn:
-            conn.execute(
-                """
-                UPDATE review_queue
-                SET status = ?, resolution = ?, resolved_at = ?
-                WHERE id = ?
-                """,
-                (ReviewStatus.RESOLVED.value, resolution, resolved_at, item_id),
-            )
+    def resolve(
+        self,
+        item_id: str,
+        resolution: str,
+        *,
+        resolved_at: str | None = None,
+        conn: sqlite3.Connection | None = None,
+    ) -> ReviewItem | None:
+        ts = resolved_at or utc_now_iso()
+        sql = """
+            UPDATE review_queue
+            SET status = ?, resolution = ?, resolved_at = ?
+            WHERE id = ?
+        """
+        params = (ReviewStatus.RESOLVED.value, resolution, ts, item_id)
+        if conn is not None:
+            conn.execute(sql, params)
+            row = conn.execute(
+                "SELECT * FROM review_queue WHERE id = ?", (item_id,)
+            ).fetchone()
+            return _row_to_review(row) if row is not None else None
+        with self.db.connection() as managed:
+            managed.execute(sql, params)
         return self.get(item_id)
 
 

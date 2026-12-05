@@ -54,6 +54,9 @@ export const MetaResponseSchema = z.object({
   source_types: z.array(z.string()),
   cardinalities: z.array(z.string()),
   volatilities: z.array(z.string()),
+  review_kinds: z.array(z.string()).default([]),
+  review_resolution_keys: z.array(z.string()).default([]),
+  feedback_outcomes: z.array(z.string()).default([]),
   status_colors: z.record(z.string(), z.string()),
   status_labels: z.record(z.string(), z.string()),
   status_roles: z.record(z.string(), z.array(z.string())),
@@ -61,6 +64,9 @@ export const MetaResponseSchema = z.object({
   action_colors: z.record(z.string(), z.string()),
   conflict_labels: z.record(z.string(), z.string()),
   edge_styles: z.record(z.string(), EdgeStyleSchema),
+  review_kind_colors: z.record(z.string(), z.string()).default({}),
+  review_kind_labels: z.record(z.string(), z.string()).default({}),
+  review_resolutions: z.record(z.string(), z.string()).default({}),
   thresholds: ThresholdsSchema,
   source_type_priors: z.array(SourceTypePriorSchema),
   predicates: z.array(PredicateSchema),
@@ -121,6 +127,8 @@ export const GraphNodeSchema = z.object({
   supersedes_id: z.string().nullable().optional(),
   version: z.number(),
   raw_text: z.string(),
+  needs_recheck: z.boolean().default(false),
+  recheck_review_id: z.string().nullable().optional(),
 });
 
 export const GraphEdgeSchema = z.object({
@@ -183,6 +191,111 @@ export const DemoResetResponseSchema = z.object({
   sources_count: z.number(),
 });
 
+export const ReviewDetailSchema = z.object({
+  id: z.string(),
+  decision_id: z.string(),
+  kind: z.string(),
+  status: z.string(),
+  suggested_action: z.string(),
+  resolution: z.string().nullable().optional(),
+  resolved_at: z.string().nullable().optional(),
+  reason: z.string(),
+  score_new: z.number().nullable().optional(),
+  score_old: z.number().nullable().optional(),
+  margin: z.number().nullable().optional(),
+  conflict_type: z.string(),
+  new_claim: GraphNodeSchema.nullable().optional(),
+  old_claim: GraphNodeSchema.nullable().optional(),
+});
+
+export const ResolveReviewResponseSchema = z.object({
+  review_id: z.string(),
+  kind: z.string(),
+  resolution: z.string(),
+  decision: DecisionSchema,
+  trust_event: TrustEventSchema.nullable().optional(),
+  rechecks_created: z.number(),
+});
+
+export const SupportingClaimSchema = z.object({
+  id: z.string(),
+  subject: z.string(),
+  predicate: z.string(),
+  object: z.string(),
+  scope: z.record(z.string(), z.unknown()),
+  status: z.string(),
+  confidence: z.number(),
+  effective_confidence: z.number(),
+  similarity: z.number(),
+  status_weight: z.number(),
+  rank_score: z.number(),
+  valid_from: z.string(),
+  valid_to: z.string().nullable().optional(),
+  source_id: z.string(),
+  observed_at: z.string(),
+  last_confirmed_at: z.string(),
+  raw_text: z.string(),
+  version: z.number(),
+});
+
+export const OpenConflictSchema = z.object({
+  review_id: z.string(),
+  decision_id: z.string(),
+  kind: z.string(),
+  suggested_action: z.string(),
+  reason: z.string(),
+  new_claim_id: z.string().nullable().optional(),
+  new_object: z.string().nullable().optional(),
+  new_source_id: z.string().nullable().optional(),
+  old_claim_id: z.string().nullable().optional(),
+  old_object: z.string().nullable().optional(),
+});
+
+export const QueryResponseSchema = z.object({
+  query: z.string(),
+  scope: z.record(z.string(), z.string()),
+  as_of: z.string().nullable().optional(),
+  answer: z.string(),
+  answer_source: z.string(),
+  supporting_claims: z.array(SupportingClaimSchema),
+  open_conflicts: z.array(OpenConflictSchema),
+});
+
+export const ConfidenceCurvePointSchema = z.object({
+  timestamp: z.string(),
+  date_label: z.string(),
+  day_offset: z.number(),
+  confidence: z.number(),
+  event_kind: z.string(),
+});
+
+export const ConfidenceCurveResponseSchema = z.object({
+  claim_id: z.string(),
+  subject: z.string(),
+  predicate: z.string(),
+  object: z.string(),
+  status: z.string(),
+  base_confidence: z.number(),
+  effective_confidence: z.number(),
+  half_life_days: z.number().nullable().optional(),
+  observed_at: z.string(),
+  last_confirmed_at: z.string(),
+  points: z.array(ConfidenceCurvePointSchema),
+});
+
+export const FeedbackResultSchema = z.object({
+  event: TrustEventSchema,
+  claim_id: z.string(),
+  source_id: z.string(),
+  outcome: z.string(),
+  trust_before: z.number(),
+  trust_after: z.number(),
+  alpha: z.number(),
+  beta: z.number(),
+  claim_confidence: z.number(),
+  last_confirmed_at: z.string(),
+});
+
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 export type EdgeStyle = z.infer<typeof EdgeStyleSchema>;
 export type MetaResponse = z.infer<typeof MetaResponseSchema>;
@@ -193,6 +306,13 @@ export type GraphNode = z.infer<typeof GraphNodeSchema>;
 export type GraphEdge = z.infer<typeof GraphEdgeSchema>;
 export type GraphResponse = z.infer<typeof GraphResponseSchema>;
 export type ClaimHistoryResponse = z.infer<typeof ClaimHistoryResponseSchema>;
+export type TrustEvent = z.infer<typeof TrustEventSchema>;
 export type SourceSummary = z.infer<typeof SourceSummarySchema>;
 export type DemoSeedResponse = z.infer<typeof DemoSeedResponseSchema>;
 export type DemoResetResponse = z.infer<typeof DemoResetResponseSchema>;
+export type ReviewDetail = z.infer<typeof ReviewDetailSchema>;
+export type ResolveReviewResponse = z.infer<typeof ResolveReviewResponseSchema>;
+export type QueryResponse = z.infer<typeof QueryResponseSchema>;
+export type ConfidenceCurvePoint = z.infer<typeof ConfidenceCurvePointSchema>;
+export type ConfidenceCurveResponse = z.infer<typeof ConfidenceCurveResponseSchema>;
+export type FeedbackResult = z.infer<typeof FeedbackResultSchema>;

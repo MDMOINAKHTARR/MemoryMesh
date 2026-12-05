@@ -16,6 +16,7 @@ import { DatabaseZap, GitBranch, Loader2 } from "lucide-react";
 
 import { IngestPanel } from "@/components/IngestPanel";
 import { InspectorPanel } from "@/components/InspectorPanel";
+import { TimeTravelBar } from "@/components/TimeTravelBar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ClaimNode } from "@/graph/ClaimNode";
@@ -48,6 +49,7 @@ function GraphCanvasInner({ meta }: GraphCanvasProps) {
   const highlightedOldClaimId = useUIStore((s) => s.highlightedOldClaimId);
   const lastEventSeq = useUIStore((s) => s.lastEventSeq);
   const setSelectedClaimId = useUIStore((s) => s.setSelectedClaimId);
+  const openReviewItem = useUIStore((s) => s.openReviewItem);
   const clearFocusClaim = useUIStore((s) => s.clearFocusClaim);
   const pushToast = useUIStore((s) => s.pushToast);
 
@@ -92,6 +94,7 @@ function GraphCanvasInner({ meta }: GraphCanvasProps) {
       highlightedOldClaimId,
       eventSeq: lastEventSeq,
       onSelectClaim: setSelectedClaimId,
+      onOpenRecheck: openReviewItem,
     });
   }, [
     graphQuery.data,
@@ -101,6 +104,7 @@ function GraphCanvasInner({ meta }: GraphCanvasProps) {
     highlightedOldClaimId,
     lastEventSeq,
     setSelectedClaimId,
+    openReviewItem,
   ]);
 
   // Smoothly focus a specific node when navigated from Decision Log or History Chain.
@@ -264,9 +268,12 @@ export function LiveGraphPage({ meta }: LiveGraphPageProps) {
   return (
     <div className="flex h-full min-h-0 w-full overflow-hidden">
       <IngestPanel meta={meta} />
-      <ReactFlowProvider>
-        <GraphCanvasInner meta={meta} />
-      </ReactFlowProvider>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <ReactFlowProvider>
+          <GraphCanvasInner meta={meta} />
+        </ReactFlowProvider>
+        <TimeTravelBar meta={meta} />
+      </div>
       <InspectorPanel
         meta={meta}
         latestDecision={latestDecision}

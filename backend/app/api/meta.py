@@ -10,8 +10,11 @@ from app.store.models import (
     Action,
     Cardinality,
     ConflictType,
+    FeedbackOutcome,
     LinkKind,
     Predicate,
+    ReviewKind,
+    ReviewResolution,
     SourceType,
     SourceTypePrior,
     Status,
@@ -31,6 +34,9 @@ class MetaResponse(BaseModel):
     source_types: list[str]
     cardinalities: list[str]
     volatilities: list[str]
+    review_kinds: list[str]
+    review_resolution_keys: list[str]
+    feedback_outcomes: list[str]
     status_colors: dict[str, str] = Field(default_factory=dict)
     status_labels: dict[str, str] = Field(default_factory=dict)
     status_roles: dict[str, list[str]] = Field(default_factory=dict)
@@ -38,6 +44,9 @@ class MetaResponse(BaseModel):
     action_colors: dict[str, str] = Field(default_factory=dict)
     conflict_labels: dict[str, str] = Field(default_factory=dict)
     edge_styles: dict[str, EdgeStyleConfig] = Field(default_factory=dict)
+    review_kind_colors: dict[str, str] = Field(default_factory=dict)
+    review_kind_labels: dict[str, str] = Field(default_factory=dict)
+    review_resolutions: dict[str, str] = Field(default_factory=dict)
     thresholds: ThresholdsConfig
     source_type_priors: list[SourceTypePrior] = Field(default_factory=list)
     predicates: list[Predicate] = Field(default_factory=list)
@@ -60,6 +69,9 @@ def get_meta(request: Request) -> MetaResponse:
         source_types=[item.value for item in SourceType],
         cardinalities=[item.value for item in Cardinality],
         volatilities=[item.value for item in Volatility],
+        review_kinds=[item.value for item in ReviewKind],
+        review_resolution_keys=[item.value for item in ReviewResolution],
+        feedback_outcomes=[item.value for item in FeedbackOutcome],
         status_colors=ui_meta.status_colors,
         status_labels=ui_meta.status_labels,
         status_roles=ui_meta.status_roles,
@@ -67,6 +79,9 @@ def get_meta(request: Request) -> MetaResponse:
         action_colors=ui_meta.action_colors,
         conflict_labels=ui_meta.conflict_labels,
         edge_styles=ui_meta.edge_styles,
+        review_kind_colors=ui_meta.review_kind_colors,
+        review_kind_labels=ui_meta.review_kind_labels,
+        review_resolutions=ui_meta.review_resolutions,
         thresholds=settings.thresholds,
         source_type_priors=store.sources.list_priors(),
         predicates=store.predicates.list_all(),

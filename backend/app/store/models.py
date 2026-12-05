@@ -116,6 +116,14 @@ class FeedbackOutcome(StrEnum):
     REFUTED = "refuted"
 
 
+class ReviewResolution(StrEnum):
+    """Human resolution choice submitted via POST /review/{id}/resolve."""
+
+    APPROVE_NEW = "approve_new"
+    KEEP_OLD = "keep_old"
+    COEXIST = "coexist"
+
+
 # Backward-compatible type aliases for Phase 0 callers.
 ClaimStatus = Status
 DecisionAction = Action
@@ -243,6 +251,7 @@ class Claim(BaseModel):
     supersedes_id: str | None = None
     embedding: bytes | None = None
     version: int = 1
+    needs_recheck: bool = False
 
 
 class CandidateMatch(BaseModel):
@@ -306,6 +315,8 @@ class ReviewItem(BaseModel):
     suggested_action: str
     resolution: str | None = None
     resolved_at: str | None = None
+    target_claim_id: str | None = None
+    reason: str | None = None
 
 
 class Predicate(BaseModel):

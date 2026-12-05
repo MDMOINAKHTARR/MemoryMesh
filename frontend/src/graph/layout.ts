@@ -14,12 +14,14 @@ export interface ClaimNodeData extends Record<string, unknown> {
   claim: GraphNode;
   statusColor: string;
   statusLabel: string;
+  recheckColor: string;
   isDimmed: boolean;
   isSelected: boolean;
   isHighlightedNew: boolean;
   isHighlightedOld: boolean;
   eventSeq: number;
   onSelect: (claimId: string) => void;
+  onOpenRecheck: (reviewId: string | null) => void;
 }
 
 export interface LayoutResult {
@@ -38,6 +40,7 @@ interface BuildLayoutParams {
   highlightedOldClaimId: string | null;
   eventSeq: number;
   onSelectClaim: (claimId: string) => void;
+  onOpenRecheck: (reviewId: string | null) => void;
 }
 
 export function buildDagreGraphLayout({
@@ -49,6 +52,7 @@ export function buildDagreGraphLayout({
   highlightedOldClaimId,
   eventSeq,
   onSelectClaim,
+  onOpenRecheck,
 }: BuildLayoutParams): LayoutResult {
   const dimmedStatuses = new Set(meta.status_roles.dimmed ?? []);
 
@@ -128,6 +132,11 @@ export function buildDagreGraphLayout({
   }
 
   const defaultColor = Object.values(meta.status_colors)[0] ?? "#22d3ee";
+  const recheckKindKey = meta.review_kinds[1] ?? "";
+  const recheckColor =
+    meta.review_kind_colors[recheckKindKey] ??
+    Object.values(meta.review_kind_colors)[0] ??
+    "#f59e0b";
 
   const flowNodes: Node<ClaimNodeData>[] = claims.map((claim) => {
     const pos = positions.get(claim.id) ?? { x: 0, y: 0 };
@@ -143,12 +152,14 @@ export function buildDagreGraphLayout({
         claim,
         statusColor,
         statusLabel,
+        recheckColor,
         isDimmed,
         isSelected: selectedClaimId === claim.id,
         isHighlightedNew: highlightedNewClaimId === claim.id,
         isHighlightedOld: highlightedOldClaimId === claim.id,
         eventSeq,
         onSelect: onSelectClaim,
+        onOpenRecheck,
       },
     };
   });

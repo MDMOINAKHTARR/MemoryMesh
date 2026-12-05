@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
+import { AlertTriangle } from "lucide-react";
 import { motion } from "motion/react";
 
 import type { ClaimNodeData } from "@/graph/layout";
@@ -12,12 +13,14 @@ function ClaimNodeComponent({ data }: NodeProps<ClaimFlowNode>) {
     claim,
     statusColor,
     statusLabel,
+    recheckColor,
     isDimmed,
     isSelected,
     isHighlightedNew,
     isHighlightedOld,
     eventSeq,
     onSelect,
+    onOpenRecheck,
   } = data;
 
   const scopeEntries = Object.entries(claim.scope ?? {});
@@ -114,6 +117,29 @@ function ClaimNodeComponent({ data }: NodeProps<ClaimFlowNode>) {
           </div>
         )}
       </div>
+
+      {/* NEEDS_RECHECK flag badge linking directly to its open review item */}
+      {claim.needs_recheck && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenRecheck(claim.recheck_review_id ?? null);
+          }}
+          style={{
+            color: recheckColor,
+            borderColor: `${recheckColor}77`,
+            backgroundColor: `${recheckColor}1a`,
+          }}
+          className="mt-2 flex w-full items-center justify-between gap-1.5 rounded border px-2 py-1 text-[9px] font-bold uppercase tracking-wider transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        >
+          <span className="inline-flex items-center gap-1">
+            <AlertTriangle className="h-3 w-3 shrink-0" />
+            NEEDS RECHECK
+          </span>
+          <span className="underline">Review</span>
+        </button>
+      )}
 
       {/* Claim triple */}
       <div className="mt-2 space-y-0.5">
