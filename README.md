@@ -1,162 +1,110 @@
-# MemoryMesh
+<h1 align="center">MemoryMesh</h1>
+<p align="center"><strong>Conflict-aware memory for AI agents.</strong><br>
+Keep the current answer, the evidence behind it, and the facts it replaced.</p>
 
-**Conflict-aware long-term memory for AI agents.**
+<p align="center">
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#try-an-update">Try an update</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#integrations">API, SDK & MCP</a> ·
+  <a href="#evaluation">Evaluation</a>
+</p>
 
-MemoryMesh is a memory layer for agents that does not just store facts. When a new fact conflicts with an old one, it decides whether to **REPLACE**, **MODIFY**, **COEXIST**, **REJECT**, **REINFORCE**, or **QUARANTINE** it, explains why with scores and audit logs, supports `as_of` time-travel queries, and learns which sources to trust.
+![MemoryMesh dashboard showing claims, relationships, and the details behind a decision](docs/evidence/phase3/05-edges-and-inspector.png)
 
-## What Is New Here
+When two sources report different facts, MemoryMesh records a decision about what to keep. Each claim carries its source, scope, and validity dates, so an agent can answer **what is true now** and **what was true on an earlier date**.
 
-1. **Explicit, explained decisions** for every memory update (`INSERT`, `REINFORCE`, `REPLACE`, `MODIFY`, `COEXIST`, `REJECT`, `QUARANTINE`).
-2. **Typed conflict classification** (`UPDATE`, `SOURCE_DISAGREEMENT`, `CONTEXT_DIFFERENCE`, `REFINEMENT`, `DUPLICATE`, `POISON_SUSPECT`).
-3. **Learned source trust (Beta model) + confidence decay** by predicate volatility class.
-4. **Temporal validity & `as_of` time travel** without deleting superseded facts.
-5. **Pluggable interfaces + Playground**: REST API, Official MCP server (stdio), 5-line Python SDK, and side-by-side comparison against mem0 OSS and plain vector RAG.
+- **Explain changes:** Inspect why a claim was inserted, reinforced, refined, replaced, kept alongside another, rejected, or held for review.
+- **Keep context and history:** A production setting can differ from staging, and a superseded value remains available for `as_of` queries.
+- **Review uncertain updates:** Compare evidence and resolve conflicts in the Review Queue. Feedback updates source trust.
 
----
+## Quickstart
 
-## Quick Start
-
-### 1. Run the Backend API
+You’ll need **Python 3.11**, [uv](https://docs.astral.sh/uv/getting-started/installation/), and **Node.js with npm**. Run these from the repository in two terminals:
 
 ```bash
+# Terminal 1: API
 cd backend
 uv sync
-uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-### 2. Run the Frontend UI (including Playground)
-
 ```bash
+# Terminal 2: Web UI
 cd frontend
 npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173` and select **08 Playground** in the sidebar to run real ConflictBench-mini scenarios comparing **MemoryMesh** vs **mem0 OSS** vs **Plain Vector RAG** side by side with stale-answer highlighting, `as_of` controls, and latency metrics.
+Open **[localhost:5173](http://localhost:5173)**. The API is at **[localhost:8000/docs](http://localhost:8000/docs)**. First startup may download the local embedding model.
 
----
+The default `LLM_PROVIDER=none` can parse simple statements without an API key. For free-form text, copy [`.env.example`](.env.example) to `.env` and configure Gemini or OpenAI. Example data is optional; your claims are saved to the SQLite database selected by `DB_PATH`. The **Reset** control clears saved workspace data.
 
-## Python SDK (5-Line Quickstart)
+## Try an update
 
-Install the lightweight `httpx`-based SDK from `sdk/memorymesh/`:
+![Example timeline showing an earlier version, its replacement, and how a date selects the visible claim](docs/images/claim-history.svg)
 
-```bash
-pip install -e sdk/memorymesh
-```
+1. Record `Meridian worker uses Python 3.10.` from `team-notes`, source type **human**, observed `2026-02-10T09:00:00Z`.
+2. Record `Meridian worker upgraded to Python 3.12.` from `release-log`, source type **official**, observed `2026-03-01T09:00:00Z`.
+3. Open **Decisions** to see why the release record replaced the earlier value. Ask about the worker in **Time Travel** or at `/query`. The current value is `3.12`; an `as_of` query for `2026-02-20` returns `3.10`.
+
+To update your own facts, reuse the same subject, property, and scope. If the evidence is too close to call, check the **Review Queue**. On checkouts that offer **Subject, property, value** in the claim form, you can use those fields to bypass sentence extraction.
+
+## Architecture
+
+![MemoryMesh architecture: the React app, SDK, and MCP client connect to a FastAPI service; the decision engine reads and writes SQLite, and Mem0 runs in an isolated benchmark worker](docs/images/architecture.svg)
+
+**SQLite is the source of truth.** FastAPI receives claims and queries. The engine extracts or normalizes claims, compares candidates, applies the conflict rules, and records a decision with its supporting evidence. The relationship graph is derived from stored records. The browser receives live decisions over server-sent events (`/stream`).
+
+Local sentence embeddings help find related records. Gemini or OpenAI can assist with language understanding when configured; the conflict rules still decide what to record. [Mem0 OSS](https://github.com/mem0ai/mem0) is an optional comparison baseline, run separately from the backend. It does not own MemoryMesh’s claims or decisions.
+
+## Integrations
+
+| Interface | Use it to |
+| --- | --- |
+| **Web UI** | Record claims, inspect the timeline and relationships, and resolve review items. |
+| **REST API** | Write claims with `POST /ingest`, query with `GET /query`, or subscribe to `GET /stream`. |
+| **Python SDK** | Call `add`, `ask`, and `history` from a Python application. See the [SDK guide](sdk/memorymesh/README.md). |
+| **MCP (stdio)** | Expose memory tools to a compatible agent or client. See the [agent setup guide](docs/agent_demo.md). |
+
+Install the SDK with `python -m pip install -e sdk/memorymesh` from the project root, then run the example against the local API:
 
 ```python
 from memorymesh import Mesh
-m = Mesh("http://localhost:8000")
-m.add("Server A migrated to Python 3.12", source="deploy-bot")
-m.ask("What Python does Server A use?")
-m.ask("What did Server A use in March?", as_of="2026-03-01")
+
+memory = Mesh("http://localhost:8000")
+memory.add(
+    "Meridian worker uses Python 3.10.",
+    source="team-notes",
+    source_type="human",
+    observed_at="2026-02-10T09:00:00Z",
+)
+memory.add(
+    "Meridian worker upgraded to Python 3.12.",
+    source="release-log",
+    source_type="official",
+    observed_at="2026-03-01T09:00:00Z",
+)
+print(memory.ask("What Python version does Meridian worker use?").answer)
+print(memory.ask("What Python version did Meridian worker use?", as_of="2026-02-20").answer)
 ```
 
-Full SDK reference and live-server tests live in [`sdk/memorymesh/README.md`](sdk/memorymesh/README.md).
+To start the MCP server against the same local backend, run `uv run python -m app.mcp` from `backend/`. Set `MEMORYMESH_API_URL` if your API is running elsewhere.
 
----
+## Evaluation
 
-## MCP Server (FastMCP / stdio)
+**ConflictBench-mini** is a project-authored set of 120 scenarios covering updates, source disagreement, scoped facts, late reports, and attempts to poison memory. It tests conflict handling rather than general recall.
 
-MemoryMesh ships an MCP server in `backend/app/mcp/` built on the official MCP Python SDK supporting `stdio` transport and exposing 5 compact-JSON tools:
+| System | Current answer accuracy | Historical answer accuracy | Status |
+| --- | ---: | ---: | --- |
+| MemoryMesh | 99.3% | 100.0% | Measured |
+| Plain Vector RAG | 45.0% | 64.9% | Measured |
+| Mem0 OSS | — | — | Not measured in this run |
 
-| Tool | Parameters | Returns |
-| --- | --- | --- |
-| `memory_add` | `text`, `source`, `source_type?`, `observed_at?`, `scope?` | Decisions list with `action`, `conflict_type`, scores, and `reason` |
-| `memory_query` | `question`, `scope?`, `as_of?` | Grounded `answer`, `confidence`, `supporting_claims`, and `open_conflicts` |
-| `memory_history` | `subject`, `predicate` | Chronological supersession `timeline` and related `decisions` |
-| `memory_conflicts` | *(none)* | Open review queue items (`CONFLICT`, `POISON`, `RECHECK`) with both sides |
-| `memory_resolve` | `item_id`, `resolution` | Resolution result, human decision record, and source `trust_updates` |
+These are means from the [checked-in benchmark run](benchmarks/results/summary.md), using three repetitions and no LLM. The report includes settings, scoring details, and examples the systems got wrong. To reproduce the run, use `make bench`; to install the optional isolated Mem0 environment, use `make bench-setup-mem0` and configure a working provider.
 
-Run standalone over stdio:
+## Development
 
-```bash
-cd backend
-MEMORYMESH_API_URL=http://localhost:8000 uv run python -m app.mcp
-```
-
-### Claude Desktop Config (`claude_desktop_config.json`)
-
-```json
-{
-  "mcpServers": {
-    "memorymesh": {
-      "command": "uv",
-      "args": [
-        "run",
-        "--directory",
-        "/ABSOLUTE/PATH/TO/memorymesh/backend",
-        "python",
-        "-m",
-        "app.mcp"
-      ],
-      "env": {
-        "MEMORYMESH_API_URL": "http://localhost:8000"
-      }
-    }
-  }
-}
-```
-
-### Claude Code Config (`.mcp.json` or CLI)
-
-Add `.mcp.json` to your repository root:
-
-```json
-{
-  "mcpServers": {
-    "memorymesh": {
-      "type": "stdio",
-      "command": "uv",
-      "args": [
-        "run",
-        "--directory",
-        "/ABSOLUTE/PATH/TO/memorymesh/backend",
-        "python",
-        "-m",
-        "app.mcp"
-      ],
-      "env": {
-        "MEMORYMESH_API_URL": "http://localhost:8000"
-      }
-    }
-  }
-}
-```
-
-Or register via CLI:
-
-```bash
-claude mcp add memorymesh --env MEMORYMESH_API_URL=http://localhost:8000 -- \
-  uv run --directory /ABSOLUTE/PATH/TO/memorymesh/backend python -m app.mcp
-```
-
-### Live Coding Agent Demo
-
-See [`docs/agent_demo.md`](docs/agent_demo.md) or run the interactive MCP client script directly:
-
-```bash
-cd backend
-uv run python ../scripts/agent_mcp_demo.py --embedded
-```
-
----
-
-## Testing
-
-```bash
-# Backend + MCP + Playground tests
-cd backend && uv run pytest -v
-
-# Python SDK live-server tests
-cd backend && uv run pytest ../sdk/memorymesh/tests -v
-
-# Frontend production typecheck & build
-cd frontend && npm run build
-```
-
----
-
-## Attribution
-
-- `mem0` OSS (Apache 2.0) is used strictly as a benchmark baseline inside `benchmarks/`. See [`THIRD_PARTY.md`](THIRD_PARTY.md) for full library and model credits.
+- Backend tests: `cd backend`, then `uv run pytest -q`
+- Frontend build: `cd frontend`, then `npm run build`
+- [Project requirements](docs/PRD.md) · [MCP demo](docs/agent_demo.md) · [Third-party credits](THIRD_PARTY.md)
