@@ -116,14 +116,14 @@ Run `uv run python -m app.mcp` from `backend/` with the API running. Set `MEMORY
 
 ### Install the MemoryMesh skill
 
-From the root of **the project you want your agent to work on**, run:
+From the root of **the project where you use Claude Code**, run:
 
-```bash
-npx skills add https://github.com/MDMOINAKHTARR/MemoryMesh --skill memorymesh
+```text
+npx skills add https://github.com/MDMOINAKHTARR/MemoryMesh --skill memorymesh --agent claude-code
 ```
 
-Choose your agent when prompted, or append `--agent claude-code` to target
-Claude Code directly. The [skill](skills/memorymesh/SKILL.md) teaches the agent
+For another agent, omit `--agent claude-code` and choose your agent when prompted.
+The [skill](skills/memorymesh/SKILL.md) teaches the agent
 to verify project facts, keep their source and scope, and ask before resolving
 a conflict. Start MemoryMesh and [connect its MCP server](docs/agent_demo.md)
 to give the agent access to the tools. The skill installer does not start or
