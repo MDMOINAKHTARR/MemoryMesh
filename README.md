@@ -21,6 +21,16 @@ When sources disagree, similarity search can surface both claims without telling
 
 Built for the **SpectoV National Hackathon SNH’26 · AI Track (SNH-AI-03)**. The core engineering work spans temporal data modeling, deterministic conflict resolution, a live decision dashboard, and a benchmark that publishes its failure cases.
 
+## Inside the workspace
+
+The dashboard shows which claims are current, which were superseded, and which need a human decision.
+
+![MemoryMesh workspace showing the Belief Timeline, scoped environments, a superseded claim, and a claim held for review](docs/images/dashboard.png)
+
+*Each row groups claims by subject. Bars show when a claim was valid, and links trace replacements and conflicts.*
+
+Load the built-in examples, then switch to **Relations Graph** to follow the links, **Time Travel** to inspect a past date, or **Decisions** and **Review** to see the scores behind each change and resolve open conflicts.
+
 ## What is new here
 
 | Capability | What it gives your agent |
@@ -39,18 +49,6 @@ Built for the **SpectoV National Hackathon SNH’26 · AI Track (SNH-AI-03)**. T
 | **Operations copilots** | Check which configuration was recorded at the time of an incident and trace what replaced it. |
 | **Agent workflows with human review** | Hold disputed inputs for an operator while keeping them out of answers about the current state. |
 
-## Inside the workspace
-
-Load the built-in examples to explore how claims move from evidence to a decision:
-
-1. **Timeline** shows current, superseded, and scoped claims in their validity windows. Switch to **Relations Graph** to trace links between them.
-2. **Time Travel** applies a date to the view and to questions you ask about the past.
-3. **Decisions** shows the scores and rationale behind each change. **Review** lets a person resolve ambiguous updates and see how that affects source trust.
-
-![MemoryMesh workspace showing the Belief Timeline, scoped environments, a superseded claim, and a claim held for review](docs/images/dashboard.png)
-
-*The Belief Timeline groups claims by subject. Bars show when a claim was valid, and links connect events such as replacements and conflicts.*
-
 ## How the engine decides
 
 A **claim** is a subject, predicate, and value, with optional scope tags, source provenance, and a validity window. The [predicate registry](backend/engine.yaml) specifies whether a property can have one value or many. That distinction keeps a single-valued deployment setting from being treated the same way as a list of services a team owns.
@@ -63,6 +61,8 @@ A **claim** is a subject, predicate, and value, with optional scope tags, source
 | A narrow margin or evidence of poisoning | `QUARANTINE` opens a review item with the competing claims, scores, and reason. A reviewer can approve the new claim, keep the old one, or keep both. |
 
 For contradictory claims that reach the scoring rule, the incoming score is **source trust × extraction certainty**, plus a configurable recency bonus when the report is newer. The engine compares that score with the existing claim’s confidence after decay. The [decision code](backend/app/engine/decider.py) applies the ordered rules, while [engine settings](backend/engine.yaml) define the thresholds, priors, and half-lives.
+
+![Conflict margin ruler: at the default thresholds, reject at −0.15 or below, quarantine between the thresholds, and replace at +0.15 or above](docs/images/conflict-margin.svg)
 
 **Trust and confidence are separate.** Trust tracks a source’s record of confirmed and refuted claims using a Beta model. Confidence belongs to a claim: it decays according to its predicate, and reconfirmation resets its decay clock. This lets a trusted source have old evidence without making all of its other claims less credible.
 
@@ -91,6 +91,10 @@ For contradictory claims that reach the scoring rule, the incoming score is **so
 | Trace a claim through earlier versions | `GET /claims/{id}/history` |
 | Inspect or resolve queued conflicts | `GET /review` · `POST /review/{id}/resolve` |
 | Follow decisions live | `GET /stream` |
+
+![Two queries for the same subject and scope: the earlier date finds the original claim, today finds its replacement, and the report held for review is excluded](docs/images/as-of-query.svg)
+
+Pass `as_of` to select a historical validity window. The API still returns the supporting claims alongside the answer.
 
 ### Python SDK
 

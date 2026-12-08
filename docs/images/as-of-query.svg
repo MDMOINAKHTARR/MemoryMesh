@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="408" viewBox="0 0 960 408" role="img" aria-labelledby="title desc">
+  <title id="title">Same question, different date</title>
+  <desc id="desc">An example of two queries for the same subject and scope. On an earlier date, the original claim is valid. Its validity window closes when a replacement starts. Today, the replacement supports the answer. A report held for review stays outside both answers.</desc>
+  <defs>
+    <style>
+      text { font-family: system-ui, sans-serif; fill: #142339 }
+      .eyebrow { fill: #365578; font-size: 14px; font-weight: 700; letter-spacing: 2px }
+      .title { font-size: 35px; font-weight: 750 }
+      .body { fill: #435672; font-size: 19px }
+      .row { font-size: 18px; font-weight: 700 }
+      .date { font-size: 16px; font-weight: 700 }
+      .legend { fill: #435672; font-size: 16px }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="406" rx="24" fill="#f3f7fc" stroke="#ced8e6" stroke-width="2"/>
+  <text x="40" y="44" class="eyebrow">RETRIEVAL / VALIDITY WINDOWS</text>
+  <text x="40" y="86" class="title">Same question, different date</text>
+  <text x="40" y="121" class="body">Follow two queries for the same subject and scope.</text>
+
+  <rect x="40" y="152" width="880" height="180" rx="14" fill="#fff" stroke="#ced8e6"/>
+  <path d="M250 153v178m-209-121h878m-878 59h878" fill="none" stroke="#e0e7f0"/>
+  <text x="62" y="187" class="row">Earlier claim</text>
+  <text x="62" y="246" class="row">Replacement</text>
+  <text x="62" y="305" class="row">Held for review</text>
+
+  <rect x="272" y="171" width="306" height="18" rx="9" fill="#c8bce1"/>
+  <rect x="578" y="230" width="319" height="18" rx="9" fill="#b7d4fa"/>
+  <path d="M634 298h263" fill="none" stroke="#a1650a" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 8"/>
+  <path d="M578 180v59" fill="none" stroke="#6d7e98" stroke-width="2"/>
+  <circle cx="578" cy="180" r="4" fill="#6d7e98"/>
+  <circle cx="578" cy="239" r="4" fill="#6d7e98"/>
+
+  <path d="M407 163v166m355-166v166" fill="none" stroke="#435672" stroke-width="1.5" stroke-dasharray="4 5"/>
+  <circle cx="407" cy="180" r="7" fill="#62468c" stroke="#fff" stroke-width="2"/>
+  <circle cx="762" cy="239" r="7" fill="#245aa8" stroke="#fff" stroke-width="2"/>
+
+  <g text-anchor="middle">
+    <text x="407" y="357" class="date">Earlier query</text>
+    <text x="407" y="380" class="legend">Finds the earlier claim</text>
+    <text x="762" y="357" class="date">Query today</text>
+    <text x="762" y="380" class="legend">Finds the replacement</text>
+  </g>
+  <path d="M42 355h24" fill="none" stroke="#a1650a" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 8"/>
+  <text x="76" y="361" class="legend">Excluded from answers</text>
+</svg>

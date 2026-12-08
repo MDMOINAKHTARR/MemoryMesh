@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" role="img" aria-labelledby="title desc">
+  <title id="title">Close calls go to review</title>
+  <desc id="desc">After earlier rules have been evaluated, subtract the existing claim's effective confidence from the incoming claim's score. At the default thresholds, a margin of -0.15 or lower means reject, a margin strictly between -0.15 and +0.15 means quarantine, and a margin of +0.15 or higher means replace.</desc>
+  <defs>
+    <clipPath id="ruler">
+      <rect x="40" y="164" width="880" height="94" rx="14"/>
+    </clipPath>
+    <style>
+      text { font-family: system-ui, sans-serif; fill: #142339 }
+      .eyebrow { fill: #365578; font-size: 14px; font-weight: 700; letter-spacing: 2px }
+      .title { font-size: 35px; font-weight: 750 }
+      .body { fill: #435672; font-size: 19px }
+      .action { font-size: 23px; font-weight: 750 }
+      .detail { font-size: 16px }
+      .tick { fill: #435672; font-family: ui-monospace, monospace; font-size: 17px; font-weight: 700 }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="358" rx="24" fill="#f3f7fc" stroke="#ced8e6" stroke-width="2"/>
+  <text x="40" y="44" class="eyebrow">DECISION ENGINE / CONTRADICTIONS</text>
+  <text x="40" y="86" class="title">Close calls go to review</text>
+  <text x="40" y="121" class="body">Margin = incoming score − existing effective confidence</text>
+  <path d="M814 38h30v26h31v-26h31m-62 26v28m31-28h31" fill="none" stroke="#afc0da" stroke-width="2"/>
+  <circle cx="844" cy="64" r="4" fill="#6684b1"/>
+  <circle cx="875" cy="64" r="4" fill="#6684b1"/>
+
+  <g clip-path="url(#ruler)">
+    <path d="M40 164h285v94H40z" fill="#f8e9ed"/>
+    <path d="M325 164h310v94H325z" fill="#fff0c9"/>
+    <path d="M635 164h285v94H635z" fill="#deefe8"/>
+    <path d="M40 167h285" stroke="#a43757" stroke-width="6"/>
+    <path d="M325 167h310" stroke="#a1650a" stroke-width="6"/>
+    <path d="M635 167h285" stroke="#1e735b" stroke-width="6"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="183" y="208" class="action">Reject</text>
+    <text x="183" y="234" class="detail">Keep the existing claim</text>
+    <text x="480" y="208" class="action">Quarantine</text>
+    <text x="480" y="234" class="detail">Send to human review</text>
+    <text x="778" y="208" class="action">Replace</text>
+    <text x="778" y="234" class="detail">Close the old validity window</text>
+    <text x="325" y="291" class="tick">−0.15</text>
+    <text x="635" y="291" class="tick">+0.15</text>
+  </g>
+  <path d="M325 254v15m310-15v15" fill="none" stroke="#5a6a83" stroke-width="2"/>
+  <text x="40" y="327" class="body">Default thresholds apply after earlier rules, including the poisoning check.</text>
+</svg>
