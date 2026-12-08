@@ -22,7 +22,7 @@ def main() -> None:
     parser.add_argument(
         "--api-url",
         default=None,
-        help="MemoryMesh FastAPI base URL (defaults to MEMORYMESH_API_URL or http://localhost:8000).",
+        help="MemoryMesh FastAPI base URL (defaults to MEMORYMESH_API_URL or configured API host/port).",
     )
     args = parser.parse_args()
     if args.api_url:

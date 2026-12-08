@@ -1,189 +1,170 @@
-import { memo } from "react";
+import { CalendarDays, Globe, Layers } from "lucide-react";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
-import { AlertTriangle } from "lucide-react";
-import { motion } from "motion/react";
 
 import type { ClaimNodeData } from "@/graph/layout";
+import { formatAbsDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-type ClaimFlowNode = Node<ClaimNodeData, "claimNode">;
+export type ClaimFlowNode = Node<ClaimNodeData>;
 
-function ClaimNodeComponent({ data }: NodeProps<ClaimFlowNode>) {
+export function ClaimNode({ data }: NodeProps<ClaimFlowNode>) {
   const {
     claim,
-    statusColor,
     statusLabel,
-    recheckColor,
-    isDimmed,
     isSelected,
     isHighlightedNew,
     isHighlightedOld,
-    eventSeq,
+    isDimmed,
+    vertical,
+    relatedRank,
     onSelect,
-    onOpenRecheck,
   } = data;
 
   const scopeEntries = Object.entries(claim.scope ?? {});
-  const confPct = Math.round(Math.max(0, Math.min(1, claim.effective_confidence)) * 100);
-  const trustText = claim.source_trust.toFixed(2);
+  const isHistorical = claim.status === "HISTORICAL";
+  const isQuarantined = claim.status === "QUARANTINED";
+  const isRejected = claim.status === "REJECTED";
+  const isScoped = claim.status === "SCOPED";
+  const isRecheck = claim.status === "NEEDS_RECHECK" || claim.needs_recheck;
+  const confPct = Math.round(
+    Math.max(0, Math.min(1, claim.effective_confidence)) * 100
+  );
 
-  // SSE-driven Motion glow for newly arrived claims and smooth fade for replaced/dimmed claims.
-  const glowShadow = isHighlightedNew
-    ? [
-        `0 0 0 1px ${statusColor}, 0 0 28px ${statusColor}88`,
-        `0 0 0 1px ${statusColor}, 0 0 12px ${statusColor}44`,
-      ]
-    : isSelected
-      ? `0 0 0 1.5px ${statusColor}, 0 0 16px ${statusColor}38`
-      : "0 2px 10px rgba(0, 0, 0, 0.35)";
+  const dot = isRejected
+    ? "bg-status-rejected"
+    : isScoped
+      ? "bg-status-scoped"
+      : isHistorical
+        ? "bg-status-historical"
+        : isQuarantined
+          ? "bg-spine"
+          : "bg-status-current";
+
+  const statusText = isRejected
+    ? "text-status-rejected"
+    : isScoped
+      ? "text-status-scoped-ink"
+      : isHistorical
+        ? "text-status-historical-ink"
+        : isQuarantined
+          ? "text-ink"
+          : "text-status-current";
+
+  const bar = isRejected
+    ? "bg-status-rejected"
+    : isScoped
+      ? "bg-status-scoped"
+      : isHistorical
+        ? "bg-status-historical"
+        : "bg-status-current";
 
   return (
-    <motion.div
-      key={isHighlightedNew ? `new-${claim.id}-${eventSeq}` : claim.id}
-      initial={
-        isHighlightedNew
-          ? { opacity: 0, scale: 0.92 }
-          : { opacity: isDimmed ? 0.52 : 1, scale: 1 }
-      }
-      animate={{
-        opacity: isDimmed ? 0.55 : 1,
-        scale: isHighlightedOld ? 0.98 : 1,
-        boxShadow: glowShadow,
-      }}
-      transition={{
-        duration: 0.45,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      role="button"
-      tabIndex={0}
-      aria-label={`${claim.subject} ${claim.predicate} ${claim.object}, status ${statusLabel}`}
+    <button
+      type="button"
+      aria-pressed={isSelected}
+      aria-label={`${claim.subject}: ${claim.predicate} = ${claim.object}${relatedRank ? `, Mem0 match ${relatedRank}` : ""}`}
+      data-mem0-match={relatedRank}
       onClick={() => onSelect(claim.id)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect(claim.id);
-        }
-      }}
-      style={{
-        borderColor: isSelected || isHighlightedNew ? statusColor : `${statusColor}55`,
-      }}
       className={cn(
-        "w-[272px] cursor-pointer rounded-md border bg-card/95 p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        isDimmed && "bg-card/70"
+        "graph-claim-card group relative w-[288px] cursor-pointer rounded-xl border border-l-[3px] bg-surface-raised text-left shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-float)]",
+        isSelected
+          ? "border-ink ring-2 ring-status-current/40 shadow-[var(--shadow-float)]"
+          : "border-rule hover:border-ink",
+        isHighlightedNew && "ring-2 ring-status-rejected/45",
+        isHighlightedOld && "ring-2 ring-status-historical/60",
+        isQuarantined
+          ? "border-spine/40 border-l-spine bg-gradient-to-br from-status-quarantined/55 to-surface-raised"
+          : isRejected
+            ? "border-status-rejected/50 border-l-status-rejected bg-gradient-to-br from-status-rejected-soft to-surface-raised"
+            : isScoped
+              ? "border-status-scoped/40 border-l-status-scoped bg-gradient-to-br from-status-scoped-soft to-surface-raised"
+              : isHistorical
+                ? "border-status-historical/60 border-l-status-historical bg-ground/70"
+                : "border-status-current/30 border-l-status-current bg-gradient-to-br from-status-current-soft to-surface-raised",
+        isDimmed && !isSelected && "opacity-85"
       )}
     >
       <Handle
         type="target"
-        position={Position.Left}
-        className="!h-2 !w-2 !border-border !bg-muted-foreground"
+        position={vertical ? Position.Top : Position.Left}
+        className="!h-2 !w-2 !rounded-full !border !border-surface !bg-ink-2"
       />
       <Handle
         type="source"
-        position={Position.Right}
-        className="!h-2 !w-2 !border-border !bg-muted-foreground"
+        position={vertical ? Position.Bottom : Position.Right}
+        className="!h-2 !w-2 !rounded-full !border !border-surface !bg-ink-2"
       />
 
-      {/* Top row: status chip, version, and scope tags */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5">
-        <div className="flex items-center gap-1.5">
+      <div className="px-3.5 pt-3 pb-2.5">
+        <div className="flex items-center justify-between gap-2">
           <span
-            style={{
-              color: statusColor,
-              borderColor: `${statusColor}66`,
-              backgroundColor: `${statusColor}1c`,
-            }}
-            className="inline-flex items-center rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider"
+            className={cn(
+              "graph-status-label inline-flex min-w-0 items-center gap-1.5 font-mono text-m-2 font-semibold uppercase tracking-[0.04em]",
+              statusText,
+              isHistorical && "line-through"
+            )}
           >
-            {statusLabel}
-          </span>
-          <span className="text-[10px] text-muted-foreground">v{claim.version}</span>
-        </div>
-
-        {scopeEntries.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1">
-            {scopeEntries.map(([k, v]) => (
-              <span
-                key={k}
-                style={{
-                  color: statusColor,
-                  borderColor: `${statusColor}55`,
-                  backgroundColor: `${statusColor}14`,
-                }}
-                className="rounded border px-1.5 py-0.5 text-[9px] font-medium"
-              >
-                {k}={String(v)}
+            <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", dot)} />
+            <span className="truncate">{statusLabel}</span>
+            {isRecheck && !isHistorical && (
+              <span className="rounded-full bg-status-rejected-soft px-1 text-[8px] font-bold text-status-rejected">
+                RECHECK
               </span>
-            ))}
-          </div>
-        )}
-      </div>
+            )}
+          </span>
+          {relatedRank ? <span className="graph-match-rank">Match {relatedRank}</span> : (
+            <span className="shrink-0 rounded-full border border-rule bg-surface px-2 py-0.5 font-mono text-m-2 tabular-nums text-ink-2" title="Effective confidence">
+              {confPct}%
+            </span>
+          )}
+        </div>
 
-      {/* NEEDS_RECHECK flag badge linking directly to its open review item */}
-      {claim.needs_recheck && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpenRecheck(claim.recheck_review_id ?? null);
-          }}
-          style={{
-            color: recheckColor,
-            borderColor: `${recheckColor}77`,
-            backgroundColor: `${recheckColor}1a`,
-          }}
-          className="mt-2 flex w-full items-center justify-between gap-1.5 rounded border px-2 py-1 text-[9px] font-bold uppercase tracking-wider transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        <div className="mt-1 truncate text-m-1 font-medium text-ink-2" title={`${claim.subject} · ${claim.predicate}`}>
+          {claim.subject} <span className="text-ink-3">· {claim.predicate.replaceAll("_", " ")}</span>
+        </div>
+
+        <div
+          className={cn(
+            "mt-0.5 max-w-full truncate font-serif text-m1 font-semibold leading-snug text-ink",
+            isHistorical && "text-status-historical-ink line-through",
+            isQuarantined && "quarantine-highlight inline-block"
+          )}
         >
-          <span className="inline-flex items-center gap-1">
-            <AlertTriangle className="h-3 w-3 shrink-0" />
-            NEEDS RECHECK
-          </span>
-          <span className="underline">Review</span>
-        </button>
-      )}
+          {claim.object}
+        </div>
 
-      {/* Claim triple */}
-      <div className="mt-2 space-y-0.5">
-        <div className="truncate text-[10px] uppercase tracking-wider text-muted-foreground">
-          {claim.subject}
+        <div className="mt-1 flex items-center gap-1 font-mono text-m-2">
+          {scopeEntries.length > 0 ? (
+            <>
+              <Layers className="h-2.5 w-2.5 shrink-0 text-status-scoped" />
+              <span className="truncate text-status-scoped-ink">
+                {scopeEntries
+                  .map(([k, v]) => `${k}=${String(v)}`)
+                  .join(", ")}
+              </span>
+            </>
+          ) : (
+            <>
+              <Globe className="h-2.5 w-2.5 shrink-0 text-ink-3" />
+              <span className="text-ink-3">global</span>
+            </>
+          )}
+          <span className="ml-auto shrink-0 text-ink-3">v{claim.version}</span>
         </div>
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="truncate text-[11px] text-secondary-foreground">
-            {claim.predicate}
-          </span>
-          <span className="max-w-[130px] truncate text-xs font-bold text-foreground">
-            {claim.object}
-          </span>
-        </div>
-      </div>
 
-      {/* Effective confidence bar */}
-      <div className="mt-2.5">
-        <div className="mb-1 flex items-center justify-between text-[9px] text-muted-foreground">
-          <span>CONFIDENCE</span>
-          <span className="text-foreground">{confPct}%</span>
-        </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+        {/* Certainty meter */}
+        <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-rule/40">
           <div
-            style={{
-              width: `${confPct}%`,
-              backgroundColor: statusColor,
-            }}
-            className="h-full rounded-full transition-all duration-300"
+            className={cn("h-full rounded-full", bar)}
+            style={{ width: `${confPct}%` }}
           />
         </div>
       </div>
 
-      {/* Footer: source badge with trust */}
-      <div className="mt-2.5 flex items-center justify-between border-t border-border/70 pt-2 text-[10px]">
-        <span className="max-w-[155px] truncate rounded bg-secondary px-1.5 py-0.5 text-secondary-foreground">
-          {claim.source_name}
-        </span>
-        <span className="text-muted-foreground">
-          trust <span className="font-semibold text-foreground">{trustText}</span>
-        </span>
+      <div className="flex items-center justify-between gap-2 rounded-b-xl border-t border-rule/60 bg-surface/70 px-3.5 py-1.5 text-m-2 text-ink-3">
+        <span className="truncate">{claim.source_name}</span>
+        <span className="flex shrink-0 items-center gap-1"><CalendarDays aria-hidden="true" className="h-3 w-3" />{formatAbsDate(claim.valid_from)}</span>
       </div>
-    </motion.div>
+    </button>
   );
 }
-
-export const ClaimNode = memo(ClaimNodeComponent);

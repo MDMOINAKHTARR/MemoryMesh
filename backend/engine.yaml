@@ -11,6 +11,7 @@ server:
 
 llm:
   provider: "none"           # Active provider: gemini, openai, or none
+  offline_mode: false        # When true, replay disk cache only and fall back on cache miss
   default_models:
     gemini: "gemini-3.5-flash-lite"
     openai: "gpt-4o-mini"

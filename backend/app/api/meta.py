@@ -86,5 +86,5 @@ def get_meta(request: Request) -> MetaResponse:
         source_type_priors=store.sources.list_priors(),
         predicates=store.predicates.list_all(),
         llm_provider=provider,
-        offline_mode=(provider == "none"),
+        offline_mode=(provider == "none" or bool(settings.offline_mode)),
     )

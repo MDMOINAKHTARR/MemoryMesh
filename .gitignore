@@ -32,6 +32,18 @@ backend/data/*
 backend/.llm_cache/
 .llm_cache/
 
+# Local reference clones used for benchmarking (not vendored)
+mem0/
+
+# Local demo and benchmark artifacts
+/demo/
+/frontend/demo/
+/docs/voiceover for recording demo.mp3
+/docs/*.ppt
+/docs/*.pptx
+/docs/evidence/phase7/licensing_and_emdash.log
+/benchmarks/results/*.log
+
 # OS & Editors
 .DS_Store
 Thumbs.db

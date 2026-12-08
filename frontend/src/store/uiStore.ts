@@ -24,6 +24,7 @@ export interface ToastMessage {
 interface UIState {
   activePage: NavPageId;
   selectedClaimId: string | null;
+  inspectorOpen: boolean;
   focusClaimId: string | null;
   focusedReviewId: string | null;
   asOf: string | null;
@@ -38,6 +39,7 @@ interface UIState {
 
   setActivePage: (page: NavPageId) => void;
   setSelectedClaimId: (claimId: string | null) => void;
+  setInspectorOpen: (open: boolean) => void;
   focusClaimOnGraph: (claimId: string) => void;
   openReviewItem: (reviewId: string | null) => void;
   clearFocusClaim: () => void;
@@ -56,6 +58,7 @@ let toastCounter = 0;
 export const useUIStore = create<UIState>((set) => ({
   activePage: "live-graph",
   selectedClaimId: null,
+  inspectorOpen: false,
   focusClaimId: null,
   focusedReviewId: null,
   asOf: null,
@@ -69,11 +72,14 @@ export const useUIStore = create<UIState>((set) => ({
   toasts: [],
 
   setActivePage: (page) => set({ activePage: page }),
-  setSelectedClaimId: (claimId) => set({ selectedClaimId: claimId }),
+  setSelectedClaimId: (claimId) =>
+    set((state) => ({ selectedClaimId: claimId, inspectorOpen: claimId ? true : state.inspectorOpen })),
+  setInspectorOpen: (open) => set({ inspectorOpen: open }),
   focusClaimOnGraph: (claimId) =>
     set({
       activePage: "live-graph",
       selectedClaimId: claimId,
+      inspectorOpen: true,
       focusClaimId: claimId,
     }),
   openReviewItem: (reviewId) =>

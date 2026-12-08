@@ -330,6 +330,37 @@ def _render_markdown_summary(summary: dict[str, Any]) -> str:
                 ]
             )
 
+    # Document the exact configuration behind each measured baseline.
+    configured = [
+        (key, systems[key])
+        for key in ("memorymesh", "vector_rag", "mem0")
+        if systems.get(key) and systems[key]["status"] == "completed"
+    ]
+    if configured:
+        lines.extend(["", "## Baseline Configuration", ""])
+        for _key, sys_data in configured:
+            meta = sys_data.get("metadata") or {}
+            bits: list[str] = []
+            for field, label in (
+                ("transport", "transport"),
+                ("llm_provider", "llm_provider"),
+                ("llm_model", "llm_model"),
+                ("embedding_model", "embedding_model"),
+                ("infer", "infer"),
+                ("answer_with_llm", "answer_with_llm"),
+                ("mem0_version", "mem0_version"),
+            ):
+                value = meta.get(field)
+                if value not in (None, ""):
+                    bits.append(f"{label}=`{value}`")
+            subset = sys_data.get("subset_size")
+            subset_note = f", {subset}-scenario subset" if subset else ""
+            lines.append(
+                f"- **{sys_data['display_name']}** "
+                f"({sys_data.get('runs_completed', 0)} runs{subset_note}): "
+                + (", ".join(bits) if bits else "default configuration")
+            )
+
     lines.extend(
         [
             "",
@@ -405,11 +436,15 @@ def run_benchmark(
     mem0_limit: int | None = None,
     memorymesh_url: str | None = None,
     output_dir: Path = RESULTS_DIR,
+    merge_existing: bool = False,
 ) -> dict[str, Any]:
     """Execute the full ConflictBench-mini benchmark and write JSON + Markdown artifacts."""
-    errors, stats = validate_dataset(dataset_path)
-    if errors:
-        raise ValueError(f"Dataset validation failed: {errors}")
+    if dataset_path == DATASET_PATH:
+        errors, stats = validate_dataset(dataset_path)
+        if errors:
+            raise ValueError(f"Dataset validation failed: {errors}")
+    else:
+        stats = {}
 
     dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
     dataset_hash = compute_dataset_hash(dataset_path)
@@ -417,12 +452,31 @@ def run_benchmark(
     if limit is not None:
         scenarios = scenarios[:limit]
 
+    existing_summary: dict[str, Any] | None = None
+    existing_raw: dict[str, Any] | None = None
+    if merge_existing:
+        latest_candidate = output_dir / "latest.json"
+        raw_candidate = output_dir / "raw_outputs.json"
+        if latest_candidate.exists() and raw_candidate.exists():
+            existing_summary = json.loads(latest_candidate.read_text(encoding="utf-8"))
+            existing_raw = json.loads(raw_candidate.read_text(encoding="utf-8"))
+            existing_hash = existing_summary.get("dataset", {}).get("sha256")
+            if existing_hash and existing_hash != dataset_hash:
+                raise ValueError(
+                    "Cannot merge results from a different dataset hash: "
+                    f"{existing_hash} != {dataset_hash}."
+                )
+
     settings = get_settings()
     judge_llm = create_llm_provider(settings)
     requested_systems = systems or ["memorymesh", "vector_rag", "mem0"]
 
-    system_summaries: dict[str, Any] = {}
-    raw_by_system: dict[str, list[dict[str, Any]]] = {}
+    system_summaries: dict[str, Any] = (
+        dict(existing_summary.get("systems", {})) if existing_summary else {}
+    )
+    raw_by_system: dict[str, list[dict[str, Any]]] = (
+        dict(existing_raw.get("runs", {})) if existing_raw else {}
+    )
 
     for sys_name in requested_systems:
         display_name = SYSTEM_DISPLAY_NAMES.get(sys_name, sys_name)
@@ -590,6 +644,26 @@ def main() -> None:
         default=None,
         help="Optional running MemoryMesh HTTP API URL; if omitted, spawns an isolated server.",
     )
+    parser.add_argument(
+        "--dataset",
+        type=str,
+        default=None,
+        help="Optional path to dataset JSON (defaults to benchmarks/data/conflictbench_mini.json).",
+    )
+    parser.add_argument(
+        "--results-dir",
+        type=str,
+        default=None,
+        help="Optional output directory for results (defaults to benchmarks/results).",
+    )
+    parser.add_argument(
+        "--merge-existing",
+        action="store_true",
+        help=(
+            "Keep previously measured systems from the output directory and only replace "
+            "the systems named in --systems. Useful for re-measuring a single baseline."
+        ),
+    )
     args = parser.parse_args()
     systems = [s.strip() for s in args.systems.split(",") if s.strip()]
     run_benchmark(
@@ -598,6 +672,9 @@ def main() -> None:
         limit=args.limit,
         mem0_limit=args.mem0_limit,
         memorymesh_url=args.memorymesh_url,
+        dataset_path=Path(args.dataset).resolve() if args.dataset else DATASET_PATH,
+        output_dir=Path(args.results_dir).resolve() if args.results_dir else RESULTS_DIR,
+        merge_existing=args.merge_existing,
     )
 
 

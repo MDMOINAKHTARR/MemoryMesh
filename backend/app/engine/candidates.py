@@ -37,6 +37,8 @@ def find_candidates(
     new_embedding: np.ndarray,
     store: Store,
     settings: Settings,
+    *,
+    allow_semantic: bool = True,
 ) -> list[CandidateMatch]:
     """Find active candidate claims by (subject, predicate) first, else cosine above threshold."""
     exact_active = store.claims.list_active(
@@ -65,6 +67,8 @@ def find_candidates(
         chosen.sort(key=lambda m: (m.similarity, m.claim.observed_at), reverse=True)
         return chosen
 
+    if not allow_semantic:
+        return []
     threshold = settings.thresholds.candidate_similarity
     all_active = store.claims.list_active()
     matches: list[CandidateMatch] = []

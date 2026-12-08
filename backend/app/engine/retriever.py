@@ -94,6 +94,7 @@ class QueryResponse(BaseModel):
     answer_source: str
     confidence: float
     supporting_claims: list[SupportingClaimView] = Field(default_factory=list)
+    answer_claim_ids: list[str] = Field(default_factory=list)
     open_conflicts: list[OpenConflictView] = Field(default_factory=list)
     llm_calls: int = 0
 
@@ -289,13 +290,7 @@ def _template_answer(
 
     answer = "; ".join(parts) + "."
     if open_conflicts:
-        conflict_note = "; ".join(
-            f"quarantined claim '{c.new_object}' from {c.new_source_id}"
-            for c in open_conflicts
-            if c.new_object is not None
-        )
-        if conflict_note:
-            answer = f"{answer} Open conflict pending review: {conflict_note}."
+        answer = f"{answer} Some conflicting evidence is waiting for review."
     return answer
 
 
@@ -365,11 +360,13 @@ def query_memory(
     if as_of is not None and as_of.strip():
         as_of_clean = as_of.strip()
         ref_dt = parse_as_of_timestamp(as_of_clean)
-        pool = filter_claims_as_of(store.claims.list_all(), ref_dt)
     else:
         as_of_clean = None
         ref_dt = parse_iso_timestamp(now if now is not None else utc_now_iso())
-        pool = [c for c in store.claims.list_all() if c.status != Status.REJECTED]
+    claims = store.claims.list_all()
+    valid = filter_claims_as_of(claims, ref_dt)
+    valid_ids = {claim.id for claim in valid}
+    pool = valid if as_of_clean is not None else [claim for claim in claims if claim.status != Status.REJECTED]
 
     filtered = [c for c in pool if _matches_scope(c, scope_filter)]
     query_vec = embeddings.embed(q)
@@ -381,7 +378,7 @@ def query_memory(
     active_sims = [
         sim
         for claim, sim in scored_sims
-        if as_of_clean is not None or _status_tier(claim.status) == _TIER_ACTIVE
+        if claim.id in valid_ids
     ]
     best_active_sim = max(active_sims, default=0.0)
     effective_sim_floor = max(
@@ -401,7 +398,7 @@ def query_memory(
                 claim.status.value, retrieval_cfg.as_of_valid_weight
             )
         rank_score = sim * status_weight * eff_conf
-        tier = _TIER_ACTIVE if as_of_clean is not None else _status_tier(claim.status)
+        tier = _TIER_ACTIVE if claim.id in valid_ids else _status_tier(claim.status) + 1
         view = SupportingClaimView(
             id=claim.id,
             subject=claim.subject,
@@ -424,12 +421,13 @@ def query_memory(
         )
         ranked_rows.append((tier, rank_score, sim, view))
 
-    # For "now" queries, active claims (tier 0) always precede HISTORICAL (tier 1) and QUARANTINED (tier 2).
+    # A future-dated replacement can leave its predecessor valid until the change takes effect.
     ranked_rows.sort(key=lambda item: (item[0], -item[1], -item[2]))
     supporting = [item[3] for item in ranked_rows[: top_k or retrieval_cfg.top_k]]
+    answer_claims = [claim for claim in supporting if claim.id in valid_ids]
 
     open_conflicts = _find_open_conflicts(
-        supporting,
+        answer_claims,
         store,
         as_of_dt=ref_dt if as_of_clean is not None else None,
     )
@@ -437,7 +435,7 @@ def query_memory(
         question=q,
         scope_filter=scope_filter,
         as_of=as_of_clean,
-        supporting=supporting,
+        supporting=answer_claims,
         open_conflicts=open_conflicts,
         llm=llm,
         settings=settings,
@@ -450,8 +448,9 @@ def query_memory(
         as_of=as_of_clean,
         answer=answer,
         answer_source=answer_source,
-        confidence=supporting[0].effective_confidence if supporting else 0.0,
+        confidence=answer_claims[0].effective_confidence if answer_claims else 0.0,
         supporting_claims=supporting,
+        answer_claim_ids=[claim.id for claim in answer_claims],
         open_conflicts=open_conflicts,
         llm_calls=max(0, getattr(llm, "call_count", 0) - llm_calls_before),
     )

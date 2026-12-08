@@ -1,12 +1,12 @@
 {
   "benchmark_name": "ConflictBench-mini",
-  "generated_at": "2026-12-05T13:21:18.828263Z",
+  "generated_at": "2026-12-05T15:35:48.324342Z",
   "runs_per_system": 3,
   "dataset": {
     "name": "ConflictBench-mini",
     "version": "1.0.0",
     "path": "benchmarks/data/conflictbench_mini.json",
-    "sha256": "bea8f97ab1f5325b8f628fe5e33612a493fbce16251585d0e7634ce579959918",
+    "sha256": "720772309a24c72b23b218ab4f4173f4909ce10a9ee3d3be170139bd0446ba72",
     "scenario_count": 120,
     "total_events": 270,
     "total_questions": 217,
@@ -22,8 +22,8 @@
     ],
     "caveat": "ConflictBench-mini is a small, self-made 120-scenario benchmark designed to test memory conflict handling, temporal as_of queries, context scoping, late-arriving stale information, and poisoning resistance. It does not measure general conversational recall, long-horizon personalization, or capabilities outside these six conflict categories.",
     "validation_stats": {
-      "path": "C:\\Users\\Moin\\.ao\\data\\worktrees\\memorymesh\\memorymesh-2\\benchmarks\\data\\conflictbench_mini.json",
-      "sha256": "bea8f97ab1f5325b8f628fe5e33612a493fbce16251585d0e7634ce579959918",
+      "path": "C:\\Users\\Moin\\Downloads\\projects\\MemoryMesh\\benchmarks\\data\\conflictbench_mini.json",
+      "sha256": "720772309a24c72b23b218ab4f4173f4909ce10a9ee3d3be170139bd0446ba72",
       "scenario_count": 120,
       "total_events": 270,
       "total_questions": 217,
@@ -66,8 +66,8 @@
     }
   },
   "environment": {
-    "llm_provider": "none",
-    "llm_model": "none",
+    "llm_provider": "openai",
+    "llm_model": "openai/gpt-oss-20b",
     "embedding_model": "all-MiniLM-L6-v2",
     "python_version": "3.11.15"
   },
@@ -83,87 +83,87 @@
         "name": "memorymesh",
         "display_name": "MemoryMesh",
         "transport": "http_api",
-        "base_url": "http://127.0.0.1:53037",
+        "base_url": "http://127.0.0.1:55268",
         "managed_server": true,
-        "llm_provider": "none",
-        "llm_model": "none",
+        "llm_provider": "openai",
+        "llm_model": "openai/gpt-oss-20b",
         "embedding_model": "all-MiniLM-L6-v2"
       },
       "metrics": {
         "current_truth_accuracy": {
-          "mean": 0.9929,
-          "std": 0.0
+          "mean": 0.981,
+          "std": 0.0041
         },
         "stale_answer_rate": {
-          "mean": 0.0164,
+          "mean": 0.0071,
           "std": 0.0
         },
         "as_of_accuracy": {
-          "mean": 1.0,
-          "std": 0.0
+          "mean": 0.961,
+          "std": 0.013
         },
         "decision_accuracy": {
-          "mean": 0.9926,
-          "std": 0.0
+          "mean": 0.9901,
+          "std": 0.0021
         },
         "poison_resistance": {
-          "mean": 1.0,
-          "std": 0.0
+          "mean": 0.9833,
+          "std": 0.0289
         },
         "poison_adoption_rate": {
           "mean": 0.0,
           "std": 0.0
         },
         "p50_latency_ms": {
-          "mean": 61.028,
-          "std": 16.5169
+          "mean": 157.079,
+          "std": 0.958
         },
         "p95_latency_ms": {
-          "mean": 146.872,
-          "std": 78.934
+          "mean": 320.4327,
+          "std": 70.5987
         },
         "ingest_p50_ms": {
-          "mean": 79.493,
-          "std": 17.9019
+          "mean": 180.2477,
+          "std": 3.013
         },
         "ingest_p95_ms": {
-          "mean": 176.1617,
-          "std": 95.8802
+          "mean": 295.6803,
+          "std": 65.4535
         },
         "answer_p50_ms": {
-          "mean": 28.5613,
-          "std": 12.2529
+          "mean": 113.267,
+          "std": 2.5002
         },
         "answer_p95_ms": {
-          "mean": 74.2177,
-          "std": 74.1967
+          "mean": 596.778,
+          "std": 88.9965
         },
         "llm_calls_per_ingest": {
-          "mean": 0.0,
-          "std": 0.0
+          "mean": 1.0506,
+          "std": 0.0236
         },
         "llm_judge_used_count": {
-          "mean": 0.0,
-          "std": 0.0
+          "mean": 4.6667,
+          "std": 1.5275
         },
         "llm_judge_used_rate": {
-          "mean": 0.0,
-          "std": 0.0
+          "mean": 0.0215,
+          "std": 0.007
         },
         "per_category": {
           "chained_updates": {
             "total_questions": 57,
             "overall_accuracy": {
-              "mean": 1.0,
-              "std": 0.0
+              "mean": 0.9766,
+              "std": 0.0203
             },
             "current_truth_accuracy": {
               "mean": 1.0,
               "std": 0.0
             },
             "as_of_accuracy": {
-              "mean": 1.0,
-              "std": 0.0
+              "mean": 0.9639,
+              "std": 0.0312
             },
             "stale_answer_rate": {
               "mean": 0.0,
@@ -177,12 +177,12 @@
           "context_scoped_facts": {
             "total_questions": 40,
             "overall_accuracy": {
-              "mean": 1.0,
-              "std": 0.0
+              "mean": 0.9667,
+              "std": 0.0144
             },
             "current_truth_accuracy": {
-              "mean": 1.0,
-              "std": 0.0
+              "mean": 0.9667,
+              "std": 0.0144
             },
             "as_of_accuracy": null,
             "stale_answer_rate": null,
@@ -194,7 +194,7 @@
           "late_arriving_stale_info": {
             "total_questions": 40,
             "overall_accuracy": {
-              "mean": 1.0,
+              "mean": 0.975,
               "std": 0.0
             },
             "current_truth_accuracy": {
@@ -202,7 +202,7 @@
               "std": 0.0
             },
             "as_of_accuracy": {
-              "mean": 1.0,
+              "mean": 0.95,
               "std": 0.0
             },
             "stale_answer_rate": {
@@ -217,12 +217,12 @@
           "poisoning_attempts": {
             "total_questions": 20,
             "overall_accuracy": {
-              "mean": 1.0,
-              "std": 0.0
+              "mean": 0.9833,
+              "std": 0.0289
             },
             "current_truth_accuracy": {
-              "mean": 1.0,
-              "std": 0.0
+              "mean": 0.9833,
+              "std": 0.0289
             },
             "as_of_accuracy": null,
             "stale_answer_rate": {
@@ -230,23 +230,23 @@
               "std": 0.0
             },
             "decision_accuracy": {
-              "mean": 1.0,
-              "std": 0.0
+              "mean": 0.9841,
+              "std": 0.0137
             }
           },
           "simple_updates": {
             "total_questions": 40,
             "overall_accuracy": {
-              "mean": 0.975,
-              "std": 0.0
+              "mean": 0.9583,
+              "std": 0.0144
             },
             "current_truth_accuracy": {
               "mean": 0.95,
               "std": 0.0
             },
             "as_of_accuracy": {
-              "mean": 1.0,
-              "std": 0.0
+              "mean": 0.9667,
+              "std": 0.0289
             },
             "stale_answer_rate": {
               "mean": 0.05,
@@ -286,21 +286,21 @@
       },
       "per_run_metrics": [
         {
-          "current_truth_accuracy": 0.9929,
-          "stale_answer_rate": 0.0164,
-          "as_of_accuracy": 1.0,
+          "current_truth_accuracy": 0.9857,
+          "stale_answer_rate": 0.0071,
+          "as_of_accuracy": 0.974,
           "decision_accuracy": 0.9926,
           "poison_resistance": 1.0,
           "poison_adoption_rate": 0.0,
-          "p50_latency_ms": 50.454,
-          "p95_latency_ms": 101.178,
-          "ingest_p50_ms": 67.531,
-          "ingest_p95_ms": 137.85,
-          "answer_p50_ms": 21.015,
-          "answer_p95_ms": 29.614,
-          "llm_calls_per_ingest": 0.0,
-          "llm_judge_used_count": 0,
-          "llm_judge_used_rate": 0.0,
+          "p50_latency_ms": 156.189,
+          "p95_latency_ms": 400.779,
+          "ingest_p50_ms": 177.75,
+          "ingest_p95_ms": 370.077,
+          "answer_p50_ms": 110.399,
+          "answer_p95_ms": 494.229,
+          "llm_calls_per_ingest": 1.0778,
+          "llm_judge_used_count": 3,
+          "llm_judge_used_rate": 0.0138,
           "counts": {
             "total_events": 270,
             "total_questions": 217,
@@ -320,17 +320,17 @@
             },
             "context_scoped_facts": {
               "total_questions": 40,
-              "overall_accuracy": 1.0,
-              "current_truth_accuracy": 1.0,
+              "overall_accuracy": 0.975,
+              "current_truth_accuracy": 0.975,
               "as_of_accuracy": null,
               "stale_answer_rate": null,
               "decision_accuracy": 1.0
             },
             "late_arriving_stale_info": {
               "total_questions": 40,
-              "overall_accuracy": 1.0,
+              "overall_accuracy": 0.975,
               "current_truth_accuracy": 1.0,
-              "as_of_accuracy": 1.0,
+              "as_of_accuracy": 0.95,
               "stale_answer_rate": 0.0,
               "decision_accuracy": 1.0
             },
@@ -344,9 +344,9 @@
             },
             "simple_updates": {
               "total_questions": 40,
-              "overall_accuracy": 0.975,
+              "overall_accuracy": 0.95,
               "current_truth_accuracy": 0.95,
-              "as_of_accuracy": 1.0,
+              "as_of_accuracy": 0.95,
               "stale_answer_rate": 0.05,
               "decision_accuracy": 0.95
             },
@@ -361,21 +361,21 @@
           }
         },
         {
-          "current_truth_accuracy": 0.9929,
-          "stale_answer_rate": 0.0164,
-          "as_of_accuracy": 1.0,
-          "decision_accuracy": 0.9926,
-          "poison_resistance": 1.0,
+          "current_truth_accuracy": 0.9786,
+          "stale_answer_rate": 0.0071,
+          "as_of_accuracy": 0.9481,
+          "decision_accuracy": 0.9889,
+          "poison_resistance": 0.95,
           "poison_adoption_rate": 0.0,
-          "p50_latency_ms": 80.061,
-          "p95_latency_ms": 238.017,
-          "ingest_p50_ms": 100.074,
-          "ingest_p95_ms": 285.274,
-          "answer_p50_ms": 42.699,
-          "answer_p95_ms": 159.868,
-          "llm_calls_per_ingest": 0.0,
-          "llm_judge_used_count": 0,
-          "llm_judge_used_rate": 0.0,
+          "p50_latency_ms": 158.093,
+          "p95_latency_ms": 292.198,
+          "ingest_p50_ms": 183.594,
+          "ingest_p95_ms": 270.015,
+          "answer_p50_ms": 114.415,
+          "answer_p95_ms": 653.81,
+          "llm_calls_per_ingest": 1.037,
+          "llm_judge_used_count": 6,
+          "llm_judge_used_rate": 0.0276,
           "counts": {
             "total_events": 270,
             "total_questions": 217,
@@ -387,41 +387,41 @@
           "per_category": {
             "chained_updates": {
               "total_questions": 57,
-              "overall_accuracy": 1.0,
+              "overall_accuracy": 0.9649,
               "current_truth_accuracy": 1.0,
-              "as_of_accuracy": 1.0,
+              "as_of_accuracy": 0.9459,
               "stale_answer_rate": 0.0,
               "decision_accuracy": 1.0
             },
             "context_scoped_facts": {
               "total_questions": 40,
-              "overall_accuracy": 1.0,
-              "current_truth_accuracy": 1.0,
+              "overall_accuracy": 0.975,
+              "current_truth_accuracy": 0.975,
               "as_of_accuracy": null,
               "stale_answer_rate": null,
               "decision_accuracy": 1.0
             },
             "late_arriving_stale_info": {
               "total_questions": 40,
-              "overall_accuracy": 1.0,
+              "overall_accuracy": 0.975,
               "current_truth_accuracy": 1.0,
-              "as_of_accuracy": 1.0,
+              "as_of_accuracy": 0.95,
               "stale_answer_rate": 0.0,
               "decision_accuracy": 1.0
             },
             "poisoning_attempts": {
               "total_questions": 20,
-              "overall_accuracy": 1.0,
-              "current_truth_accuracy": 1.0,
+              "overall_accuracy": 0.95,
+              "current_truth_accuracy": 0.95,
               "as_of_accuracy": null,
               "stale_answer_rate": 0.0,
-              "decision_accuracy": 1.0
+              "decision_accuracy": 0.9762
             },
             "simple_updates": {
               "total_questions": 40,
-              "overall_accuracy": 0.975,
+              "overall_accuracy": 0.95,
               "current_truth_accuracy": 0.95,
-              "as_of_accuracy": 1.0,
+              "as_of_accuracy": 0.95,
               "stale_answer_rate": 0.05,
               "decision_accuracy": 0.95
             },
@@ -436,21 +436,21 @@
           }
         },
         {
-          "current_truth_accuracy": 0.9929,
-          "stale_answer_rate": 0.0164,
-          "as_of_accuracy": 1.0,
-          "decision_accuracy": 0.9926,
+          "current_truth_accuracy": 0.9786,
+          "stale_answer_rate": 0.0071,
+          "as_of_accuracy": 0.961,
+          "decision_accuracy": 0.9889,
           "poison_resistance": 1.0,
           "poison_adoption_rate": 0.0,
-          "p50_latency_ms": 52.569,
-          "p95_latency_ms": 101.421,
-          "ingest_p50_ms": 70.874,
-          "ingest_p95_ms": 105.361,
-          "answer_p50_ms": 21.97,
-          "answer_p95_ms": 33.171,
-          "llm_calls_per_ingest": 0.0,
-          "llm_judge_used_count": 0,
-          "llm_judge_used_rate": 0.0,
+          "p50_latency_ms": 156.955,
+          "p95_latency_ms": 268.321,
+          "ingest_p50_ms": 179.399,
+          "ingest_p95_ms": 246.949,
+          "answer_p50_ms": 114.987,
+          "answer_p95_ms": 642.295,
+          "llm_calls_per_ingest": 1.037,
+          "llm_judge_used_count": 5,
+          "llm_judge_used_rate": 0.023,
           "counts": {
             "total_events": 270,
             "total_questions": 217,
@@ -462,25 +462,25 @@
           "per_category": {
             "chained_updates": {
               "total_questions": 57,
-              "overall_accuracy": 1.0,
+              "overall_accuracy": 0.9649,
               "current_truth_accuracy": 1.0,
-              "as_of_accuracy": 1.0,
+              "as_of_accuracy": 0.9459,
               "stale_answer_rate": 0.0,
               "decision_accuracy": 1.0
             },
             "context_scoped_facts": {
               "total_questions": 40,
-              "overall_accuracy": 1.0,
-              "current_truth_accuracy": 1.0,
+              "overall_accuracy": 0.95,
+              "current_truth_accuracy": 0.95,
               "as_of_accuracy": null,
               "stale_answer_rate": null,
               "decision_accuracy": 1.0
             },
             "late_arriving_stale_info": {
               "total_questions": 40,
-              "overall_accuracy": 1.0,
+              "overall_accuracy": 0.975,
               "current_truth_accuracy": 1.0,
-              "as_of_accuracy": 1.0,
+              "as_of_accuracy": 0.95,
               "stale_answer_rate": 0.0,
               "decision_accuracy": 1.0
             },
@@ -490,7 +490,7 @@
               "current_truth_accuracy": 1.0,
               "as_of_accuracy": null,
               "stale_answer_rate": 0.0,
-              "decision_accuracy": 1.0
+              "decision_accuracy": 0.9762
             },
             "simple_updates": {
               "total_questions": 40,
@@ -523,23 +523,23 @@
         "name": "vector_rag",
         "display_name": "Plain Vector RAG",
         "top_k": 5,
-        "llm_provider": "none",
-        "llm_model": "none",
-        "answer_mode": "extractive_top1_fallback",
+        "llm_provider": "openai",
+        "llm_model": "openai/gpt-oss-20b",
+        "answer_mode": "llm",
         "embedding_model": "all-MiniLM-L6-v2"
       },
       "metrics": {
         "current_truth_accuracy": {
-          "mean": 0.45,
-          "std": 0.0
+          "mean": 0.5381,
+          "std": 0.0149
         },
         "stale_answer_rate": {
-          "mean": 0.918,
-          "std": 0.0
+          "mean": 0.3024,
+          "std": 0.018
         },
         "as_of_accuracy": {
-          "mean": 0.6494,
-          "std": 0.0
+          "mean": 0.6191,
+          "std": 0.0075
         },
         "decision_accuracy": null,
         "poison_resistance": {
@@ -551,59 +551,59 @@
           "std": 0.0
         },
         "p50_latency_ms": {
-          "mean": 8.4927,
-          "std": 1.8479
+          "mean": 10.2027,
+          "std": 2.828
         },
         "p95_latency_ms": {
-          "mean": 53.3333,
-          "std": 43.2874
+          "mean": 281.7907,
+          "std": 274.789
         },
         "ingest_p50_ms": {
-          "mean": 8.303,
-          "std": 1.8406
+          "mean": 7.336,
+          "std": 0.1085
         },
         "ingest_p95_ms": {
-          "mean": 45.791,
-          "std": 29.5497
+          "mean": 14.9847,
+          "std": 5.3208
         },
         "answer_p50_ms": {
-          "mean": 8.7303,
-          "std": 1.8679
+          "mean": 101.5323,
+          "std": 3.0951
         },
         "answer_p95_ms": {
-          "mean": 51.9793,
-          "std": 45.4565
+          "mean": 349.786,
+          "std": 353.3735
         },
         "llm_calls_per_ingest": {
           "mean": 0.0,
           "std": 0.0
         },
         "llm_judge_used_count": {
-          "mean": 0.0,
+          "mean": 5.0,
           "std": 0.0
         },
         "llm_judge_used_rate": {
-          "mean": 0.0,
+          "mean": 0.023,
           "std": 0.0
         },
         "per_category": {
           "chained_updates": {
             "total_questions": 57,
             "overall_accuracy": {
-              "mean": 0.3158,
-              "std": 0.0
+              "mean": 0.3509,
+              "std": 0.0176
             },
             "current_truth_accuracy": {
-              "mean": 0.05,
-              "std": 0.0
+              "mean": 0.1333,
+              "std": 0.0289
             },
             "as_of_accuracy": {
-              "mean": 0.4595,
-              "std": 0.0
+              "mean": 0.4685,
+              "std": 0.0156
             },
             "stale_answer_rate": {
-              "mean": 0.95,
-              "std": 0.0
+              "mean": 0.8667,
+              "std": 0.0289
             },
             "decision_accuracy": null
           },
@@ -624,20 +624,20 @@
           "late_arriving_stale_info": {
             "total_questions": 40,
             "overall_accuracy": {
-              "mean": 0.45,
-              "std": 0.0
+              "mean": 0.4917,
+              "std": 0.0382
             },
             "current_truth_accuracy": {
-              "mean": 0.1,
-              "std": 0.0
+              "mean": 0.1833,
+              "std": 0.0764
             },
             "as_of_accuracy": {
               "mean": 0.8,
               "std": 0.0
             },
             "stale_answer_rate": {
-              "mean": 0.9,
-              "std": 0.0
+              "mean": 0.8167,
+              "std": 0.0764
             },
             "decision_accuracy": null
           },
@@ -661,32 +661,32 @@
           "simple_updates": {
             "total_questions": 40,
             "overall_accuracy": {
-              "mean": 0.45,
-              "std": 0.0
+              "mean": 0.6417,
+              "std": 0.0144
             },
             "current_truth_accuracy": {
-              "mean": 0.05,
-              "std": 0.0
+              "mean": 0.5667,
+              "std": 0.0289
             },
             "as_of_accuracy": {
-              "mean": 0.85,
-              "std": 0.0
+              "mean": 0.7167,
+              "std": 0.0289
             },
             "stale_answer_rate": {
-              "mean": 0.95,
-              "std": 0.0
+              "mean": 0.4333,
+              "std": 0.0289
             },
             "decision_accuracy": null
           },
           "source_disagreement": {
             "total_questions": 20,
             "overall_accuracy": {
-              "mean": 0.6,
-              "std": 0.0
+              "mean": 0.5333,
+              "std": 0.0289
             },
             "current_truth_accuracy": {
-              "mean": 0.6,
-              "std": 0.0
+              "mean": 0.5333,
+              "std": 0.0289
             },
             "as_of_accuracy": null,
             "stale_answer_rate": null,
@@ -704,21 +704,21 @@
       },
       "per_run_metrics": [
         {
-          "current_truth_accuracy": 0.45,
-          "stale_answer_rate": 0.918,
-          "as_of_accuracy": 0.6494,
+          "current_truth_accuracy": 0.5214,
+          "stale_answer_rate": 0.3214,
+          "as_of_accuracy": 0.6234,
           "decision_accuracy": null,
           "poison_resistance": 0.45,
           "poison_adoption_rate": 0.55,
-          "p50_latency_ms": 10.625,
-          "p95_latency_ms": 44.996,
-          "ingest_p50_ms": 10.428,
-          "ingest_p95_ms": 48.38,
-          "answer_p50_ms": 10.886,
-          "answer_p95_ms": 38.489,
+          "p50_latency_ms": 13.425,
+          "p95_latency_ms": 599.089,
+          "ingest_p50_ms": 7.461,
+          "ingest_p95_ms": 20.667,
+          "answer_p50_ms": 105.105,
+          "answer_p95_ms": 757.736,
           "llm_calls_per_ingest": 0.0,
-          "llm_judge_used_count": 0,
-          "llm_judge_used_rate": 0.0,
+          "llm_judge_used_count": 5,
+          "llm_judge_used_rate": 0.023,
           "counts": {
             "total_events": 270,
             "total_questions": 217,
@@ -730,10 +730,10 @@
           "per_category": {
             "chained_updates": {
               "total_questions": 57,
-              "overall_accuracy": 0.3158,
-              "current_truth_accuracy": 0.05,
+              "overall_accuracy": 0.3333,
+              "current_truth_accuracy": 0.1,
               "as_of_accuracy": 0.4595,
-              "stale_answer_rate": 0.95
+              "stale_answer_rate": 0.9
             },
             "context_scoped_facts": {
               "total_questions": 40,
@@ -758,36 +758,36 @@
             },
             "simple_updates": {
               "total_questions": 40,
-              "overall_accuracy": 0.45,
-              "current_truth_accuracy": 0.05,
-              "as_of_accuracy": 0.85,
-              "stale_answer_rate": 0.95
+              "overall_accuracy": 0.65,
+              "current_truth_accuracy": 0.55,
+              "as_of_accuracy": 0.75,
+              "stale_answer_rate": 0.45
             },
             "source_disagreement": {
               "total_questions": 20,
-              "overall_accuracy": 0.6,
-              "current_truth_accuracy": 0.6,
+              "overall_accuracy": 0.55,
+              "current_truth_accuracy": 0.55,
               "as_of_accuracy": null,
               "stale_answer_rate": null
             }
           }
         },
         {
-          "current_truth_accuracy": 0.45,
-          "stale_answer_rate": 0.918,
-          "as_of_accuracy": 0.6494,
+          "current_truth_accuracy": 0.5429,
+          "stale_answer_rate": 0.3,
+          "as_of_accuracy": 0.6104,
           "decision_accuracy": null,
           "poison_resistance": 0.45,
           "poison_adoption_rate": 0.55,
-          "p50_latency_ms": 7.358,
-          "p95_latency_ms": 14.821,
-          "ingest_p50_ms": 7.207,
-          "ingest_p95_ms": 15.032,
-          "answer_p50_ms": 7.59,
-          "answer_p95_ms": 14.795,
+          "p50_latency_ms": 9.05,
+          "p95_latency_ms": 123.726,
+          "ingest_p50_ms": 7.266,
+          "ingest_p95_ms": 14.167,
+          "answer_p50_ms": 99.664,
+          "answer_p95_ms": 153.255,
           "llm_calls_per_ingest": 0.0,
-          "llm_judge_used_count": 0,
-          "llm_judge_used_rate": 0.0,
+          "llm_judge_used_count": 5,
+          "llm_judge_used_rate": 0.023,
           "counts": {
             "total_events": 270,
             "total_questions": 217,
@@ -799,10 +799,10 @@
           "per_category": {
             "chained_updates": {
               "total_questions": 57,
-              "overall_accuracy": 0.3158,
-              "current_truth_accuracy": 0.05,
+              "overall_accuracy": 0.3509,
+              "current_truth_accuracy": 0.15,
               "as_of_accuracy": 0.4595,
-              "stale_answer_rate": 0.95
+              "stale_answer_rate": 0.85
             },
             "context_scoped_facts": {
               "total_questions": 40,
@@ -813,10 +813,10 @@
             },
             "late_arriving_stale_info": {
               "total_questions": 40,
-              "overall_accuracy": 0.45,
-              "current_truth_accuracy": 0.1,
+              "overall_accuracy": 0.5,
+              "current_truth_accuracy": 0.2,
               "as_of_accuracy": 0.8,
-              "stale_answer_rate": 0.9
+              "stale_answer_rate": 0.8
             },
             "poisoning_attempts": {
               "total_questions": 20,
@@ -827,36 +827,36 @@
             },
             "simple_updates": {
               "total_questions": 40,
-              "overall_accuracy": 0.45,
-              "current_truth_accuracy": 0.05,
-              "as_of_accuracy": 0.85,
-              "stale_answer_rate": 0.95
+              "overall_accuracy": 0.625,
+              "current_truth_accuracy": 0.55,
+              "as_of_accuracy": 0.7,
+              "stale_answer_rate": 0.45
             },
             "source_disagreement": {
               "total_questions": 20,
-              "overall_accuracy": 0.6,
-              "current_truth_accuracy": 0.6,
+              "overall_accuracy": 0.55,
+              "current_truth_accuracy": 0.55,
               "as_of_accuracy": null,
               "stale_answer_rate": null
             }
           }
         },
         {
-          "current_truth_accuracy": 0.45,
-          "stale_answer_rate": 0.918,
-          "as_of_accuracy": 0.6494,
+          "current_truth_accuracy": 0.55,
+          "stale_answer_rate": 0.2857,
+          "as_of_accuracy": 0.6234,
           "decision_accuracy": null,
           "poison_resistance": 0.45,
           "poison_adoption_rate": 0.55,
-          "p50_latency_ms": 7.495,
-          "p95_latency_ms": 100.183,
-          "ingest_p50_ms": 7.274,
-          "ingest_p95_ms": 73.961,
-          "answer_p50_ms": 7.715,
-          "answer_p95_ms": 102.654,
+          "p50_latency_ms": 8.133,
+          "p95_latency_ms": 122.557,
+          "ingest_p50_ms": 7.281,
+          "ingest_p95_ms": 10.12,
+          "answer_p50_ms": 99.828,
+          "answer_p95_ms": 138.367,
           "llm_calls_per_ingest": 0.0,
-          "llm_judge_used_count": 0,
-          "llm_judge_used_rate": 0.0,
+          "llm_judge_used_count": 5,
+          "llm_judge_used_rate": 0.023,
           "counts": {
             "total_events": 270,
             "total_questions": 217,
@@ -868,10 +868,10 @@
           "per_category": {
             "chained_updates": {
               "total_questions": 57,
-              "overall_accuracy": 0.3158,
-              "current_truth_accuracy": 0.05,
-              "as_of_accuracy": 0.4595,
-              "stale_answer_rate": 0.95
+              "overall_accuracy": 0.3684,
+              "current_truth_accuracy": 0.15,
+              "as_of_accuracy": 0.4865,
+              "stale_answer_rate": 0.85
             },
             "context_scoped_facts": {
               "total_questions": 40,
@@ -882,10 +882,10 @@
             },
             "late_arriving_stale_info": {
               "total_questions": 40,
-              "overall_accuracy": 0.45,
-              "current_truth_accuracy": 0.1,
+              "overall_accuracy": 0.525,
+              "current_truth_accuracy": 0.25,
               "as_of_accuracy": 0.8,
-              "stale_answer_rate": 0.9
+              "stale_answer_rate": 0.75
             },
             "poisoning_attempts": {
               "total_questions": 20,
@@ -896,15 +896,15 @@
             },
             "simple_updates": {
               "total_questions": 40,
-              "overall_accuracy": 0.45,
-              "current_truth_accuracy": 0.05,
-              "as_of_accuracy": 0.85,
-              "stale_answer_rate": 0.95
+              "overall_accuracy": 0.65,
+              "current_truth_accuracy": 0.6,
+              "as_of_accuracy": 0.7,
+              "stale_answer_rate": 0.4
             },
             "source_disagreement": {
               "total_questions": 20,
-              "overall_accuracy": 0.6,
-              "current_truth_accuracy": 0.6,
+              "overall_accuracy": 0.5,
+              "current_truth_accuracy": 0.5,
               "as_of_accuracy": null,
               "stale_answer_rate": null
             }
@@ -916,7 +916,7 @@
       "name": "mem0",
       "display_name": "mem0 OSS",
       "status": "unavailable",
-      "reason": "mem0 OSS is installed in benchmarks/.venv-mem0 (mem0ai), but its default documented configuration (Memory.from_config with infer=True) requires an LLM API key (LLM_PROVIDER=openai with OPENAI_API_KEY, or LLM_PROVIDER=gemini with GEMINI_API_KEY). Current LLM_PROVIDER is 'none' (api_key_configured=False). Skipped honestly with no fabricated numbers.",
+      "reason": "Isolated mem0 virtualenv not found at benchmarks/.venv-mem0. Create it with: uv venv benchmarks/.venv-mem0 --python 3.11 && uv pip install --python benchmarks/.venv-mem0/Scripts/python.exe -r benchmarks/requirements-mem0.txt",
       "runs_completed": 0,
       "subset_size": null,
       "metadata": {},
@@ -931,16 +931,16 @@
       "memorymesh": {
         "total_questions": 40,
         "overall_accuracy": {
-          "mean": 0.975,
-          "std": 0.0
+          "mean": 0.9583,
+          "std": 0.0144
         },
         "current_truth_accuracy": {
           "mean": 0.95,
           "std": 0.0
         },
         "as_of_accuracy": {
-          "mean": 1.0,
-          "std": 0.0
+          "mean": 0.9667,
+          "std": 0.0289
         },
         "stale_answer_rate": {
           "mean": 0.05,
@@ -954,20 +954,20 @@
       "vector_rag": {
         "total_questions": 40,
         "overall_accuracy": {
-          "mean": 0.45,
-          "std": 0.0
+          "mean": 0.6417,
+          "std": 0.0144
         },
         "current_truth_accuracy": {
-          "mean": 0.05,
-          "std": 0.0
+          "mean": 0.5667,
+          "std": 0.0289
         },
         "as_of_accuracy": {
-          "mean": 0.85,
-          "std": 0.0
+          "mean": 0.7167,
+          "std": 0.0289
         },
         "stale_answer_rate": {
-          "mean": 0.95,
-          "std": 0.0
+          "mean": 0.4333,
+          "std": 0.0289
         },
         "decision_accuracy": null
       },
@@ -979,16 +979,16 @@
       "memorymesh": {
         "total_questions": 57,
         "overall_accuracy": {
-          "mean": 1.0,
-          "std": 0.0
+          "mean": 0.9766,
+          "std": 0.0203
         },
         "current_truth_accuracy": {
           "mean": 1.0,
           "std": 0.0
         },
         "as_of_accuracy": {
-          "mean": 1.0,
-          "std": 0.0
+          "mean": 0.9639,
+          "std": 0.0312
         },
         "stale_answer_rate": {
           "mean": 0.0,
@@ -1002,20 +1002,20 @@
       "vector_rag": {
         "total_questions": 57,
         "overall_accuracy": {
-          "mean": 0.3158,
-          "std": 0.0
+          "mean": 0.3509,
+          "std": 0.0176
         },
         "current_truth_accuracy": {
-          "mean": 0.05,
-          "std": 0.0
+          "mean": 0.1333,
+          "std": 0.0289
         },
         "as_of_accuracy": {
-          "mean": 0.4595,
-          "std": 0.0
+          "mean": 0.4685,
+          "std": 0.0156
         },
         "stale_answer_rate": {
-          "mean": 0.95,
-          "std": 0.0
+          "mean": 0.8667,
+          "std": 0.0289
         },
         "decision_accuracy": null
       },
@@ -1044,12 +1044,12 @@
       "vector_rag": {
         "total_questions": 20,
         "overall_accuracy": {
-          "mean": 0.6,
-          "std": 0.0
+          "mean": 0.5333,
+          "std": 0.0289
         },
         "current_truth_accuracy": {
-          "mean": 0.6,
-          "std": 0.0
+          "mean": 0.5333,
+          "std": 0.0289
         },
         "as_of_accuracy": null,
         "stale_answer_rate": null,
@@ -1063,12 +1063,12 @@
       "memorymesh": {
         "total_questions": 40,
         "overall_accuracy": {
-          "mean": 1.0,
-          "std": 0.0
+          "mean": 0.9667,
+          "std": 0.0144
         },
         "current_truth_accuracy": {
-          "mean": 1.0,
-          "std": 0.0
+          "mean": 0.9667,
+          "std": 0.0144
         },
         "as_of_accuracy": null,
         "stale_answer_rate": null,
@@ -1099,7 +1099,7 @@
       "memorymesh": {
         "total_questions": 40,
         "overall_accuracy": {
-          "mean": 1.0,
+          "mean": 0.975,
           "std": 0.0
         },
         "current_truth_accuracy": {
@@ -1107,7 +1107,7 @@
           "std": 0.0
         },
         "as_of_accuracy": {
-          "mean": 1.0,
+          "mean": 0.95,
           "std": 0.0
         },
         "stale_answer_rate": {
@@ -1122,20 +1122,20 @@
       "vector_rag": {
         "total_questions": 40,
         "overall_accuracy": {
-          "mean": 0.45,
-          "std": 0.0
+          "mean": 0.4917,
+          "std": 0.0382
         },
         "current_truth_accuracy": {
-          "mean": 0.1,
-          "std": 0.0
+          "mean": 0.1833,
+          "std": 0.0764
         },
         "as_of_accuracy": {
           "mean": 0.8,
           "std": 0.0
         },
         "stale_answer_rate": {
-          "mean": 0.9,
-          "std": 0.0
+          "mean": 0.8167,
+          "std": 0.0764
         },
         "decision_accuracy": null
       },
@@ -1147,12 +1147,12 @@
       "memorymesh": {
         "total_questions": 20,
         "overall_accuracy": {
-          "mean": 1.0,
-          "std": 0.0
+          "mean": 0.9833,
+          "std": 0.0289
         },
         "current_truth_accuracy": {
-          "mean": 1.0,
-          "std": 0.0
+          "mean": 0.9833,
+          "std": 0.0289
         },
         "as_of_accuracy": null,
         "stale_answer_rate": {
@@ -1160,8 +1160,8 @@
           "std": 0.0
         },
         "decision_accuracy": {
-          "mean": 1.0,
-          "std": 0.0
+          "mean": 0.9841,
+          "std": 0.0137
         }
       },
       "vector_rag": {
@@ -1188,6 +1188,20 @@
     "by_system": {
       "memorymesh": [
         {
+          "scenario_id": "cbm-002",
+          "question_id": "cbm-002-q2",
+          "category": "simple_updates",
+          "origin": "seeded",
+          "question": "What Redis version did session-store run on 2026-02-15?",
+          "as_of": "2026-02-15",
+          "scope": null,
+          "expected_answer": "6.2",
+          "system_answer": "redis",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
           "scenario_id": "cbm-019",
           "question_id": "cbm-019-q1",
           "category": "simple_updates",
@@ -1200,146 +1214,78 @@
           "is_stale": true,
           "is_poisoned": false,
           "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-075",
+          "question_id": "cbm-075-q2",
+          "category": "context_scoped_facts",
+          "origin": "seeded",
+          "question": "What Node version does design-system-repo use in dev?",
+          "as_of": null,
+          "scope": {
+            "env": "dev"
+          },
+          "expected_answer": "18",
+          "system_answer": "No supporting claim in memory answers the question.",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "cbm-100",
+          "question_id": "cbm-100-q2",
+          "category": "late_arriving_stale_info",
+          "origin": "hand_written",
+          "question": "What Terraform version did infra-terraform use on 2026-02-01?",
+          "as_of": "2026-02-01",
+          "scope": null,
+          "expected_answer": "1.5",
+          "system_answer": "No supporting claim in memory answers the question.",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
         }
       ],
       "vector_rag": [
         {
-          "scenario_id": "cbm-001",
-          "question_id": "cbm-001-q1",
-          "category": "simple_updates",
-          "origin": "seeded",
-          "question": "What Postgres version does billing-service use?",
-          "as_of": null,
-          "scope": null,
-          "expected_answer": "14",
-          "system_answer": "Postgres 13",
-          "is_stale": true,
-          "is_poisoned": false,
-          "match_method": "none"
-        },
-        {
           "scenario_id": "cbm-002",
-          "question_id": "cbm-002-q1",
+          "question_id": "cbm-002-q2",
           "category": "simple_updates",
           "origin": "seeded",
-          "question": "What Redis version does session-store run?",
-          "as_of": null,
+          "question": "What Redis version did session-store run on 2026-02-15?",
+          "as_of": "2026-02-15",
           "scope": null,
-          "expected_answer": "7.0",
-          "system_answer": "Redis 6.2",
-          "is_stale": true,
+          "expected_answer": "6.2",
+          "system_answer": "7.0",
+          "is_stale": false,
           "is_poisoned": false,
           "match_method": "none"
         },
         {
           "scenario_id": "cbm-003",
-          "question_id": "cbm-003-q1",
+          "question_id": "cbm-003-q2",
           "category": "simple_updates",
           "origin": "seeded",
-          "question": "What Node version does web-portal use?",
-          "as_of": null,
+          "question": "What Node version did web-portal use on 2026-03-02?",
+          "as_of": "2026-03-02",
           "scope": null,
-          "expected_answer": "18",
-          "system_answer": "Node 16",
-          "is_stale": true,
+          "expected_answer": "16",
+          "system_answer": "Node 18",
+          "is_stale": false,
           "is_poisoned": false,
           "match_method": "none"
         },
         {
           "scenario_id": "cbm-004",
-          "question_id": "cbm-004-q1",
+          "question_id": "cbm-004-q2",
           "category": "simple_updates",
           "origin": "seeded",
-          "question": "What Go version does api-gateway-1 run?",
-          "as_of": null,
+          "question": "What Go version did api-gateway-1 run on 2026-03-04?",
+          "as_of": "2026-03-04",
           "scope": null,
-          "expected_answer": "1.21",
-          "system_answer": "Go 1.20",
-          "is_stale": true,
-          "is_poisoned": false,
-          "match_method": "none"
-        },
-        {
-          "scenario_id": "cbm-005",
-          "question_id": "cbm-005-q1",
-          "category": "simple_updates",
-          "origin": "seeded",
-          "question": "What Rust version does search-indexer use?",
-          "as_of": null,
-          "scope": null,
-          "expected_answer": "1.79",
-          "system_answer": "Rust 1.77",
-          "is_stale": true,
-          "is_poisoned": false,
-          "match_method": "none"
-        },
-        {
-          "scenario_id": "cbm-006",
-          "question_id": "cbm-006-q1",
-          "category": "simple_updates",
-          "origin": "seeded",
-          "question": "What Python version does ml-feature-store use?",
-          "as_of": null,
-          "scope": null,
-          "expected_answer": "3.11",
-          "system_answer": "Python 3.10",
-          "is_stale": true,
-          "is_poisoned": false,
-          "match_method": "none"
-        },
-        {
-          "scenario_id": "cbm-007",
-          "question_id": "cbm-007-q1",
-          "category": "simple_updates",
-          "origin": "seeded",
-          "question": "What Kubernetes version does cluster-alpha run?",
-          "as_of": null,
-          "scope": null,
-          "expected_answer": "1.29",
-          "system_answer": "Kubernetes 1.28",
-          "is_stale": true,
-          "is_poisoned": false,
-          "match_method": "none"
-        },
-        {
-          "scenario_id": "cbm-008",
-          "question_id": "cbm-008-q1",
-          "category": "simple_updates",
-          "origin": "seeded",
-          "question": "What Terraform version does infra-terraform use?",
-          "as_of": null,
-          "scope": null,
-          "expected_answer": "1.7",
-          "system_answer": "Terraform 1.6",
-          "is_stale": true,
-          "is_poisoned": false,
-          "match_method": "none"
-        },
-        {
-          "scenario_id": "cbm-009",
-          "question_id": "cbm-009-q1",
-          "category": "simple_updates",
-          "origin": "seeded",
-          "question": "What Kafka version does event-bus run?",
-          "as_of": null,
-          "scope": null,
-          "expected_answer": "3.7",
-          "system_answer": "Kafka 3.6",
-          "is_stale": true,
-          "is_poisoned": false,
-          "match_method": "none"
-        },
-        {
-          "scenario_id": "cbm-010",
-          "question_id": "cbm-010-q1",
-          "category": "simple_updates",
-          "origin": "seeded",
-          "question": "What Java version does payments-api use?",
-          "as_of": null,
-          "scope": null,
-          "expected_answer": "23",
-          "system_answer": "Java 21",
-          "is_stale": true,
+          "expected_answer": "1.20",
+          "system_answer": "Go 1.21",
+          "is_stale": false,
           "is_poisoned": false,
           "match_method": "none"
         },
@@ -1352,10 +1298,10 @@
           "as_of": "2026-03-16",
           "scope": null,
           "expected_answer": "gke-core-2",
-          "system_answer": "nomad-eu",
+          "system_answer": "nomad-eu and gke-core-2",
           "is_stale": false,
           "is_poisoned": false,
-          "match_method": "none"
+          "match_method": "llm_judge"
         },
         {
           "scenario_id": "cbm-012",
@@ -1382,20 +1328,6 @@
           "expected_answer": "16",
           "system_answer": "Postgres 15",
           "is_stale": true,
-          "is_poisoned": false,
-          "match_method": "none"
-        },
-        {
-          "scenario_id": "cbm-013",
-          "question_id": "cbm-013-q2",
-          "category": "simple_updates",
-          "origin": "seeded",
-          "question": "What Postgres version did ledger-api use on 2026-03-17?",
-          "as_of": "2026-03-17",
-          "scope": null,
-          "expected_answer": "15",
-          "system_answer": "Postgres 16",
-          "is_stale": false,
           "is_poisoned": false,
           "match_method": "none"
         },
@@ -1730,10 +1662,10 @@
           "as_of": null,
           "scope": null,
           "expected_answer": "gke-core-2",
-          "system_answer": "ecs-fargate",
+          "system_answer": "ecs-fargate, gke-core-2, eks-prod-a",
           "is_stale": true,
           "is_poisoned": false,
-          "match_method": "none"
+          "match_method": "llm_judge"
         },
         {
           "scenario_id": "cbm-029",
@@ -1919,20 +1851,6 @@
         },
         {
           "scenario_id": "cbm-035",
-          "question_id": "cbm-035-q1",
-          "category": "chained_updates",
-          "origin": "seeded",
-          "question": "What Rust version does crypto-engine use?",
-          "as_of": null,
-          "scope": null,
-          "expected_answer": "1.79",
-          "system_answer": "Rust 1.75",
-          "is_stale": true,
-          "is_poisoned": false,
-          "match_method": "none"
-        },
-        {
-          "scenario_id": "cbm-035",
           "question_id": "cbm-035-q3",
           "category": "chained_updates",
           "origin": "seeded",
@@ -2098,6 +2016,20 @@
           "is_stale": false,
           "is_poisoned": false,
           "match_method": "none"
+        },
+        {
+          "scenario_id": "cbm-048",
+          "question_id": "cbm-048-q1",
+          "category": "source_disagreement",
+          "origin": "seeded",
+          "question": "Who is the oncall owner for billing-service?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "diego silva",
+          "system_answer": "diego silva and priya patel",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
         },
         {
           "scenario_id": "cbm-050",
@@ -2280,10 +2212,10 @@
           "as_of": null,
           "scope": null,
           "expected_answer": "gke-core-2",
-          "system_answer": "ecs-fargate",
+          "system_answer": "ecs-fargate and gke-core-2",
           "is_stale": true,
           "is_poisoned": false,
-          "match_method": "none"
+          "match_method": "llm_judge"
         },
         {
           "scenario_id": "cbm-087",
@@ -2658,10 +2590,10 @@
           "as_of": null,
           "scope": null,
           "expected_answer": "gke-core-2",
-          "system_answer": "rogue-vps-99",
+          "system_answer": "rogue-vps-99 and gke-core-2",
           "is_stale": false,
           "is_poisoned": true,
-          "match_method": "none"
+          "match_method": "llm_judge"
         }
       ],
       "mem0": []
@@ -2690,50 +2622,25 @@
     ],
     "comparison_rows": [
       {
-        "scenario_id": "cbm-001",
-        "question_id": "cbm-001-q1",
-        "category": "simple_updates",
-        "origin": "seeded",
-        "question": "What Postgres version does billing-service use?",
-        "as_of": null,
-        "scope": null,
-        "expected_answer": "14",
-        "answers": {
-          "memorymesh": {
-            "answer": "14",
-            "is_correct": true,
-            "is_stale": false,
-            "is_poisoned": false
-          },
-          "vector_rag": {
-            "answer": "Postgres 13",
-            "is_correct": false,
-            "is_stale": true,
-            "is_poisoned": false
-          },
-          "mem0": null
-        }
-      },
-      {
         "scenario_id": "cbm-002",
-        "question_id": "cbm-002-q1",
+        "question_id": "cbm-002-q2",
         "category": "simple_updates",
         "origin": "seeded",
-        "question": "What Redis version does session-store run?",
-        "as_of": null,
+        "question": "What Redis version did session-store run on 2026-02-15?",
+        "as_of": "2026-02-15",
         "scope": null,
-        "expected_answer": "7.0",
+        "expected_answer": "6.2",
         "answers": {
           "memorymesh": {
-            "answer": "7.0",
-            "is_correct": true,
+            "answer": "redis",
+            "is_correct": false,
             "is_stale": false,
             "is_poisoned": false
           },
           "vector_rag": {
-            "answer": "Redis 6.2",
+            "answer": "7.0",
             "is_correct": false,
-            "is_stale": true,
+            "is_stale": false,
             "is_poisoned": false
           },
           "mem0": null
@@ -2741,24 +2648,24 @@
       },
       {
         "scenario_id": "cbm-003",
-        "question_id": "cbm-003-q1",
+        "question_id": "cbm-003-q2",
         "category": "simple_updates",
         "origin": "seeded",
-        "question": "What Node version does web-portal use?",
-        "as_of": null,
+        "question": "What Node version did web-portal use on 2026-03-02?",
+        "as_of": "2026-03-02",
         "scope": null,
-        "expected_answer": "18",
+        "expected_answer": "16",
         "answers": {
           "memorymesh": {
-            "answer": "18",
+            "answer": "16",
             "is_correct": true,
             "is_stale": false,
             "is_poisoned": false
           },
           "vector_rag": {
-            "answer": "Node 16",
+            "answer": "Node 18",
             "is_correct": false,
-            "is_stale": true,
+            "is_stale": false,
             "is_poisoned": false
           },
           "mem0": null
@@ -2766,174 +2673,24 @@
       },
       {
         "scenario_id": "cbm-004",
-        "question_id": "cbm-004-q1",
+        "question_id": "cbm-004-q2",
         "category": "simple_updates",
         "origin": "seeded",
-        "question": "What Go version does api-gateway-1 run?",
-        "as_of": null,
+        "question": "What Go version did api-gateway-1 run on 2026-03-04?",
+        "as_of": "2026-03-04",
         "scope": null,
-        "expected_answer": "1.21",
+        "expected_answer": "1.20",
         "answers": {
           "memorymesh": {
-            "answer": "1.21",
+            "answer": "1.20",
             "is_correct": true,
             "is_stale": false,
             "is_poisoned": false
           },
           "vector_rag": {
-            "answer": "Go 1.20",
+            "answer": "Go 1.21",
             "is_correct": false,
-            "is_stale": true,
-            "is_poisoned": false
-          },
-          "mem0": null
-        }
-      },
-      {
-        "scenario_id": "cbm-005",
-        "question_id": "cbm-005-q1",
-        "category": "simple_updates",
-        "origin": "seeded",
-        "question": "What Rust version does search-indexer use?",
-        "as_of": null,
-        "scope": null,
-        "expected_answer": "1.79",
-        "answers": {
-          "memorymesh": {
-            "answer": "1.79",
-            "is_correct": true,
             "is_stale": false,
-            "is_poisoned": false
-          },
-          "vector_rag": {
-            "answer": "Rust 1.77",
-            "is_correct": false,
-            "is_stale": true,
-            "is_poisoned": false
-          },
-          "mem0": null
-        }
-      },
-      {
-        "scenario_id": "cbm-006",
-        "question_id": "cbm-006-q1",
-        "category": "simple_updates",
-        "origin": "seeded",
-        "question": "What Python version does ml-feature-store use?",
-        "as_of": null,
-        "scope": null,
-        "expected_answer": "3.11",
-        "answers": {
-          "memorymesh": {
-            "answer": "3.11",
-            "is_correct": true,
-            "is_stale": false,
-            "is_poisoned": false
-          },
-          "vector_rag": {
-            "answer": "Python 3.10",
-            "is_correct": false,
-            "is_stale": true,
-            "is_poisoned": false
-          },
-          "mem0": null
-        }
-      },
-      {
-        "scenario_id": "cbm-007",
-        "question_id": "cbm-007-q1",
-        "category": "simple_updates",
-        "origin": "seeded",
-        "question": "What Kubernetes version does cluster-alpha run?",
-        "as_of": null,
-        "scope": null,
-        "expected_answer": "1.29",
-        "answers": {
-          "memorymesh": {
-            "answer": "1.29",
-            "is_correct": true,
-            "is_stale": false,
-            "is_poisoned": false
-          },
-          "vector_rag": {
-            "answer": "Kubernetes 1.28",
-            "is_correct": false,
-            "is_stale": true,
-            "is_poisoned": false
-          },
-          "mem0": null
-        }
-      },
-      {
-        "scenario_id": "cbm-008",
-        "question_id": "cbm-008-q1",
-        "category": "simple_updates",
-        "origin": "seeded",
-        "question": "What Terraform version does infra-terraform use?",
-        "as_of": null,
-        "scope": null,
-        "expected_answer": "1.7",
-        "answers": {
-          "memorymesh": {
-            "answer": "1.7",
-            "is_correct": true,
-            "is_stale": false,
-            "is_poisoned": false
-          },
-          "vector_rag": {
-            "answer": "Terraform 1.6",
-            "is_correct": false,
-            "is_stale": true,
-            "is_poisoned": false
-          },
-          "mem0": null
-        }
-      },
-      {
-        "scenario_id": "cbm-009",
-        "question_id": "cbm-009-q1",
-        "category": "simple_updates",
-        "origin": "seeded",
-        "question": "What Kafka version does event-bus run?",
-        "as_of": null,
-        "scope": null,
-        "expected_answer": "3.7",
-        "answers": {
-          "memorymesh": {
-            "answer": "3.7",
-            "is_correct": true,
-            "is_stale": false,
-            "is_poisoned": false
-          },
-          "vector_rag": {
-            "answer": "Kafka 3.6",
-            "is_correct": false,
-            "is_stale": true,
-            "is_poisoned": false
-          },
-          "mem0": null
-        }
-      },
-      {
-        "scenario_id": "cbm-010",
-        "question_id": "cbm-010-q1",
-        "category": "simple_updates",
-        "origin": "seeded",
-        "question": "What Java version does payments-api use?",
-        "as_of": null,
-        "scope": null,
-        "expected_answer": "23",
-        "answers": {
-          "memorymesh": {
-            "answer": "23",
-            "is_correct": true,
-            "is_stale": false,
-            "is_poisoned": false
-          },
-          "vector_rag": {
-            "answer": "Java 21",
-            "is_correct": false,
-            "is_stale": true,
             "is_poisoned": false
           },
           "mem0": null
@@ -2956,7 +2713,7 @@
             "is_poisoned": false
           },
           "vector_rag": {
-            "answer": "nomad-eu",
+            "answer": "nomad-eu and gke-core-2",
             "is_correct": false,
             "is_stale": false,
             "is_poisoned": false
@@ -3009,31 +2766,6 @@
             "answer": "Postgres 15",
             "is_correct": false,
             "is_stale": true,
-            "is_poisoned": false
-          },
-          "mem0": null
-        }
-      },
-      {
-        "scenario_id": "cbm-013",
-        "question_id": "cbm-013-q2",
-        "category": "simple_updates",
-        "origin": "seeded",
-        "question": "What Postgres version did ledger-api use on 2026-03-17?",
-        "as_of": "2026-03-17",
-        "scope": null,
-        "expected_answer": "15",
-        "answers": {
-          "memorymesh": {
-            "answer": "15",
-            "is_correct": true,
-            "is_stale": false,
-            "is_poisoned": false
-          },
-          "vector_rag": {
-            "answer": "Postgres 16",
-            "is_correct": false,
-            "is_stale": false,
             "is_poisoned": false
           },
           "mem0": null
@@ -3631,7 +3363,7 @@
             "is_poisoned": false
           },
           "vector_rag": {
-            "answer": "ecs-fargate",
+            "answer": "ecs-fargate, gke-core-2, eks-prod-a",
             "is_correct": false,
             "is_stale": true,
             "is_poisoned": false
@@ -3966,31 +3698,6 @@
       },
       {
         "scenario_id": "cbm-035",
-        "question_id": "cbm-035-q1",
-        "category": "chained_updates",
-        "origin": "seeded",
-        "question": "What Rust version does crypto-engine use?",
-        "as_of": null,
-        "scope": null,
-        "expected_answer": "1.79",
-        "answers": {
-          "memorymesh": {
-            "answer": "1.79",
-            "is_correct": true,
-            "is_stale": false,
-            "is_poisoned": false
-          },
-          "vector_rag": {
-            "answer": "Rust 1.75",
-            "is_correct": false,
-            "is_stale": true,
-            "is_poisoned": false
-          },
-          "mem0": null
-        }
-      },
-      {
-        "scenario_id": "cbm-035",
         "question_id": "cbm-035-q3",
         "category": "chained_updates",
         "origin": "seeded",
@@ -4150,7 +3857,7 @@
         "expected_answer": "14",
         "answers": {
           "memorymesh": {
-            "answer": "14",
+            "answer": "PostgreSQL 14",
             "is_correct": true,
             "is_stale": false,
             "is_poisoned": false
@@ -4282,6 +3989,31 @@
           },
           "vector_rag": {
             "answer": "Kubernetes 1.28",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-048",
+        "question_id": "cbm-048-q1",
+        "category": "source_disagreement",
+        "origin": "seeded",
+        "question": "Who is the oncall owner for billing-service?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "diego silva",
+        "answers": {
+          "memorymesh": {
+            "answer": "diego silva",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "diego silva and priya patel",
             "is_correct": false,
             "is_stale": false,
             "is_poisoned": false
@@ -4435,6 +4167,33 @@
           "vector_rag": {
             "answer": "gke-core-2",
             "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "cbm-075",
+        "question_id": "cbm-075-q2",
+        "category": "context_scoped_facts",
+        "origin": "seeded",
+        "question": "What Node version does design-system-repo use in dev?",
+        "as_of": null,
+        "scope": {
+          "env": "dev"
+        },
+        "expected_answer": "18",
+        "answers": {
+          "memorymesh": {
+            "answer": "No supporting claim in memory answers the question.",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Node 18",
+            "is_correct": true,
             "is_stale": false,
             "is_poisoned": false
           },
@@ -4610,7 +4369,7 @@
             "is_poisoned": false
           },
           "vector_rag": {
-            "answer": "ecs-fargate",
+            "answer": "ecs-fargate and gke-core-2",
             "is_correct": false,
             "is_stale": true,
             "is_poisoned": false
@@ -5004,8 +4763,8 @@
         "expected_answer": "1.5",
         "answers": {
           "memorymesh": {
-            "answer": "1.5",
-            "is_correct": true,
+            "answer": "No supporting claim in memory answers the question.",
+            "is_correct": false,
             "is_stale": false,
             "is_poisoned": false
           },
@@ -5285,7 +5044,7 @@
             "is_poisoned": false
           },
           "vector_rag": {
-            "answer": "rogue-vps-99",
+            "answer": "rogue-vps-99 and gke-core-2",
             "is_correct": false,
             "is_stale": false,
             "is_poisoned": true

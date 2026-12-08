@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, BackgroundTasks, Request
 from pydantic import BaseModel, Field
 
 from app.demo_world import load_demo_events
@@ -88,11 +88,12 @@ def seed_demo_world(request: Request) -> DemoSeedResponse:
 
 
 @router.post("/reset", response_model=DemoResetResponse)
-def reset_demo_world(request: Request) -> DemoResetResponse:
+def reset_demo_world(request: Request, background_tasks: BackgroundTasks) -> DemoResetResponse:
     """Wipe runtime claims, decisions, queue, and sources, and rebuild the graph."""
     store = request.app.state.store
     store.reset_demo_state()
     request.app.state.graph.rebuild(store)
+    background_tasks.add_task(request.app.state.mem0_index.close)
     return DemoResetResponse(
         status="reset",
         claims_count=len(store.claims.list_all()),

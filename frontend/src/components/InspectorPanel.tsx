@@ -1,359 +1,181 @@
-import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, FileText, GitCommitHorizontal, Scale, X } from "lucide-react";
-import { motion } from "motion/react";
+import { useEffect, type ReactNode } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, ChevronDown, FileText, X } from "lucide-react";
 
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  fetchClaimHistory,
-  type Decision,
-  type GraphNode,
-  type MetaResponse,
-} from "@/lib/api";
+import { ScoreMarginBar } from "@/components/ScoreMarginBar";
+import { Badge } from "@/components/ui/badge";
+import { ApiError, fetchClaimHistory, type Decision, type GraphNode, type MetaResponse } from "@/lib/api";
+import { decisionCopy } from "@/lib/decisionCopy";
+import { formatAbsDate, getActionLabel, getConflictLabel, getStatusLabel } from "@/lib/format";
 import { useUIStore } from "@/store/uiStore";
 
 interface InspectorPanelProps {
   meta: MetaResponse;
   latestDecision: Decision | null;
+  decisions?: Decision[];
+  claims?: readonly GraphNode[];
   selectedClaim: GraphNode | null;
+  relatedAction?: ReactNode;
 }
 
-function formatScore(val: number | null | undefined): string {
-  if (val === null || val === undefined) return "n/a";
-  return val.toFixed(2);
+function statusVariant(status: string) {
+  switch (status) {
+    case "CURRENT": return "current";
+    case "HISTORICAL": return "historical";
+    case "QUARANTINED": return "quarantined";
+    case "REJECTED": return "rejected";
+    case "SCOPED": return "scoped";
+    default: return "default";
+  }
 }
 
-function formatMargin(val: number | null | undefined): string {
-  if (val === null || val === undefined) return "n/a";
-  return `${val >= 0 ? "+" : ""}${val.toFixed(2)}`;
+export function InspectorDetails({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <details className="inspector-disclosure">
+      <summary>{label}<ChevronDown aria-hidden="true" className="h-4 w-4" /></summary>
+      <div className="inspector-disclosure-content">{children}</div>
+    </details>
+  );
 }
 
-export function InspectorPanel({
-  meta,
-  latestDecision,
-  selectedClaim,
-}: InspectorPanelProps) {
-  const setSelectedClaimId = useUIStore((s) => s.setSelectedClaimId);
-  const focusClaimOnGraph = useUIStore((s) => s.focusClaimOnGraph);
+export function DecisionSummary({
+  decision, meta, incoming, previous, onOpenClaim,
+}: {
+  decision: Decision;
+  meta: MetaResponse;
+  incoming?: GraphNode | null;
+  previous?: GraphNode | null;
+  onOpenClaim?: () => void;
+}) {
+  const outcome = decisionCopy(decision, incoming, previous);
+  return (
+    <div className="inspector-decision" data-action={decision.action}>
+      <div className="inspector-decision-summary">
+        <p className="inspector-decision-title">{outcome.title}</p>
+        <p>{outcome.description}</p>
+        <time dateTime={decision.created_at}>{formatAbsDate(decision.created_at)}</time>
+        {onOpenClaim && (
+          <button type="button" className="inspector-link" onClick={onOpenClaim}>
+            View affected claim <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+      <InspectorDetails label="Decision rules and scores">
+        <p>{getActionLabel(meta, decision.action)} · {getConflictLabel(meta, decision.conflict_type)}</p>
+        <p>{decision.reason}</p>
+        <ScoreMarginBar margin={decision.margin} scoreNew={decision.score_new} scoreOld={decision.score_old} meta={meta} />
+        <p className="break-words font-mono text-m-2 text-ink-3">{decision.id} · {decision.resolved_by}</p>
+      </InspectorDetails>
+    </div>
+  );
+}
 
+export function InspectorPanel({ meta, latestDecision, decisions = [], claims = [], selectedClaim, relatedAction }: InspectorPanelProps) {
+  const queryClient = useQueryClient();
+  const setSelectedClaimId = useUIStore((state) => state.setSelectedClaimId);
+  const focusClaimOnGraph = useUIStore((state) => state.focusClaimOnGraph);
+  const claimId = selectedClaim?.id;
+  const findClaim = (id: string | null | undefined) => id ? claims.find((claim) => claim.id === id) : undefined;
   const historyQuery = useQuery({
-    queryKey: ["claim-history", selectedClaim?.id],
-    queryFn: () => fetchClaimHistory(selectedClaim!.id),
-    enabled: Boolean(selectedClaim?.id),
+    queryKey: ["claim-history", claimId],
+    queryFn: () => fetchClaimHistory(claimId!),
+    enabled: Boolean(claimId),
+    retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 3,
   });
 
-  const actionColor = latestDecision
-    ? meta.action_colors[latestDecision.action] ?? "#22d3ee"
-    : "#64748b";
-  const actionLabel = latestDecision
-    ? meta.action_labels[latestDecision.action] ?? latestDecision.action
-    : "";
-  const conflictLabel = latestDecision
-    ? meta.conflict_labels[latestDecision.conflict_type] ??
-      latestDecision.conflict_type
-    : "";
+  useEffect(() => {
+    if (historyQuery.error instanceof ApiError && historyQuery.error.status === 404) {
+      setSelectedClaimId(null);
+      void queryClient.invalidateQueries({ queryKey: ["graph"] });
+    }
+  }, [historyQuery.error, queryClient, setSelectedClaimId]);
+
+  if (!selectedClaim) {
+    const affected = latestDecision?.new_claim_id ?? latestDecision?.old_claim_id;
+    return (
+      <div className="inspector-reading">
+        <div className="inspector-empty">
+          <FileText aria-hidden="true" className="h-4 w-4" />
+          <div><strong>No claim selected</strong><p>Select a claim in the timeline or graph to see its source and history.</p></div>
+        </div>
+        <section aria-label="Latest decision" className="inspector-section">
+          <h3>Latest workspace decision</h3>
+          {latestDecision ? (
+            <DecisionSummary decision={latestDecision} meta={meta}
+              incoming={findClaim(latestDecision.new_claim_id)} previous={findClaim(latestDecision.old_claim_id)}
+              onOpenClaim={affected ? () => focusClaimOnGraph(affected) : undefined} />
+          ) : <p className="text-m-1 text-ink-2">No decisions yet. Add a claim to see how MemoryMesh handles it.</p>}
+        </section>
+      </div>
+    );
+  }
+
+  const relatedDecision = [latestDecision, ...decisions].find(
+    (decision) => decision && (decision.new_claim_id === claimId || decision.old_claim_id === claimId)
+  );
+  const scope = Object.entries(selectedClaim.scope).map(([key, value]) => `${key}=${String(value)}`).join(", ");
+  const validity = selectedClaim.valid_to
+    ? `${formatAbsDate(selectedClaim.valid_from)} – ${formatAbsDate(selectedClaim.valid_to)}`
+    : ["CURRENT", "SCOPED", "NEEDS_RECHECK"].includes(selectedClaim.status)
+      ? `Since ${formatAbsDate(selectedClaim.valid_from)}`
+      : `Observed ${formatAbsDate(selectedClaim.observed_at)}`;
 
   return (
-    <aside
-      aria-label="Decision and claim inspector"
-      className="flex w-80 shrink-0 flex-col overflow-y-auto border-l border-border bg-card/80 xl:w-96"
-    >
-      {/* Latest Decision Card */}
-      <section aria-label="Latest decision" className="border-b border-border p-3.5">
-        <div className="mb-2.5 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            <Scale className="h-3.5 w-3.5 text-[color:var(--status-current)]" />
-            Latest Decision
-          </div>
-          {latestDecision && (
-            <span className="text-[10px] text-muted-foreground">
-              {latestDecision.created_at.slice(11, 19)}Z
-            </span>
-          )}
+    <div className="inspector-reading" key={claimId}>
+      <section aria-label="Selected claim" className="inspector-section">
+        <div className="flex items-center justify-between gap-2">
+          <Badge variant={statusVariant(selectedClaim.status)}>{getStatusLabel(meta, selectedClaim.status)}</Badge>
+          <button type="button" aria-label="Clear selected claim" title="Clear selected claim" onClick={() => setSelectedClaimId(null)} className="cursor-pointer rounded-md p-1.5 text-ink-3 hover:bg-surface-alt">
+            <X aria-hidden="true" className="h-4 w-4" />
+          </button>
         </div>
-
-        {!latestDecision ? (
-          <div className="rounded-md border border-dashed border-border bg-background/40 p-3 text-[11px] text-muted-foreground">
-            No decisions logged yet. Ingest a statement or click a preset event to inspect the engine decision.
-          </div>
-        ) : (
-          <motion.div
-            key={latestDecision.id}
-            initial={{ opacity: 0.4, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            data-testid="latest-decision-card"
-            style={{ borderColor: `${actionColor}66` }}
-            className="space-y-2.5 rounded-md border bg-background/80 p-3"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span
-                data-testid="latest-decision-action"
-                style={{
-                  color: actionColor,
-                  borderColor: `${actionColor}66`,
-                  backgroundColor: `${actionColor}1c`,
-                }}
-                className="inline-flex items-center rounded border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-              >
-                {actionLabel}
-              </span>
-              <span className="rounded border border-border bg-secondary px-2 py-0.5 text-[10px] text-secondary-foreground">
-                {conflictLabel}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-1.5 text-center">
-              <div className="rounded border border-border bg-card p-1.5">
-                <div className="text-[9px] uppercase text-muted-foreground">
-                  score_new
-                </div>
-                <div className="mt-0.5 text-xs font-semibold text-foreground">
-                  {formatScore(latestDecision.score_new)}
-                </div>
-              </div>
-              <div className="rounded border border-border bg-card p-1.5">
-                <div className="text-[9px] uppercase text-muted-foreground">
-                  score_old
-                </div>
-                <div className="mt-0.5 text-xs font-semibold text-foreground">
-                  {formatScore(latestDecision.score_old)}
-                </div>
-              </div>
-              <div className="rounded border border-border bg-card p-1.5">
-                <div className="text-[9px] uppercase text-muted-foreground">
-                  margin
-                </div>
-                <div
-                  style={{ color: actionColor }}
-                  className="mt-0.5 text-xs font-semibold"
-                >
-                  {formatMargin(latestDecision.margin)}
-                </div>
-              </div>
-            </div>
-
-            {/* Configured thresholds reference from GET /meta */}
-            <div className="flex flex-wrap items-center justify-between gap-1 text-[9px] text-muted-foreground">
-              <span>
-                replace &gt;= +{meta.thresholds.replace_margin.toFixed(2)}
-              </span>
-              <span>
-                reject &lt;= {meta.thresholds.reject_margin.toFixed(2)}
-              </span>
-              <span>
-                recency +{meta.thresholds.recency_bonus.toFixed(2)}
-              </span>
-            </div>
-
-            <div className="rounded border border-border/80 bg-card/70 p-2.5 text-[11px] leading-relaxed text-foreground">
-              {latestDecision.reason}
-            </div>
-
-            {latestDecision.diff && (
-              <div className="rounded border border-border bg-secondary/50 p-2 text-[10px]">
-                <div className="mb-1 font-semibold uppercase text-muted-foreground">
-                  Refinement Diff
-                </div>
-                <div className="flex items-center gap-1.5 text-foreground">
-                  <span className="text-muted-foreground">
-                    {String(latestDecision.diff.old ?? "")}
-                  </span>
-                  <ArrowRight className="h-3 w-3 text-[color:var(--status-current)]" />
-                  <span className="font-semibold">
-                    {String(latestDecision.diff.new ?? "")}
-                  </span>
-                </div>
-              </div>
-            )}
-          </motion.div>
-        )}
+        <p className="inspector-subject">{selectedClaim.subject} <span>· {selectedClaim.predicate.replaceAll("_", " ")}</span></p>
+        <h3 className="inspector-claim-value">{selectedClaim.object}</h3>
+        <dl className="inspector-facts">
+          <div><dt>Source</dt><dd>{selectedClaim.source_name}</dd></div>
+          <div><dt>Date</dt><dd>{validity}</dd></div>
+          {scope && <div><dt>Applies to</dt><dd>{scope}</dd></div>}
+        </dl>
+        {relatedAction && <div className="flex">{relatedAction}</div>}
       </section>
 
-      {/* Selected Claim Details, Provenance, and History Chain */}
-      <section aria-label="Claim details" className="flex-1 p-3.5">
-        <div className="mb-2.5 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            <FileText className="h-3.5 w-3.5 text-[color:var(--status-current)]" />
-            Claim Inspector
-          </div>
-          {selectedClaim && (
-            <button
-              type="button"
-              aria-label="Clear selected claim"
-              onClick={() => setSelectedClaimId(null)}
-              className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
+      {relatedDecision && (
+        <section aria-label="Decision for this claim" className="inspector-section">
+          <h3>Decision about this claim</h3>
+          <DecisionSummary decision={relatedDecision} meta={meta}
+            incoming={relatedDecision.new_claim_id === claimId ? selectedClaim : findClaim(relatedDecision.new_claim_id)}
+            previous={relatedDecision.old_claim_id === claimId ? selectedClaim : findClaim(relatedDecision.old_claim_id)} />
+        </section>
+      )}
 
-        {!selectedClaim ? (
-          <div className="rounded-md border border-dashed border-border bg-background/40 p-3 text-[11px] text-muted-foreground">
-            Click any claim node on the canvas to inspect its provenance, validity window, and supersession history.
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {/* Core claim fields */}
-            <div className="space-y-2 rounded-md border border-border bg-background/70 p-3 text-[11px]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] text-muted-foreground">
-                  {selectedClaim.id}
-                </span>
-                <span
-                  style={{
-                    color: meta.status_colors[selectedClaim.status] ?? "#22d3ee",
-                    borderColor: `${meta.status_colors[selectedClaim.status] ?? "#22d3ee"}66`,
-                    backgroundColor: `${meta.status_colors[selectedClaim.status] ?? "#22d3ee"}1c`,
-                  }}
-                  className="rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase"
-                >
-                  {meta.status_labels[selectedClaim.status] ?? selectedClaim.status}
-                </span>
-              </div>
-
-              <div className="space-y-1 border-t border-border/60 pt-2">
-                <div className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">Subject</span>
-                  <span className="font-semibold text-foreground">
-                    {selectedClaim.subject}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">Predicate</span>
-                  <span className="text-foreground">{selectedClaim.predicate}</span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">Object</span>
-                  <span className="font-bold text-foreground">
-                    {selectedClaim.object}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">Confidence</span>
-                  <span className="text-foreground">
-                    {selectedClaim.effective_confidence.toFixed(2)} (base{" "}
-                    {selectedClaim.confidence.toFixed(2)})
-                  </span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">Valid From</span>
-                  <span className="text-foreground">
-                    {selectedClaim.valid_from.slice(0, 19)}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-muted-foreground">Valid To</span>
-                  <span className="text-foreground">
-                    {selectedClaim.valid_to
-                      ? selectedClaim.valid_to.slice(0, 19)
-                      : "open"}
-                  </span>
-                </div>
-                {Object.keys(selectedClaim.scope).length > 0 && (
-                  <div className="flex justify-between gap-2">
-                    <span className="text-muted-foreground">Scope</span>
-                    <span className="text-foreground">
-                      {Object.entries(selectedClaim.scope)
-                        .map(([k, v]) => `${k}=${String(v)}`)
-                        .join(", ")}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Provenance */}
-            <div className="space-y-1.5 rounded-md border border-border bg-background/70 p-3 text-[11px]">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Provenance
-              </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-muted-foreground">Source</span>
-                <span className="font-semibold text-foreground">
-                  {selectedClaim.source_name} ({selectedClaim.source_type})
-                </span>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-muted-foreground">Source Trust</span>
-                <span className="text-foreground">
-                  {selectedClaim.source_trust.toFixed(2)}
-                </span>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-muted-foreground">Observed At</span>
-                <span className="text-foreground">
-                  {selectedClaim.observed_at.slice(0, 19)}
-                </span>
-              </div>
-              <div className="mt-1 rounded border border-border/70 bg-card p-2 text-[10px] italic text-secondary-foreground">
-                &ldquo;{selectedClaim.raw_text}&rdquo;
-              </div>
-            </div>
-
-            {/* Supersession History Chain */}
-            <div className="space-y-2 rounded-md border border-border bg-background/70 p-3 text-[11px]">
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                <GitCommitHorizontal className="h-3.5 w-3.5 text-[color:var(--status-current)]" />
-                History Chain
-              </div>
-
-              {historyQuery.isLoading && <Skeleton className="h-16 w-full" />}
-
-              {historyQuery.isError && (
-                <p className="text-[10px] text-[color:var(--status-rejected)]">
-                  Could not load supersession chain.
-                </p>
-              )}
-
-              {historyQuery.data && (
-                <ol className="space-y-1.5">
-                  {historyQuery.data.chain.map((item) => {
-                    const color = meta.status_colors[item.status] ?? "#64748b";
-                    const label = meta.status_labels[item.status] ?? item.status;
-                    const isCurrentSelected = item.id === selectedClaim.id;
-                    return (
-                      <li key={item.id}>
-                        <button
-                          type="button"
-                          onClick={() => focusClaimOnGraph(item.id)}
-                          className="flex w-full items-center justify-between gap-2 rounded border border-border bg-card/80 px-2 py-1.5 text-left text-[10px] transition-colors hover:border-[color:var(--status-current)]/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                          style={
-                            isCurrentSelected
-                              ? { borderColor: color }
-                              : undefined
-                          }
-                        >
-                          <div className="min-w-0 flex-1">
-                            <span className="mr-1.5 text-muted-foreground">
-                              v{item.version}
-                            </span>
-                            <span className="font-semibold text-foreground">
-                              {item.object}
-                            </span>
-                            <div className="text-[9px] text-muted-foreground">
-                              {item.valid_from.slice(0, 10)}
-                              {item.valid_to
-                                ? ` to ${item.valid_to.slice(0, 10)}`
-                                : " to present"}
-                            </div>
-                          </div>
-                          <span
-                            style={{ color }}
-                            className="shrink-0 text-[9px] font-semibold uppercase"
-                          >
-                            {label}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
-            </div>
-          </div>
-        )}
-      </section>
-    </aside>
+      <div className="inspector-extra">
+        <InspectorDetails label="Original source statement">
+          <blockquote>{selectedClaim.raw_text || "No original source text was saved."}</blockquote>
+        </InspectorDetails>
+        <InspectorDetails label="Claim history">
+          {historyQuery.isLoading ? <p role="status">Loading history…</p> : historyQuery.data && historyQuery.data.chain.length > 1 ? (
+            <ol className="inspector-history">
+              {historyQuery.data.chain.map((entry) => (
+                <li key={entry.id}>
+                  <button type="button" aria-current={entry.id === claimId ? "true" : undefined} onClick={() => setSelectedClaimId(entry.id)}>
+                    <strong>{entry.object}</strong><span>{formatAbsDate(entry.valid_from)} · {getStatusLabel(meta, entry.status)}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          ) : <p>{historyQuery.isError ? "History could not be loaded." : "No other versions of this claim."}</p>}
+        </InspectorDetails>
+        <InspectorDetails label="Technical claim details">
+          <p>Effective confidence is the current score after adjustments such as age. Base confidence is the score stored with the claim.</p>
+          <dl className="inspector-facts">
+            <div><dt>Effective</dt><dd>{selectedClaim.effective_confidence.toFixed(2)}</dd></div>
+            <div><dt>Base</dt><dd>{selectedClaim.confidence.toFixed(2)}</dd></div>
+            <div><dt>Source trust</dt><dd>{selectedClaim.source_trust.toFixed(2)} · {selectedClaim.source_type}</dd></div>
+            <div><dt>Claim ID</dt><dd><code>{claimId}</code></dd></div>
+            <div><dt>Version</dt><dd>{selectedClaim.version}</dd></div>
+          </dl>
+        </InspectorDetails>
+      </div>
+    </div>
   );
 }

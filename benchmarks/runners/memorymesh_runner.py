@@ -147,8 +147,9 @@ def _format_output(
             "scope": c.scope,
             "score": getattr(c, "score", c.rank_score),
         }
-        for c in result.supporting_claims[:5]
-    ]
+        for c in result.supporting_claims
+        if c.id in result.answer_claim_ids
+    ][:5]
     open_conflicts = [
         {
             "review_item_id": oc.review_item_id or oc.review_id,

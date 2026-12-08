@@ -1,84 +1,116 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { DatabaseZap, Loader2, Play, RotateCcw, Send } from "lucide-react";
+import {
+  ChevronDown,
+  CalendarClock,
+  Fingerprint,
+  Layers,
+  PenLine,
+  Plus,
+  RotateCcw,
+  Sparkles,
+  X,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   fetchDemoEvents,
   ingestText,
   resetDemoWorld,
   seedDemoWorld,
-  type DemoEvent,
   type MetaResponse,
 } from "@/lib/api";
 import { useUIStore } from "@/store/uiStore";
+import { decisionCopy } from "@/lib/decisionCopy";
 
 interface IngestPanelProps {
   meta: MetaResponse;
+  toolbarStart: ReactNode;
 }
 
-function parseContextInput(raw: string): Record<string, string> {
-  const ctx: Record<string, string> = {};
+const SOURCE_TYPES: Record<string, { label: string; description: string }> = {
+  official: { label: "Official record", description: "A published record, approved policy, or authoritative system." },
+  human: { label: "Person", description: "A person’s observation, note, or report." },
+  agent: { label: "Automated agent", description: "An AI agent, bot, or automated process." },
+  unverified: { label: "Unverified source", description: "A source whose accuracy or origin hasn’t been verified." },
+};
+
+function parseContextInput(raw: string): Record<string, string> | null {
+  const result: Record<string, string> = {};
   for (const part of raw.split(",")) {
     const trimmed = part.trim();
     if (!trimmed) continue;
-    const eqIdx = trimmed.indexOf("=");
-    if (eqIdx > 0) {
-      const key = trimmed.slice(0, eqIdx).trim();
-      const val = trimmed.slice(eqIdx + 1).trim();
-      if (key && val) ctx[key] = val;
-    }
+    const eqIndex = trimmed.indexOf("=");
+    if (eqIndex <= 0) return null;
+    const key = trimmed.slice(0, eqIndex).trim();
+    const value = trimmed.slice(eqIndex + 1).trim();
+    if (!key || !value) return null;
+    result[key] = value;
   }
-  return ctx;
+  return result;
 }
 
-export function IngestPanel({ meta }: IngestPanelProps) {
+export function IngestPanel({
+  meta,
+  toolbarStart,
+}: IngestPanelProps) {
   const queryClient = useQueryClient();
   const pushToast = useUIStore((s) => s.pushToast);
   const clearLiveState = useUIStore((s) => s.clearLiveState);
 
+  const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const statementRef = useRef<HTMLTextAreaElement>(null);
+  const subjectRef = useRef<HTMLInputElement>(null);
+  const [mode, setMode] = useState<"sentence" | "fields">("sentence");
+  const [claimFields, setClaimFields] = useState({ subject: "", predicate: "", object: "" });
   const [text, setText] = useState("");
-  const [sourceId, setSourceId] = useState("manual-operator");
-  const [sourceType, setSourceType] = useState(meta.source_types[0] ?? "");
+  const [sourceId, setSourceId] = useState("");
+  const [sourceType, setSourceType] = useState("");
   const [observedAt, setObservedAt] = useState("");
+  const [observedTime, setObservedTime] = useState("");
   const [contextInput, setContextInput] = useState("");
-  const [activePresetIndex, setActivePresetIndex] = useState<number | null>(null);
+  const [formError, setFormError] = useState("");
+  const selectedSource = SOURCE_TYPES[sourceType];
+  const startingTrust = meta.source_type_priors.find((entry) => entry.type === sourceType)?.prior;
 
   const demoEventsQuery = useQuery({
     queryKey: ["demo-events"],
     queryFn: fetchDemoEvents,
+    staleTime: 60_000,
+    enabled: open,
   });
 
   const invalidateAll = () => {
     void queryClient.invalidateQueries({ queryKey: ["graph"] });
     void queryClient.invalidateQueries({ queryKey: ["decisions"] });
     void queryClient.invalidateQueries({ queryKey: ["sources"] });
-    void queryClient.invalidateQueries({ queryKey: ["claim-history"] });
+    void queryClient.invalidateQueries({ queryKey: ["review"] });
+    void queryClient.invalidateQueries({ queryKey: ["confidence-curve"] });
     void queryClient.invalidateQueries({ queryKey: ["meta"] });
   };
 
   const ingestMutation = useMutation({
     mutationFn: ingestText,
     onSuccess: (res) => {
-      if (res.warnings.length > 0 && res.decisions.length === 0) {
-        pushToast({
-          kind: "error",
-          title: "No claims extracted",
-          description: res.warnings[0],
-        });
-      }
+      const firstDecision = res.decisions[0];
+      const outcome = firstDecision ? decisionCopy(firstDecision) : null;
+      pushToast({
+        kind: "info",
+        title: outcome
+          ? outcome.title
+          : res.extracted_count > 0 ? "Claim processed" : "No claim found",
+        description:
+          outcome?.description ?? (res.extracted_count > 0 ? `Found ${res.extracted_count} ${res.extracted_count === 1 ? "claim" : "claims"}.` : "Try writing one specific fact in a sentence."),
+      });
       invalidateAll();
     },
     onError: (err) => {
       pushToast({
         kind: "error",
-        title: "Ingest failed",
+        title: "Could not save claim",
         description: err instanceof Error ? err.message : String(err),
       });
-    },
-    onSettled: () => {
-      setActivePresetIndex(null);
     },
   });
 
@@ -87,7 +119,7 @@ export function IngestPanel({ meta }: IngestPanelProps) {
     onSuccess: (res) => {
       pushToast({
         kind: "info",
-        title: "Demo world seeded",
+        title: "Demo ledger seeded",
         description: `Processed ${res.events_processed} events through /ingest.`,
       });
       invalidateAll();
@@ -105,9 +137,10 @@ export function IngestPanel({ meta }: IngestPanelProps) {
     mutationFn: resetDemoWorld,
     onSuccess: () => {
       clearLiveState();
+      queryClient.removeQueries({ queryKey: ["claim-history"] });
       pushToast({
         kind: "info",
-        title: "Memory reset",
+        title: "Ledger cleared",
         description: "Cleared claims, decisions, queue, and source trust.",
       });
       invalidateAll();
@@ -123,258 +156,256 @@ export function IngestPanel({ meta }: IngestPanelProps) {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!text.trim() || !sourceId.trim()) return;
+    if (anyBusy) return;
+    const claim = mode === "fields" ? {
+      subject: claimFields.subject.trim(),
+      predicate: claimFields.predicate.trim(),
+      object: claimFields.object.trim(),
+    } : undefined;
+    if ((!claim && !text.trim()) || (claim && Object.values(claim).some((value) => !value)) || !sourceId.trim() || !sourceType) {
+      setFormError("Enter the claim, its source ID, and its source type.");
+      return;
+    }
     const context = parseContextInput(contextInput);
+    if (!context) {
+      setFormError("Use key=value for scope, for example env=staging. Separate multiple values with commas.");
+      return;
+    }
+    setFormError("");
     ingestMutation.mutate({
-      text: text.trim(),
+      text: text.trim() || undefined,
+      claim,
       source_id: sourceId.trim(),
-      source_type: sourceType || meta.source_types[0] || "",
-      observed_at: observedAt.trim() || undefined,
+      source_type: sourceType,
+      observed_at: observedAt && observedTime ? `${observedAt}T${observedTime}Z` : observedAt || undefined,
       context: Object.keys(context).length > 0 ? context : undefined,
+    }, {
+      onSuccess: (result) => {
+        if (result.extracted_count === 0) {
+          setFormError("No claim was found. Try a more specific sentence or switch to Subject, property, value.");
+          return;
+        }
+        setText("");
+        setClaimFields({ subject: "", predicate: "", object: "" });
+        setObservedAt("");
+        setObservedTime("");
+        setContextInput("");
+        dialogRef.current?.close();
+      },
+      onError: (error) => setFormError(error instanceof Error ? error.message : "Could not save claim. Try again."),
     });
-    setText("");
   };
 
-  const handlePresetClick = (ev: DemoEvent) => {
-    setActivePresetIndex(ev.index);
-    ingestMutation.mutate({
-      text: ev.text,
-      source_id: ev.source,
-      source_type: ev.source_type,
-      observed_at: ev.observed_at,
-    });
-  };
-
-  const priorByType = new Map(
-    meta.source_type_priors.map((p) => [p.type, p.prior])
-  );
-  const busy =
+  const anyBusy =
     ingestMutation.isPending || seedMutation.isPending || resetMutation.isPending;
 
   return (
-    <aside
-      aria-label="Ingest controls"
-      className="flex w-72 shrink-0 flex-col border-r border-border bg-card/80 xl:w-80"
+    <section
+      aria-label="Ingest entry and demo controls"
+      className="relative shrink-0 border-b border-rule bg-surface-raised"
     >
-      {/* Demo actions bar */}
-      <div className="border-b border-border p-3">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            World Controls
-          </span>
-          {meta.offline_mode && (
-            <span className="rounded border border-border bg-secondary px-1.5 py-0.5 text-[9px] text-muted-foreground">
-              FALLBACK MODE
-            </span>
-          )}
-        </div>
-        <div className="grid grid-cols-2 gap-2">
+      <div
+        className="ledger-toolbar"
+      >
+        {toolbarStart}
+
+        <div className="ledger-toolbar-actions ml-auto flex shrink-0 items-center gap-1">
           <Button
             type="button"
+            variant="secondary"
             size="sm"
-            disabled={busy}
+            className="max-sm:w-8 max-sm:px-0"
+            aria-label="Load examples"
+            title="Load examples"
+            disabled={anyBusy}
             onClick={() => seedMutation.mutate()}
-            className="w-full"
           >
-            {seedMutation.isPending ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <DatabaseZap className="h-3.5 w-3.5" />
-            )}
-            Seed Demo
+            <Sparkles className="h-3.5 w-3.5 text-status-current" />
+            <span className="hidden sm:inline">Load examples</span>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="max-sm:w-8 max-sm:px-0"
+            aria-label="Reset ledger"
+            title="Reset ledger"
+            disabled={anyBusy}
+            onClick={() => {
+              if (window.confirm("Clear all claims, decisions, and source trust from this workspace?")) resetMutation.mutate();
+            }}
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Reset</span>
           </Button>
           <Button
             type="button"
             size="sm"
-            variant="outline"
-            disabled={busy}
-            onClick={() => resetMutation.mutate()}
-            className="w-full"
+            className="max-[389px]:w-8 max-[389px]:px-0 min-[390px]:max-sm:px-2"
+            onClick={() => {
+              dialogRef.current?.showModal();
+              setOpen(true);
+              (mode === "fields" ? subjectRef.current : statementRef.current)?.focus();
+            }}
+            aria-haspopup="dialog"
+            aria-controls="add-claim-dialog"
+            aria-expanded={open}
+            aria-label="Add claim"
+            title="Add claim"
           >
-            {resetMutation.isPending ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <RotateCcw className="h-3.5 w-3.5" />
-            )}
-            Reset
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            <span className="hidden min-[390px]:inline">Add claim</span>
           </Button>
         </div>
       </div>
 
-      {/* Manual Ingest Form */}
-      <form onSubmit={handleSubmit} className="space-y-2.5 border-b border-border p-3">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Ingest Claim
-        </div>
+      <dialog
+        id="add-claim-dialog"
+        ref={dialogRef}
+        className="claim-dialog"
+        aria-labelledby="claim-dialog-title"
+        aria-describedby="claim-dialog-description"
+        onClose={() => setOpen(false)}
+      >
+        <form onSubmit={handleSubmit} className="claim-dialog-layout" aria-busy={ingestMutation.isPending}>
+          <header className="claim-dialog-header">
+            <div className="claim-dialog-icon"><PenLine aria-hidden="true" className="h-5 w-5" /></div>
+            <div>
+              <h2 id="claim-dialog-title">Add a claim</h2>
+              <p id="claim-dialog-description">Record a fact and the source that reported it.</p>
+            </div>
+            <Button type="button" size="icon" variant="ghost" aria-label="Close claim form" onClick={() => dialogRef.current?.close()}>
+              <X aria-hidden="true" className="h-4 w-4" />
+            </Button>
+          </header>
 
-        <div>
-          <label
-            htmlFor="ingest-text"
-            className="mb-1 block text-[10px] text-muted-foreground"
-          >
-            Statement
-          </label>
-          <textarea
-            id="ingest-text"
-            rows={2}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Enter a factual statement to ingest..."
-            className="w-full resize-none rounded border border-input bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          />
-        </div>
+          <div className="claim-dialog-body">
+            <fieldset className="claim-form-section claim-form-statement" disabled={anyBusy}>
+              <legend>01 <span>The claim</span></legend>
+              <div role="group" aria-label="Claim entry method" className="mb-3 flex flex-wrap gap-1.5">
+                {(["sentence", "fields"] as const).map((entry) => (
+                  <button key={entry} type="button" className="timeline-date-option" aria-pressed={mode === entry}
+                    onClick={() => { setMode(entry); setFormError(""); }}>
+                    {entry === "sentence" ? "Write a sentence" : "Subject, property, value"}
+                  </button>
+                ))}
+              </div>
+              {mode === "fields" && (
+                <>
+                  <p className="mb-2 text-m-2 text-ink-2">Works without a model. Reuse the same subject, property, and scope when recording an update.</p>
+                  <div className="mb-3 grid gap-2 sm:grid-cols-3">
+                    {([
+                      ["subject", "Subject", "Meridian worker"],
+                      ["predicate", "Property", "Python version"],
+                      ["object", "Value", "3.12"],
+                    ] as const).map(([key, label, placeholder]) => (
+                      <div className="min-w-0" key={key}>
+                        <label htmlFor={`claim-field-${key}`}>{label}</label>
+                        <input ref={key === "subject" ? subjectRef : undefined} id={`claim-field-${key}`} className="field" required
+                          placeholder={placeholder} value={claimFields[key]}
+                          onChange={(event) => setClaimFields((fields) => ({ ...fields, [key]: event.target.value }))} />
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+              <label htmlFor="ingest-statement">{mode === "sentence" ? "What did you learn?" : "Source quote (optional)"}</label>
+              <textarea ref={statementRef} id="ingest-statement" className="field claim-textarea" required={mode === "sentence"} rows={2}
+                aria-describedby="claim-text-help" placeholder="Example: Server A now runs Python 3.12."
+                value={text} onChange={(e) => setText(e.target.value)} />
+              <p id="claim-text-help" className="claim-form-help">{mode === "sentence"
+                ? "Write one specific fact or update in a full sentence."
+                : "Add a line from the original report for your records."}</p>
+            </fieldset>
 
-        <div className="grid grid-cols-2 gap-2">
-          <div>
-            <label
-              htmlFor="ingest-source-id"
-              className="mb-1 block text-[10px] text-muted-foreground"
-            >
-              Source ID
-            </label>
-            <input
-              id="ingest-source-id"
-              type="text"
-              value={sourceId}
-              onChange={(e) => setSourceId(e.target.value)}
-              className="w-full rounded border border-input bg-background px-2 py-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="ingest-source-type"
-              className="mb-1 block text-[10px] text-muted-foreground"
-            >
-              Source Type
-            </label>
-            <select
-              id="ingest-source-type"
-              value={sourceType}
-              onChange={(e) => setSourceType(e.target.value)}
-              className="w-full rounded border border-input bg-background px-2 py-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            >
-              {meta.source_types.map((st) => {
-                const prior = priorByType.get(st);
-                return (
-                  <option key={st} value={st}>
-                    {prior !== undefined ? `${st} (${prior.toFixed(1)})` : st}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <div>
-            <label
-              htmlFor="ingest-observed-at"
-              className="mb-1 block text-[10px] text-muted-foreground"
-            >
-              Observed At (ISO)
-            </label>
-            <input
-              id="ingest-observed-at"
-              type="text"
-              value={observedAt}
-              onChange={(e) => setObservedAt(e.target.value)}
-              placeholder="Optional ISO date"
-              className="w-full rounded border border-input bg-background px-2 py-1 text-[11px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="ingest-context"
-              className="mb-1 block text-[10px] text-muted-foreground"
-            >
-              Scope (k=v)
-            </label>
-            <input
-              id="ingest-context"
-              type="text"
-              value={contextInput}
-              onChange={(e) => setContextInput(e.target.value)}
-              placeholder="key=value"
-              className="w-full rounded border border-input bg-background px-2 py-1 text-[11px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            />
-          </div>
-        </div>
-
-        <Button
-          type="submit"
-          size="sm"
-          disabled={busy || !text.trim() || !sourceId.trim()}
-          className="w-full"
-        >
-          {ingestMutation.isPending && activePresetIndex === null ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Send className="h-3.5 w-3.5" />
-          )}
-          Ingest via POST /ingest
-        </Button>
-      </form>
-
-      {/* Preset buttons loaded dynamically from GET /demo/events */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            One-Click Event Presets
-          </span>
-          {demoEventsQuery.data && (
-            <span className="text-[10px] text-muted-foreground">
-              {demoEventsQuery.data.length} events
-            </span>
-          )}
-        </div>
-
-        <div className="flex-1 space-y-1.5 overflow-y-auto pr-1">
-          {demoEventsQuery.isLoading && (
-            <>
-              <Skeleton className="h-14 w-full" />
-              <Skeleton className="h-14 w-full" />
-              <Skeleton className="h-14 w-full" />
-            </>
-          )}
-
-          {demoEventsQuery.isError && (
-            <p className="rounded border border-[color:var(--status-rejected)]/40 bg-[color:var(--status-rejected-bg)] p-2 text-[11px] text-[color:var(--status-rejected)]">
-              Could not load presets from /demo/events.
-            </p>
-          )}
-
-          {demoEventsQuery.data?.map((ev) => {
-            const isRunning =
-              ingestMutation.isPending && activePresetIndex === ev.index;
-            return (
-              <button
-                key={ev.index}
-                type="button"
-                disabled={busy}
-                onClick={() => handlePresetClick(ev)}
-                className="group flex w-full flex-col gap-1 rounded-md border border-border bg-background/70 p-2 text-left transition-colors hover:border-[color:var(--status-current)]/60 hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
-              >
-                <div className="flex w-full items-center justify-between gap-1 text-[10px]">
-                  <span className="font-semibold text-[color:var(--status-current)]">
-                    #{ev.index} {ev.source}
-                  </span>
-                  <span className="flex items-center gap-1 text-muted-foreground">
-                    <span>{ev.observed_at.slice(0, 10)}</span>
-                    {isRunning ? (
-                      <Loader2 className="h-3 w-3 animate-spin text-[color:var(--status-current)]" />
-                    ) : (
-                      <Play className="h-3 w-3 opacity-60 group-hover:text-[color:var(--status-current)] group-hover:opacity-100" />
-                    )}
-                  </span>
+            <fieldset className="claim-form-section claim-form-source" disabled={anyBusy}>
+              <legend>02 <span>Where did it come from?</span></legend>
+              <div className="claim-source-row">
+                <div>
+                  <label htmlFor="ingest-source"><Fingerprint aria-hidden="true" /> Source ID</label>
+                  <p id="claim-source-help" className="claim-form-help">Reuse the same ID for reports from the same person, bot, or system.</p>
                 </div>
-                <p className="line-clamp-2 text-[11px] leading-snug text-foreground">
-                  {ev.text}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </aside>
+                <input id="ingest-source" type="text" className="field field-mono" required
+                  aria-describedby="claim-source-help" placeholder="e.g. deploy-bot"
+                  value={sourceId} onChange={(e) => setSourceId(e.target.value)} />
+              </div>
+              <div className="claim-source-row">
+                <div>
+                  <label htmlFor="ingest-type"><Layers aria-hidden="true" /> Source type</label>
+                  <p id="claim-type-help" className="claim-form-help">The category sets the starting trust score for a new source.</p>
+                </div>
+                <div>
+                  <select id="ingest-type" className="field" required aria-describedby="claim-type-help claim-type-detail"
+                    value={sourceType} onChange={(e) => setSourceType(e.target.value)}>
+                    <option value="">Choose a source type</option>
+                    {meta.source_types.map((type) => <option key={type} value={type}>{SOURCE_TYPES[type]?.label ?? type}</option>)}
+                  </select>
+                  <p id="claim-type-detail" className="claim-type-note">
+                    {selectedSource?.description}
+                    {startingTrust !== undefined && <strong> Starting trust: {startingTrust.toFixed(2)}</strong>}
+                  </p>
+                </div>
+              </div>
+            </fieldset>
+
+            <details className="claim-form-context">
+              <summary><CalendarClock aria-hidden="true" className="h-4 w-4" /> Date and scope <span>Optional</span><ChevronDown aria-hidden="true" className="ml-auto h-4 w-4" /></summary>
+              <fieldset className="claim-context-fields" disabled={anyBusy}>
+                <div>
+                  <label htmlFor="ingest-observed">Date observed</label>
+                  <input id="ingest-observed" type="date" className="field" aria-describedby="claim-date-help"
+                    value={observedAt} onChange={(e) => {
+                      setObservedAt(e.target.value);
+                      if (!e.target.value) setObservedTime("");
+                    }} />
+                  <div className="claim-date-shortcuts">
+                    {[0, 1].map((days) => (
+                      <button key={days} type="button" className="timeline-date-option" onClick={() => {
+                        setObservedAt(new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10));
+                        setObservedTime("");
+                      }}>{days === 0 ? "Today" : "Yesterday"}</button>
+                    ))}
+                  </div>
+                  <p id="claim-date-help" className="claim-form-help">Dates use UTC. Leave blank to use the current time.</p>
+                </div>
+                <div>
+                  <label htmlFor="ingest-observed-time">Time (UTC, optional)</label>
+                  <input id="ingest-observed-time" type="time" step={1} className="field"
+                    disabled={!observedAt} value={observedTime} onChange={(e) => setObservedTime(e.target.value)} />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="ingest-scope">Scope</label>
+                  <input id="ingest-scope" type="text" className="field field-mono" aria-describedby="claim-scope-help"
+                    placeholder="env=staging" value={contextInput} onChange={(e) => setContextInput(e.target.value)} />
+                  <p id="claim-scope-help" className="claim-form-help">Limit this claim to a context. Use comma-separated key=value pairs.</p>
+                </div>
+              </fieldset>
+            </details>
+
+            {!!demoEventsQuery.data?.length && (
+              <details className="claim-form-context">
+                <summary><Sparkles aria-hidden="true" className="h-4 w-4" /> Replay an example <ChevronDown aria-hidden="true" className="ml-auto h-4 w-4" /></summary>
+                <div className="flex flex-wrap gap-1.5 px-3 pb-3">
+                  {(demoEventsQuery.data ?? []).slice(0, 4).map((ev) => (
+                    <button key={ev.index} type="button" disabled={anyBusy} className="chip cursor-pointer hover:border-ink"
+                      title={ev.text} onClick={() => ingestMutation.mutate({
+                        text: ev.text, source_id: ev.source, source_type: ev.source_type, observed_at: ev.observed_at,
+                      })}>
+                      Replay #{ev.index} · {ev.source}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            )}
+          </div>
+
+          <footer className="claim-dialog-footer">
+            {formError && <p role="alert" className="w-full text-m-1 text-status-rejected">{formError}</p>}
+            <Button type="button" variant="outline" onClick={() => dialogRef.current?.close()}>Close</Button>
+            <Button type="submit" disabled={anyBusy}><PenLine aria-hidden="true" className="h-4 w-4" />{ingestMutation.isPending ? "Saving…" : "Save claim"}</Button>
+          </footer>
+        </form>
+      </dialog>
+    </section>
   );
 }

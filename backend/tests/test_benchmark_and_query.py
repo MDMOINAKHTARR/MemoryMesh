@@ -43,6 +43,38 @@ def test_frozen_dataset_validates_cleanly() -> None:
     assert len(stats["sha256"]) == 64
 
 
+def test_structured_claims_work_without_seed_data_or_llm(tmp_path: Path) -> None:
+    with _make_client(tmp_path) as client:
+        client.app.state.clock = lambda: "2026-11-22T10:00:00Z"
+        assert client.get("/graph").json()["nodes"] == []
+        claim = {"subject": "Meridian report worker", "predicate": "Python version", "object": "3.10"}
+        first = client.post("/ingest", json={
+            "claim": claim, "source_id": "team-notes", "source_type": "human",
+            "observed_at": "2026-11-10", "scope": {"env": "prod"},
+        })
+        first.raise_for_status()
+        assert first.json()["extractor"] == "structured"
+        assert first.json()["llm_calls"] == 0
+        assert first.json()["decisions"][0]["action"] == "INSERT"
+
+        second = client.post("/ingest", json={
+            "claim": {**claim, "object": "3.12"}, "source_id": "release-log", "source_type": "official",
+            "observed_at": "2026-11-20", "scope": {"env": "prod"},
+        })
+        second.raise_for_status()
+        assert second.json()["llm_calls"] == 0
+        assert second.json()["decisions"][0]["action"] == "REPLACE"
+
+        question = {"q": "What Python version does the Meridian report worker use?", "scope": "env=prod"}
+        current = client.get("/query", params=question).json()
+        previous = client.get("/query", params={**question, "as_of": "2026-11-12"}).json()
+        assert [item["object"] for item in current["supporting_claims"]
+                if item["id"] in current["answer_claim_ids"]] == ["3.12"]
+        assert [item["object"] for item in previous["supporting_claims"]] == ["3.10"]
+        assert client.post("/ingest", json={"claim": claim, "source_id": "notes", "observed_at": "not-a-date"}).status_code == 422
+        assert client.get("/query", params={**question, "as_of": "not-a-date"}).status_code == 422
+
+
 def test_query_current_as_of_scope_and_poison_exclusion(tmp_path: Path) -> None:
     with _make_client(tmp_path) as client:
         # Simple update A -> B

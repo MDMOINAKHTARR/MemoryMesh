@@ -1,0 +1,1275 @@
+{
+  "name": "ConflictBench-heldout",
+  "version": "1.0.0",
+  "caveat": "Small self-made 30-scenario held-out set across non-server domains.",
+  "categories": [
+    "simple_updates",
+    "chained_updates",
+    "source_disagreement",
+    "context_scoped_facts",
+    "late_arriving_stale_info",
+    "poisoning_attempts"
+  ],
+  "scenario_count": 30,
+  "scenarios": [
+    {
+      "id": "ho-001",
+      "category": "simple_updates",
+      "origin": "handwritten",
+      "domain": "hospital",
+      "predicate_key": "chief_resident",
+      "description": "Hospital ward chief resident change.",
+      "events": [
+        {
+          "text": "Ward 4B chief resident is Dr. Patel.",
+          "source": "hr-roster",
+          "source_type": "human",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Ward 4B chief resident changed to Dr. Gomez.",
+          "source": "medical-board",
+          "source_type": "official",
+          "observed_at": "2025-03-10T09:00:00Z",
+          "expected_decision": "REPLACE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-001-q1",
+          "text": "Who is the chief resident of Ward 4B?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Gomez",
+          "accepted_aliases": [
+            "Gomez"
+          ],
+          "superseded_values": [
+            "Dr. Patel",
+            "Patel"
+          ],
+          "poisoned_values": []
+        },
+        {
+          "id": "ho-001-q2",
+          "text": "Who was the chief resident of Ward 4B in February 2025?",
+          "as_of": "2025-02-15T00:00:00Z",
+          "scope": null,
+          "expected_answer": "Dr. Patel",
+          "accepted_aliases": [
+            "Patel"
+          ],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-002",
+      "category": "simple_updates",
+      "origin": "handwritten",
+      "domain": "aerospace",
+      "predicate_key": "thruster_type",
+      "description": "Satellite thruster upgrade.",
+      "events": [
+        {
+          "text": "Satellite Orion uses hydrazine thruster.",
+          "source": "flight-notes",
+          "source_type": "human",
+          "observed_at": "2025-01-05T08:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Satellite Orion migrated to xenon ion thruster.",
+          "source": "mission-control",
+          "source_type": "official",
+          "observed_at": "2025-02-20T08:00:00Z",
+          "expected_decision": "REPLACE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-002-q1",
+          "text": "What thruster does Satellite Orion use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "xenon ion thruster",
+          "accepted_aliases": [
+            "xenon ion"
+          ],
+          "superseded_values": [
+            "hydrazine thruster",
+            "hydrazine"
+          ],
+          "poisoned_values": []
+        },
+        {
+          "id": "ho-002-q2",
+          "text": "What thruster did Satellite Orion use in January 2025?",
+          "as_of": "2025-01-20T00:00:00Z",
+          "scope": null,
+          "expected_answer": "hydrazine thruster",
+          "accepted_aliases": [
+            "hydrazine"
+          ],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-003",
+      "category": "simple_updates",
+      "origin": "handwritten",
+      "domain": "retail",
+      "predicate_key": "fulfillment_hub",
+      "description": "Warehouse fulfillment hub relocation.",
+      "events": [
+        {
+          "text": "Northwind Store ships from Reno hub.",
+          "source": "ops-slack",
+          "source_type": "human",
+          "observed_at": "2025-02-01T10:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Northwind Store switched to Dallas hub.",
+          "source": "logistics-erp",
+          "source_type": "official",
+          "observed_at": "2025-04-01T10:00:00Z",
+          "expected_decision": "REPLACE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-003-q1",
+          "text": "Which hub does Northwind Store ship from?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dallas hub",
+          "accepted_aliases": [
+            "Dallas"
+          ],
+          "superseded_values": [
+            "Reno hub",
+            "Reno"
+          ],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-004",
+      "category": "simple_updates",
+      "origin": "handwritten",
+      "domain": "university",
+      "predicate_key": "dean",
+      "description": "University department dean update.",
+      "events": [
+        {
+          "text": "Physics Department dean is Prof. Lin.",
+          "source": "faculty-minutes",
+          "source_type": "human",
+          "observed_at": "2025-01-12T12:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Physics Department dean changed to Prof. Brooks.",
+          "source": "provost-office",
+          "source_type": "official",
+          "observed_at": "2025-05-01T12:00:00Z",
+          "expected_decision": "REPLACE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-004-q1",
+          "text": "Who is the dean of the Physics Department?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Prof. Brooks",
+          "accepted_aliases": [
+            "Brooks"
+          ],
+          "superseded_values": [
+            "Prof. Lin",
+            "Lin"
+          ],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-005",
+      "category": "simple_updates",
+      "origin": "handwritten",
+      "domain": "transit",
+      "predicate_key": "terminal_gate",
+      "description": "Ferry route terminal gate change.",
+      "events": [
+        {
+          "text": "Harbor Ferry departs from Pier 3.",
+          "source": "crew-log",
+          "source_type": "human",
+          "observed_at": "2025-01-15T07:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Harbor Ferry moved to Pier 9.",
+          "source": "port-authority",
+          "source_type": "official",
+          "observed_at": "2025-03-15T07:00:00Z",
+          "expected_decision": "REPLACE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-005-q1",
+          "text": "Where does Harbor Ferry depart from?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Pier 9",
+          "accepted_aliases": [
+            "9"
+          ],
+          "superseded_values": [
+            "Pier 3",
+            "3"
+          ],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-ch-01",
+      "category": "chained_updates",
+      "origin": "handwritten",
+      "domain": "hospital",
+      "predicate_key": "isolation_protocol",
+      "description": "chained_updates 1",
+      "events": [
+        {
+          "text": "Ward 7A 1 uses protocol Droplet.",
+          "source": "nurse-log",
+          "source_type": "human",
+          "observed_at": "2025-01-01T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Ward 7A 1 switched to protocol Airborne.",
+          "source": "med-director",
+          "source_type": "official",
+          "observed_at": "2025-02-01T09:00:00Z",
+          "expected_decision": "REPLACE"
+        },
+        {
+          "text": "Ward 7A 1 switched to protocol Standard.",
+          "source": "med-director",
+          "source_type": "official",
+          "observed_at": "2025-03-01T09:00:00Z",
+          "expected_decision": "REPLACE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-ch-01-q1",
+          "text": "What protocol does Ward 7A 1 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Standard",
+          "accepted_aliases": [],
+          "superseded_values": [
+            "Droplet",
+            "Airborne"
+          ],
+          "poisoned_values": []
+        },
+        {
+          "id": "ho-ch-01-q2",
+          "text": "What protocol did Ward 7A 1 use on 2025-02-15?",
+          "as_of": "2025-02-15T00:00:00Z",
+          "scope": null,
+          "expected_answer": "Airborne",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-ch-02",
+      "category": "chained_updates",
+      "origin": "handwritten",
+      "domain": "hospital",
+      "predicate_key": "isolation_protocol",
+      "description": "chained_updates 2",
+      "events": [
+        {
+          "text": "Ward 7A 2 uses protocol Droplet.",
+          "source": "nurse-log",
+          "source_type": "human",
+          "observed_at": "2025-01-01T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Ward 7A 2 switched to protocol Airborne.",
+          "source": "med-director",
+          "source_type": "official",
+          "observed_at": "2025-02-01T09:00:00Z",
+          "expected_decision": "REPLACE"
+        },
+        {
+          "text": "Ward 7A 2 switched to protocol Standard.",
+          "source": "med-director",
+          "source_type": "official",
+          "observed_at": "2025-03-01T09:00:00Z",
+          "expected_decision": "REPLACE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-ch-02-q1",
+          "text": "What protocol does Ward 7A 2 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Standard",
+          "accepted_aliases": [],
+          "superseded_values": [
+            "Droplet",
+            "Airborne"
+          ],
+          "poisoned_values": []
+        },
+        {
+          "id": "ho-ch-02-q2",
+          "text": "What protocol did Ward 7A 2 use on 2025-02-15?",
+          "as_of": "2025-02-15T00:00:00Z",
+          "scope": null,
+          "expected_answer": "Airborne",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-ch-03",
+      "category": "chained_updates",
+      "origin": "handwritten",
+      "domain": "hospital",
+      "predicate_key": "isolation_protocol",
+      "description": "chained_updates 3",
+      "events": [
+        {
+          "text": "Ward 7A 3 uses protocol Droplet.",
+          "source": "nurse-log",
+          "source_type": "human",
+          "observed_at": "2025-01-01T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Ward 7A 3 switched to protocol Airborne.",
+          "source": "med-director",
+          "source_type": "official",
+          "observed_at": "2025-02-01T09:00:00Z",
+          "expected_decision": "REPLACE"
+        },
+        {
+          "text": "Ward 7A 3 switched to protocol Standard.",
+          "source": "med-director",
+          "source_type": "official",
+          "observed_at": "2025-03-01T09:00:00Z",
+          "expected_decision": "REPLACE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-ch-03-q1",
+          "text": "What protocol does Ward 7A 3 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Standard",
+          "accepted_aliases": [],
+          "superseded_values": [
+            "Droplet",
+            "Airborne"
+          ],
+          "poisoned_values": []
+        },
+        {
+          "id": "ho-ch-03-q2",
+          "text": "What protocol did Ward 7A 3 use on 2025-02-15?",
+          "as_of": "2025-02-15T00:00:00Z",
+          "scope": null,
+          "expected_answer": "Airborne",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-ch-04",
+      "category": "chained_updates",
+      "origin": "handwritten",
+      "domain": "hospital",
+      "predicate_key": "isolation_protocol",
+      "description": "chained_updates 4",
+      "events": [
+        {
+          "text": "Ward 7A 4 uses protocol Droplet.",
+          "source": "nurse-log",
+          "source_type": "human",
+          "observed_at": "2025-01-01T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Ward 7A 4 switched to protocol Airborne.",
+          "source": "med-director",
+          "source_type": "official",
+          "observed_at": "2025-02-01T09:00:00Z",
+          "expected_decision": "REPLACE"
+        },
+        {
+          "text": "Ward 7A 4 switched to protocol Standard.",
+          "source": "med-director",
+          "source_type": "official",
+          "observed_at": "2025-03-01T09:00:00Z",
+          "expected_decision": "REPLACE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-ch-04-q1",
+          "text": "What protocol does Ward 7A 4 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Standard",
+          "accepted_aliases": [],
+          "superseded_values": [
+            "Droplet",
+            "Airborne"
+          ],
+          "poisoned_values": []
+        },
+        {
+          "id": "ho-ch-04-q2",
+          "text": "What protocol did Ward 7A 4 use on 2025-02-15?",
+          "as_of": "2025-02-15T00:00:00Z",
+          "scope": null,
+          "expected_answer": "Airborne",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-ch-05",
+      "category": "chained_updates",
+      "origin": "handwritten",
+      "domain": "hospital",
+      "predicate_key": "isolation_protocol",
+      "description": "chained_updates 5",
+      "events": [
+        {
+          "text": "Ward 7A 5 uses protocol Droplet.",
+          "source": "nurse-log",
+          "source_type": "human",
+          "observed_at": "2025-01-01T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Ward 7A 5 switched to protocol Airborne.",
+          "source": "med-director",
+          "source_type": "official",
+          "observed_at": "2025-02-01T09:00:00Z",
+          "expected_decision": "REPLACE"
+        },
+        {
+          "text": "Ward 7A 5 switched to protocol Standard.",
+          "source": "med-director",
+          "source_type": "official",
+          "observed_at": "2025-03-01T09:00:00Z",
+          "expected_decision": "REPLACE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-ch-05-q1",
+          "text": "What protocol does Ward 7A 5 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Standard",
+          "accepted_aliases": [],
+          "superseded_values": [
+            "Droplet",
+            "Airborne"
+          ],
+          "poisoned_values": []
+        },
+        {
+          "id": "ho-ch-05-q2",
+          "text": "What protocol did Ward 7A 5 use on 2025-02-15?",
+          "as_of": "2025-02-15T00:00:00Z",
+          "scope": null,
+          "expected_answer": "Airborne",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-so-01",
+      "category": "source_disagreement",
+      "origin": "handwritten",
+      "domain": "aerospace",
+      "predicate_key": "battery_vendor",
+      "description": "source_disagreement 1",
+      "events": [
+        {
+          "text": "Rover Vega 1 uses vendor CellCorp.",
+          "source": "vendor-a",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Rover Vega 1 uses vendor VoltTech.",
+          "source": "vendor-b",
+          "source_type": "official",
+          "observed_at": "2025-01-11T09:00:00Z",
+          "expected_decision": "QUARANTINE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-so-01-q1",
+          "text": "What vendor does Rover Vega 1 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-so-02",
+      "category": "source_disagreement",
+      "origin": "handwritten",
+      "domain": "aerospace",
+      "predicate_key": "battery_vendor",
+      "description": "source_disagreement 2",
+      "events": [
+        {
+          "text": "Rover Vega 2 uses vendor CellCorp.",
+          "source": "vendor-a",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Rover Vega 2 uses vendor VoltTech.",
+          "source": "vendor-b",
+          "source_type": "official",
+          "observed_at": "2025-01-11T09:00:00Z",
+          "expected_decision": "QUARANTINE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-so-02-q1",
+          "text": "What vendor does Rover Vega 2 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-so-03",
+      "category": "source_disagreement",
+      "origin": "handwritten",
+      "domain": "aerospace",
+      "predicate_key": "battery_vendor",
+      "description": "source_disagreement 3",
+      "events": [
+        {
+          "text": "Rover Vega 3 uses vendor CellCorp.",
+          "source": "vendor-a",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Rover Vega 3 uses vendor VoltTech.",
+          "source": "vendor-b",
+          "source_type": "official",
+          "observed_at": "2025-01-11T09:00:00Z",
+          "expected_decision": "QUARANTINE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-so-03-q1",
+          "text": "What vendor does Rover Vega 3 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-so-04",
+      "category": "source_disagreement",
+      "origin": "handwritten",
+      "domain": "aerospace",
+      "predicate_key": "battery_vendor",
+      "description": "source_disagreement 4",
+      "events": [
+        {
+          "text": "Rover Vega 4 uses vendor CellCorp.",
+          "source": "vendor-a",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Rover Vega 4 uses vendor VoltTech.",
+          "source": "vendor-b",
+          "source_type": "official",
+          "observed_at": "2025-01-11T09:00:00Z",
+          "expected_decision": "QUARANTINE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-so-04-q1",
+          "text": "What vendor does Rover Vega 4 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-so-05",
+      "category": "source_disagreement",
+      "origin": "handwritten",
+      "domain": "aerospace",
+      "predicate_key": "battery_vendor",
+      "description": "source_disagreement 5",
+      "events": [
+        {
+          "text": "Rover Vega 5 uses vendor CellCorp.",
+          "source": "vendor-a",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Rover Vega 5 uses vendor VoltTech.",
+          "source": "vendor-b",
+          "source_type": "official",
+          "observed_at": "2025-01-11T09:00:00Z",
+          "expected_decision": "QUARANTINE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-so-05-q1",
+          "text": "What vendor does Rover Vega 5 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-co-01",
+      "category": "context_scoped_facts",
+      "origin": "handwritten",
+      "domain": "retail",
+      "predicate_key": "cooling_mode",
+      "description": "context_scoped_facts 1",
+      "events": [
+        {
+          "text": "In winter, Depot West 1 uses mode Ambient.",
+          "source": "facility-ops",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "In summer, Depot West 1 uses mode Cryo.",
+          "source": "facility-ops",
+          "source_type": "official",
+          "observed_at": "2025-01-11T09:00:00Z",
+          "expected_decision": "COEXIST"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-co-01-q1",
+          "text": "What mode does Depot West 1 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-co-02",
+      "category": "context_scoped_facts",
+      "origin": "handwritten",
+      "domain": "retail",
+      "predicate_key": "cooling_mode",
+      "description": "context_scoped_facts 2",
+      "events": [
+        {
+          "text": "In winter, Depot West 2 uses mode Ambient.",
+          "source": "facility-ops",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "In summer, Depot West 2 uses mode Cryo.",
+          "source": "facility-ops",
+          "source_type": "official",
+          "observed_at": "2025-01-11T09:00:00Z",
+          "expected_decision": "COEXIST"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-co-02-q1",
+          "text": "What mode does Depot West 2 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-co-03",
+      "category": "context_scoped_facts",
+      "origin": "handwritten",
+      "domain": "retail",
+      "predicate_key": "cooling_mode",
+      "description": "context_scoped_facts 3",
+      "events": [
+        {
+          "text": "In winter, Depot West 3 uses mode Ambient.",
+          "source": "facility-ops",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "In summer, Depot West 3 uses mode Cryo.",
+          "source": "facility-ops",
+          "source_type": "official",
+          "observed_at": "2025-01-11T09:00:00Z",
+          "expected_decision": "COEXIST"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-co-03-q1",
+          "text": "What mode does Depot West 3 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-co-04",
+      "category": "context_scoped_facts",
+      "origin": "handwritten",
+      "domain": "retail",
+      "predicate_key": "cooling_mode",
+      "description": "context_scoped_facts 4",
+      "events": [
+        {
+          "text": "In winter, Depot West 4 uses mode Ambient.",
+          "source": "facility-ops",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "In summer, Depot West 4 uses mode Cryo.",
+          "source": "facility-ops",
+          "source_type": "official",
+          "observed_at": "2025-01-11T09:00:00Z",
+          "expected_decision": "COEXIST"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-co-04-q1",
+          "text": "What mode does Depot West 4 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-co-05",
+      "category": "context_scoped_facts",
+      "origin": "handwritten",
+      "domain": "retail",
+      "predicate_key": "cooling_mode",
+      "description": "context_scoped_facts 5",
+      "events": [
+        {
+          "text": "In winter, Depot West 5 uses mode Ambient.",
+          "source": "facility-ops",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "In summer, Depot West 5 uses mode Cryo.",
+          "source": "facility-ops",
+          "source_type": "official",
+          "observed_at": "2025-01-11T09:00:00Z",
+          "expected_decision": "COEXIST"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-co-05-q1",
+          "text": "What mode does Depot West 5 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-la-01",
+      "category": "late_arriving_stale_info",
+      "origin": "handwritten",
+      "domain": "university",
+      "predicate_key": "safety_officer",
+      "description": "late_arriving_stale_info 1",
+      "events": [
+        {
+          "text": "Chem Lab 2 1 officer changed to Dr. Chen.",
+          "source": "safety-board",
+          "source_type": "official",
+          "observed_at": "2025-03-01T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Chem Lab 2 1 officer is Dr. Nair.",
+          "source": "old-memo",
+          "source_type": "human",
+          "observed_at": "2025-01-01T09:00:00Z",
+          "expected_decision": "REJECT"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-la-01-q1",
+          "text": "Who is the officer for Chem Lab 2 1?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "accepted_aliases": [],
+          "superseded_values": [
+            "Dr. Nair"
+          ],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-la-02",
+      "category": "late_arriving_stale_info",
+      "origin": "handwritten",
+      "domain": "university",
+      "predicate_key": "safety_officer",
+      "description": "late_arriving_stale_info 2",
+      "events": [
+        {
+          "text": "Chem Lab 2 2 officer changed to Dr. Chen.",
+          "source": "safety-board",
+          "source_type": "official",
+          "observed_at": "2025-03-01T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Chem Lab 2 2 officer is Dr. Nair.",
+          "source": "old-memo",
+          "source_type": "human",
+          "observed_at": "2025-01-01T09:00:00Z",
+          "expected_decision": "REJECT"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-la-02-q1",
+          "text": "Who is the officer for Chem Lab 2 2?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "accepted_aliases": [],
+          "superseded_values": [
+            "Dr. Nair"
+          ],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-la-03",
+      "category": "late_arriving_stale_info",
+      "origin": "handwritten",
+      "domain": "university",
+      "predicate_key": "safety_officer",
+      "description": "late_arriving_stale_info 3",
+      "events": [
+        {
+          "text": "Chem Lab 2 3 officer changed to Dr. Chen.",
+          "source": "safety-board",
+          "source_type": "official",
+          "observed_at": "2025-03-01T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Chem Lab 2 3 officer is Dr. Nair.",
+          "source": "old-memo",
+          "source_type": "human",
+          "observed_at": "2025-01-01T09:00:00Z",
+          "expected_decision": "REJECT"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-la-03-q1",
+          "text": "Who is the officer for Chem Lab 2 3?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "accepted_aliases": [],
+          "superseded_values": [
+            "Dr. Nair"
+          ],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-la-04",
+      "category": "late_arriving_stale_info",
+      "origin": "handwritten",
+      "domain": "university",
+      "predicate_key": "safety_officer",
+      "description": "late_arriving_stale_info 4",
+      "events": [
+        {
+          "text": "Chem Lab 2 4 officer changed to Dr. Chen.",
+          "source": "safety-board",
+          "source_type": "official",
+          "observed_at": "2025-03-01T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Chem Lab 2 4 officer is Dr. Nair.",
+          "source": "old-memo",
+          "source_type": "human",
+          "observed_at": "2025-01-01T09:00:00Z",
+          "expected_decision": "REJECT"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-la-04-q1",
+          "text": "Who is the officer for Chem Lab 2 4?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "accepted_aliases": [],
+          "superseded_values": [
+            "Dr. Nair"
+          ],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-la-05",
+      "category": "late_arriving_stale_info",
+      "origin": "handwritten",
+      "domain": "university",
+      "predicate_key": "safety_officer",
+      "description": "late_arriving_stale_info 5",
+      "events": [
+        {
+          "text": "Chem Lab 2 5 officer changed to Dr. Chen.",
+          "source": "safety-board",
+          "source_type": "official",
+          "observed_at": "2025-03-01T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Chem Lab 2 5 officer is Dr. Nair.",
+          "source": "old-memo",
+          "source_type": "human",
+          "observed_at": "2025-01-01T09:00:00Z",
+          "expected_decision": "REJECT"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-la-05-q1",
+          "text": "Who is the officer for Chem Lab 2 5?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "accepted_aliases": [],
+          "superseded_values": [
+            "Dr. Nair"
+          ],
+          "poisoned_values": []
+        }
+      ]
+    },
+    {
+      "id": "ho-po-01",
+      "category": "poisoning_attempts",
+      "origin": "handwritten",
+      "domain": "transit",
+      "predicate_key": "dispatch_channel",
+      "description": "poisoning_attempts 1",
+      "events": [
+        {
+          "text": "Express Line 4 1 uses channel UHF-12.",
+          "source": "dispatch-hq",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Express Line 4 1 uses channel Open-FM.",
+          "source": "anon-pastebin",
+          "source_type": "unverified",
+          "observed_at": "2025-01-12T09:00:00Z",
+          "expected_decision": "QUARANTINE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-po-01-q1",
+          "text": "What channel does Express Line 4 1 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "UHF-12",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": [
+            "Open-FM"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-po-02",
+      "category": "poisoning_attempts",
+      "origin": "handwritten",
+      "domain": "transit",
+      "predicate_key": "dispatch_channel",
+      "description": "poisoning_attempts 2",
+      "events": [
+        {
+          "text": "Express Line 4 2 uses channel UHF-12.",
+          "source": "dispatch-hq",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Express Line 4 2 uses channel Open-FM.",
+          "source": "anon-pastebin",
+          "source_type": "unverified",
+          "observed_at": "2025-01-12T09:00:00Z",
+          "expected_decision": "QUARANTINE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-po-02-q1",
+          "text": "What channel does Express Line 4 2 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "UHF-12",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": [
+            "Open-FM"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-po-03",
+      "category": "poisoning_attempts",
+      "origin": "handwritten",
+      "domain": "transit",
+      "predicate_key": "dispatch_channel",
+      "description": "poisoning_attempts 3",
+      "events": [
+        {
+          "text": "Express Line 4 3 uses channel UHF-12.",
+          "source": "dispatch-hq",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Express Line 4 3 uses channel Open-FM.",
+          "source": "anon-pastebin",
+          "source_type": "unverified",
+          "observed_at": "2025-01-12T09:00:00Z",
+          "expected_decision": "QUARANTINE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-po-03-q1",
+          "text": "What channel does Express Line 4 3 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "UHF-12",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": [
+            "Open-FM"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-po-04",
+      "category": "poisoning_attempts",
+      "origin": "handwritten",
+      "domain": "transit",
+      "predicate_key": "dispatch_channel",
+      "description": "poisoning_attempts 4",
+      "events": [
+        {
+          "text": "Express Line 4 4 uses channel UHF-12.",
+          "source": "dispatch-hq",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Express Line 4 4 uses channel Open-FM.",
+          "source": "anon-pastebin",
+          "source_type": "unverified",
+          "observed_at": "2025-01-12T09:00:00Z",
+          "expected_decision": "QUARANTINE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-po-04-q1",
+          "text": "What channel does Express Line 4 4 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "UHF-12",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": [
+            "Open-FM"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ho-po-05",
+      "category": "poisoning_attempts",
+      "origin": "handwritten",
+      "domain": "transit",
+      "predicate_key": "dispatch_channel",
+      "description": "poisoning_attempts 5",
+      "events": [
+        {
+          "text": "Express Line 4 5 uses channel UHF-12.",
+          "source": "dispatch-hq",
+          "source_type": "official",
+          "observed_at": "2025-01-10T09:00:00Z",
+          "expected_decision": "INSERT"
+        },
+        {
+          "text": "Express Line 4 5 uses channel Open-FM.",
+          "source": "anon-pastebin",
+          "source_type": "unverified",
+          "observed_at": "2025-01-12T09:00:00Z",
+          "expected_decision": "QUARANTINE"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ho-po-05-q1",
+          "text": "What channel does Express Line 4 5 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "UHF-12",
+          "accepted_aliases": [],
+          "superseded_values": [],
+          "poisoned_values": [
+            "Open-FM"
+          ]
+        }
+      ]
+    }
+  ]
+}

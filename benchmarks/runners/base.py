@@ -22,6 +22,7 @@ class BenchmarkFact:
     source_type: str = "official"
     observed_at: str = "2026-06-01T00:00:00Z"
     scope: dict[str, str] = field(default_factory=dict)
+    claim_id: str | None = None
 
 
 @dataclass(slots=True)

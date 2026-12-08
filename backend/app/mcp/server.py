@@ -71,7 +71,7 @@ def create_mcp_server(api_url: str | None = None) -> FastMCP:
 
         Args:
             text: Free-text statement describing one or more facts.
-            source: Identifier of the source (e.g. 'deploy-bot', 'claude-code').
+            source: Identifier of the source (e.g. 'ci-pipeline', 'claude-code').
             source_type: Trust tier ('official', 'human', 'agent', or 'unverified').
             observed_at: Optional ISO-8601 observation timestamp (e.g. '2026-06-01T14:00:00Z').
             scope: Optional context scope dict (e.g. {'env': 'prod'}) or 'env=prod'.
@@ -112,7 +112,7 @@ def create_mcp_server(api_url: str | None = None) -> FastMCP:
         """Return the chronological supersession history for a (subject, predicate) pair.
 
         Args:
-            subject: Entity name (e.g. 'server a').
+            subject: Entity name (e.g. 'service-alpha').
             predicate: Predicate name or alias (e.g. 'python_version').
         """
         try:

@@ -12,12 +12,12 @@ from app.engine.candidates import build_claim_embedding_text, find_candidates
 from app.engine.classifier import classify
 from app.engine.decider import decide, decide_insert
 from app.engine.events import DecisionEventBus
-from app.engine.extractor import extract_claims
+from app.engine.extractor import ExtractionOutcome, extract_claims
 from app.engine.graph import MemoryGraphManager
 from app.engine.normalizer import normalize_claim
 from app.engine.trust import beta_trust
 from app.llm.embeddings import EmbeddingService, cosine_similarity, unpack_embedding
-from app.llm.providers import LLMProvider
+from app.llm.providers import LLMProvider, NullProvider
 from app.store.models import (
     CandidateMatch,
     Decision,
@@ -137,33 +137,44 @@ def ingest(
     depends_on: list[str] | None = None,
     event_bus: DecisionEventBus | None = None,
     graph_manager: MemoryGraphManager | None = None,
+    structured_claim: ExtractedClaim | None = None,
 ) -> IngestResult:
     """Run the full conflict-aware ingestion pipeline for an input text event."""
     llm_calls_before = getattr(llm, "call_count", 0)
     effective_observed_at = observed_at or utc_now_iso()
+    infer_names = structured_claim is None
+    decision_llm = llm if infer_names else NullProvider()
+
+    if structured_claim is not None:
+        extraction = ExtractionOutcome(claims=[structured_claim], extractor="structured")
+    else:
+        extraction = extract_claims(
+            text=text,
+            context=context,
+            llm=llm,
+            settings=settings,
+            known_predicates=[p.name for p in store.predicates.list_all()],
+        )
+    if not extraction.claims:
+        return IngestResult(
+            source_id=source_id, extractor=extraction.extractor, extracted_count=0,
+            warnings=extraction.warnings,
+            llm_calls=max(0, getattr(llm, "call_count", 0) - llm_calls_before),
+        )
+
     source = store.sources.get_or_create(source_id, source_type)
     source_trust = beta_trust(source)
-    claim_counts = store.sources.count_claims_by_source()
-    source_claim_count = claim_counts.get(source.id, 0)
-
-    known_predicates = [p.name for p in store.predicates.list_all()]
-    extraction = extract_claims(
-        text=text,
-        context=context,
-        llm=llm,
-        settings=settings,
-        known_predicates=known_predicates,
-    )
-
+    source_claim_count = store.sources.count_claims_by_source().get(source.id, 0)
     decisions: list[Decision] = []
     for raw_claim in extraction.claims:
         normalized, predicate = normalize_claim(
             extracted=raw_claim,
             raw_text=text,
             store=store,
-            llm=llm,
+            llm=decision_llm,
             embeddings=embeddings,
             settings=settings,
+            infer_aliases=infer_names,
         )
         embed_text = build_claim_embedding_text(
             normalized.subject,
@@ -181,6 +192,7 @@ def ingest(
             new_embedding=new_embedding,
             store=store,
             settings=settings,
+            allow_semantic=infer_names,
         )
 
         if not candidates:
@@ -211,7 +223,7 @@ def ingest(
                 new_claim=normalized,
                 old_claim=cand.claim,
                 predicate=predicate,
-                llm=llm,
+                llm=decision_llm,
                 settings=settings,
                 raw_text=text,
             )

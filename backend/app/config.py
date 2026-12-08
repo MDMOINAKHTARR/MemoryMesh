@@ -60,6 +60,7 @@ class LLMConfig(BaseModel):
     """LLM provider defaults, endpoints, temperature, timeout, and retry settings."""
 
     provider: LLMProviderName
+    offline_mode: bool = False
     default_models: dict[str, str]
     provider_urls: dict[str, str]
     temperature: float
@@ -221,9 +222,11 @@ class Settings(BaseModel):
 
     engine: EngineConfig = Field(default_factory=load_engine_config)
     llm_provider: LLMProviderName | None = None
+    offline_mode: bool | None = None
     llm_api_key: str = ""
     gemini_api_key: str = ""
     openai_api_key: str = ""
+    openai_base_url: str = ""
     llm_model: str = ""
     db_path: Path = Field(default_factory=lambda: BACKEND_DIR / DEFAULT_DB_RELATIVE_PATH)
     cache_dir: Path = Field(default_factory=lambda: BACKEND_DIR / DEFAULT_CACHE_RELATIVE_PATH)
@@ -240,6 +243,8 @@ class Settings(BaseModel):
         """Populate optional runtime fields from engine.yaml defaults when omitted."""
         if self.llm_provider is None:
             self.llm_provider = self.engine.llm.provider
+        if self.offline_mode is None:
+            self.offline_mode = self.engine.llm.offline_mode
         if self.embedding_model is None:
             self.embedding_model = self.engine.embeddings.model
         if self.cors_origins is None:
@@ -310,13 +315,21 @@ class Settings(BaseModel):
 
         port_raw = os.getenv("API_PORT", "").strip()
         api_port = int(port_raw) if port_raw else engine_cfg.server.port
+        offline_raw = os.getenv("OFFLINE_MODE", "").strip().lower()
+        offline_mode = (
+            offline_raw in ("1", "true", "yes", "on")
+            if offline_raw
+            else engine_cfg.llm.offline_mode
+        )
 
         return cls(
             engine=engine_cfg,
             llm_provider=provider,
+            offline_mode=offline_mode,
             llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
             gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
             openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
+            openai_base_url=os.getenv("OPENAI_BASE_URL", "").strip(),
             llm_model=os.getenv("LLM_MODEL", "").strip(),
             db_path=_resolve_path(
                 os.getenv("DB_PATH", DEFAULT_DB_RELATIVE_PATH).strip(), BACKEND_DIR

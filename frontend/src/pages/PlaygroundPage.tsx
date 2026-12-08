@@ -1,640 +1,379 @@
+import { useState, type FormEvent } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Database,
-  FlaskConical,
-  Gauge,
-  Play,
-  ShieldAlert,
-  Sparkles,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { FlaskConical, History, Play } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { InspectorDetails } from "@/components/InspectorPanel";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   fetchPlaygroundScenarios,
   runPlaygroundComparison,
+  type MetaResponse,
   type PlaygroundColumn,
-  type PlaygroundScenario,
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useUIStore } from "@/store/uiStore";
 
-const CATEGORY_LABELS: Record<string, string> = {
-  simple_update: "Simple Update",
-  chained_update: "Chained Update",
-  source_disagreement: "Source Disagreement",
-  context_scoped: "Context Scoped",
-  late_arrival: "Late Arrival",
-  poisoning: "Poisoning",
-};
-
-const LIVE_STORE_ID = "__live__";
-
-function formatCategory(cat: string): string {
-  return CATEGORY_LABELS[cat] ?? cat.replace(/_/g, " ");
+interface PlaygroundPageProps {
+  meta: MetaResponse;
 }
 
-function sourceBadgeVariant(
-  sourceType: string
-): "current" | "quarantined" | "rejected" | "default" {
-  if (sourceType === "official") return "current";
-  if (sourceType === "unverified") return "rejected";
-  if (sourceType === "human") return "quarantined";
-  return "default";
-}
+function renderAnnotatedTranscript(col: PlaygroundColumn) {
+  if (!col.is_stale || !col.stale_value) {
+    return <span>{col.answer}</span>;
+  }
 
-function ColumnCard({
-  col,
-  maxLatency,
-}: {
-  col: PlaygroundColumn;
-  maxLatency: number;
-}) {
-  const isMemoryMesh = col.system === "memorymesh";
-  const isStale = col.is_stale;
-  const isCorrect = col.is_correct === true && !isStale;
-  const latencyPct =
-    maxLatency > 0 ? Math.min(100, Math.max(8, (col.latency_ms / maxLatency) * 100)) : 0;
+  const idx = col.answer.toLowerCase().indexOf(col.stale_value.toLowerCase());
+  if (idx === -1) {
+    return (
+      <span>
+        <span className="text-status-rejected line-through">{col.answer}</span>
+        {col.superseded_by && (
+          <span className="ml-2 font-mono text-m-2 text-status-current">
+            [superseded by {col.superseded_by}]
+          </span>
+        )}
+      </span>
+    );
+  }
+
+  const before = col.answer.slice(0, idx);
+  const match = col.answer.slice(idx, idx + col.stale_value.length);
+  const after = col.answer.slice(idx + col.stale_value.length);
 
   return (
-    <Card
-      data-testid={`playground-col-${col.system}`}
-      className={cn(
-        "flex flex-col transition-all",
-        isStale
-          ? "border-[color:var(--status-rejected)] bg-[color:var(--status-rejected-bg)]/45 shadow-[0_0_24px_rgba(239,68,68,0.16)]"
-          : isMemoryMesh && isCorrect
-            ? "border-[color:var(--status-current)]/70 bg-card shadow-[0_0_20px_rgba(34,211,238,0.10)]"
-            : "border-border bg-card"
+    <span>
+      {before}
+      <span className="bg-status-rejected/10 px-1 text-status-rejected line-through">
+        {match}
+      </span>
+      {col.superseded_by && (
+        <span className="mx-1 font-mono text-m-2 font-semibold text-status-current">
+          [superseded by {col.superseded_by}]
+        </span>
       )}
-    >
-      <CardHeader className="border-b border-border/70 pb-3">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-sm">{col.display_name}</CardTitle>
-              {isMemoryMesh && <Badge variant="current">CONFLICT-AWARE</Badge>}
-              {col.system === "mem0" && (
-                <Badge
-                  variant={col.mode === "mem0_oss_live" ? "current" : "historical"}
-                >
-                  {col.mode === "mem0_oss_live" ? "LIVE MEM0" : "COMPAT BASELINE"}
-                </Badge>
-              )}
-            </div>
-            <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-              mode: {col.mode}
-            </p>
-          </div>
-          <div className="flex flex-col items-end gap-1">
-            {isStale ? (
-              <Badge variant="rejected" className="gap-1">
-                <AlertTriangle className="h-3 w-3" />
-                STALE ANSWER
-              </Badge>
-            ) : isCorrect ? (
-              <Badge variant="current" className="gap-1">
-                <CheckCircle2 className="h-3 w-3" />
-                ACCURATE
-              </Badge>
-            ) : (
-              <Badge variant="historical">UNVERIFIED</Badge>
-            )}
-            <span
-              data-testid={`latency-${col.system}`}
-              className="inline-flex items-center gap-1 rounded border border-border bg-background/80 px-1.5 py-0.5 text-[10px] text-foreground"
-            >
-              <Gauge className="h-3 w-3 text-muted-foreground" />
-              {col.latency_ms.toFixed(1)} ms
-            </span>
-          </div>
-        </div>
-
-        {/* Latency comparison bar */}
-        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-secondary">
-          <div
-            className={cn(
-              "h-full rounded-full transition-all",
-              isStale
-                ? "bg-[color:var(--status-rejected)]"
-                : isMemoryMesh
-                  ? "bg-[color:var(--status-current)]"
-                  : "bg-muted-foreground/60"
-            )}
-            style={{ width: `${latencyPct}%` }}
-          />
-        </div>
-      </CardHeader>
-
-      <CardContent className="flex flex-1 flex-col gap-3 pt-4 text-xs">
-        {/* Primary answer block */}
-        <div
-          className={cn(
-            "rounded-md border p-3 leading-relaxed",
-            isStale
-              ? "border-[color:var(--status-rejected)]/70 bg-[#2a0f14]/80 text-[#fecaca]"
-              : isMemoryMesh && isCorrect
-                ? "border-[color:var(--status-current)]/40 bg-[color:var(--status-current-bg)] text-foreground"
-                : "border-border bg-background/70 text-foreground"
-          )}
-        >
-          <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-            Answer
-          </p>
-          <p className="text-xs font-medium">{col.answer}</p>
-        </div>
-
-        {/* Explicit red stale/superseded warning banner */}
-        {isStale && (
-          <div
-            data-testid={`stale-banner-${col.system}`}
-            className="rounded-md border border-[color:var(--status-rejected)] bg-[color:var(--status-rejected)]/15 p-2.5 text-[11px] text-[#fca5a5]"
-          >
-            <div className="flex items-center gap-1.5 font-semibold text-[color:var(--status-rejected)]">
-              <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-              <span>
-                Superseded value:{" "}
-                <code className="rounded bg-[color:var(--status-rejected)]/25 px-1 py-0.5 text-[#fee2e2]">
-                  {col.stale_value ?? "unknown"}
-                </code>
-                {col.superseded_by && (
-                  <>
-                    {" -> "}
-                    <code className="rounded bg-[color:var(--status-current-bg)] px-1 py-0.5 text-[color:var(--status-current)]">
-                      {col.superseded_by}
-                    </code>
-                  </>
-                )}
-              </span>
-            </div>
-            {col.stale_reason && (
-              <p className="mt-1 text-[11px] text-[#fecaca]/90">{col.stale_reason}</p>
-            )}
-          </div>
-        )}
-
-        {/* Confidence / top score */}
-        {typeof col.confidence === "number" && (
-          <div className="space-y-1">
-            <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-muted-foreground">
-              <span>{isMemoryMesh ? "Effective Confidence" : "Top Cosine Score"}</span>
-              <span className="text-foreground">{(col.confidence * 100).toFixed(1)}%</span>
-            </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-              <div
-                className={cn(
-                  "h-full rounded-full",
-                  isStale
-                    ? "bg-[color:var(--status-rejected)]"
-                    : "bg-[color:var(--status-current)]"
-                )}
-                style={{
-                  width: `${Math.min(100, Math.max(0, col.confidence * 100))}%`,
-                }}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* MemoryMesh quarantined/open conflicts alert */}
-        {isMemoryMesh && col.open_conflicts.length > 0 && (
-          <div className="rounded border border-[color:var(--status-quarantined)]/50 bg-[color:var(--status-quarantined-bg)] p-2 text-[11px] text-[color:var(--status-quarantined)]">
-            <p className="font-semibold">
-              {col.open_conflicts.length} Quarantined Conflict
-              {col.open_conflicts.length > 1 ? "s" : ""} Held Out of Answer
-            </p>
-            {col.open_conflicts.map((oc, idx) => (
-              <p key={idx} className="mt-0.5 text-[10px] text-foreground/85">
-                [{String(oc.source_id ?? "unknown")}] claimed{" "}
-                <code>{String(oc.object ?? "")}</code> — quarantined for review.
-              </p>
-            ))}
-          </div>
-        )}
-
-        {/* MemoryMesh decision trace */}
-        {isMemoryMesh && col.decisions.length > 0 && (
-          <div className="space-y-1">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              Engine Decisions ({col.decisions.length})
-            </p>
-            <div className="space-y-1">
-              {col.decisions.map((dec, idx) => {
-                const action = String(dec.action ?? "INSERT");
-                const variant =
-                  action === "QUARANTINE"
-                    ? "quarantined"
-                    : action === "REJECT"
-                      ? "rejected"
-                      : action === "REPLACE" || action === "COEXIST"
-                        ? "current"
-                        : "default";
-                return (
-                  <div
-                    key={idx}
-                    className="rounded border border-border/80 bg-background/60 px-2 py-1.5 text-[10px]"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <Badge variant={variant} className="px-1.5 py-0 text-[9px]">
-                        {action}
-                      </Badge>
-                      <span className="truncate text-muted-foreground">
-                        {String(dec.source_id ?? "")}
-                      </span>
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-foreground/80">
-                      {String(dec.reason ?? "")}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Retrieved evidence / chunks */}
-        <div className="mt-auto space-y-1 pt-2">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            {isMemoryMesh ? "Supporting Claims" : "Top Retrieved Vectors"} (
-            {col.retrieved_items.length})
-          </p>
-          {col.retrieved_items.length === 0 ? (
-            <p className="text-[11px] text-muted-foreground">None retrieved.</p>
-          ) : (
-            <ul className="space-y-1">
-              {col.retrieved_items.slice(0, 3).map((item, idx) => {
-                const sim =
-                  typeof item.similarity === "number"
-                    ? item.similarity.toFixed(3)
-                    : typeof item.score === "number"
-                      ? item.score.toFixed(3)
-                      : null;
-                return (
-                  <li
-                    key={idx}
-                    className="rounded border border-border/70 bg-background/60 px-2 py-1.5 text-[11px]"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate font-medium text-foreground">
-                        {String(item.text ?? "")}
-                      </span>
-                      {sim && (
-                        <span className="shrink-0 text-[10px] text-muted-foreground">
-                          {sim}
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-0.5 flex items-center justify-between text-[10px] text-muted-foreground">
-                      <span>src: {String(item.source ?? "n/a")}</span>
-                      {Boolean(item.status) && (
-                        <span className="uppercase">{String(item.status)}</span>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+      {after}
+    </span>
   );
 }
 
-export function PlaygroundPage() {
+export function PlaygroundPage({ meta: _meta }: PlaygroundPageProps) {
+  const pushToast = useUIStore((s) => s.pushToast);
+
   const scenariosQuery = useQuery({
     queryKey: ["playground-scenarios"],
     queryFn: fetchPlaygroundScenarios,
   });
 
+  const scenarios = scenariosQuery.data ?? [];
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>("");
-  const [question, setQuestion] = useState<string>(
-    "What Python version does Server A use?"
-  );
+  const [questionOverride, setQuestionOverride] = useState<string | null>(null);
   const [asOf, setAsOf] = useState<string>("");
-  const [scopeInput, setScopeInput] = useState<string>("");
-  const initializedRef = useRef(false);
 
-  const playgroundMutation = useMutation({
-    mutationFn: runPlaygroundComparison,
-  });
-
-  const scenarios: PlaygroundScenario[] = scenariosQuery.data ?? [];
   const activeScenario =
     scenarios.find((s) => s.id === selectedScenarioId) ?? null;
 
-  function parseScopeField(raw: string): Record<string, string> | null {
-    const trimmed = raw.trim();
-    if (!trimmed) return null;
-    const result: Record<string, string> = {};
-    for (const part of trimmed.split(",")) {
-      const [k, v] = part.split("=");
-      if (k?.trim() && v?.trim()) {
-        result[k.trim().toLowerCase()] = v.trim().toLowerCase();
-      }
-    }
-    return Object.keys(result).length > 0 ? result : null;
-  }
+  const question = questionOverride ?? activeScenario?.default_question ?? "";
 
-  function executeComparison(
-    nextQuestion: string,
-    nextScenarioId: string,
-    nextAsOf: string,
-    nextScope: string
-  ) {
-    if (!nextQuestion.trim()) return;
-    playgroundMutation.mutate({
-      question: nextQuestion.trim(),
-      scenario_id: nextScenarioId === LIVE_STORE_ID ? null : nextScenarioId || null,
-      as_of: nextAsOf.trim() || null,
-      scope: parseScopeField(nextScope),
+  const compareMutation = useMutation({
+    mutationFn: runPlaygroundComparison,
+    onError: (err) => {
+      pushToast({
+        kind: "error",
+        title: "Comparison failed",
+        description: err instanceof Error ? err.message : String(err),
+      });
+    },
+  });
+
+  const handleRun = (e: FormEvent) => {
+    e.preventDefault();
+    if (!question.trim()) return;
+    compareMutation.mutate({
+      question: question.trim(),
+      scenario_id: activeScenario?.id ?? null,
+      as_of: asOf.trim() || null,
     });
-  }
-
-  // Auto-select and run the first real ConflictBench-mini scenario on mount.
-  useEffect(() => {
-    if (!initializedRef.current && scenarios.length > 0) {
-      initializedRef.current = true;
-      const first = scenarios[0];
-      setSelectedScenarioId(first.id);
-      setQuestion(first.default_question);
-      setAsOf("");
-      setScopeInput("");
-      executeComparison(first.default_question, first.id, "", "");
-    }
-  }, [scenarios]);
-
-  function handleScenarioChange(nextId: string) {
-    setSelectedScenarioId(nextId);
-    setAsOf("");
-    setScopeInput("");
-    if (nextId === LIVE_STORE_ID) {
-      executeComparison(question, LIVE_STORE_ID, "", "");
-      return;
-    }
-    const found = scenarios.find((s) => s.id === nextId);
-    if (found) {
-      setQuestion(found.default_question);
-      executeComparison(found.default_question, found.id, "", "");
-    }
-  }
-
-  function handlePresetAsOf(presetAsOf: string | null) {
-    const val = presetAsOf ?? "";
-    setAsOf(val);
-    executeComparison(question, selectedScenarioId, val, scopeInput);
-  }
-
-  function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    executeComparison(question, selectedScenarioId, asOf, scopeInput);
-  }
-
-  const result = playgroundMutation.data;
-  const maxLatency = result
-    ? Math.max(...result.columns.map((c) => c.latency_ms), 1)
-    : 1;
-  const staleBaselinesCount = result
-    ? result.columns.filter((c) => c.system !== "memorymesh" && c.is_stale).length
-    : 0;
+  };
 
   return (
-    <div className="flex flex-col gap-5 p-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div>
-          <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
-            MODULE // 08 — CONFLICT BENCHMARK PLAYGROUND
-          </p>
-          <h1 className="mt-1 flex items-center gap-2 text-lg font-semibold text-foreground">
-            <FlaskConical className="h-4 w-4 text-[color:var(--status-current)]" />
-            MemoryMesh vs mem0 OSS vs Plain Vector RAG
-          </h1>
-        </div>
-        <div className="flex items-center gap-2">
-          {result?.expected_value && (
-            <Badge variant="current">
-              Expected Truth: {result.expected_value}
-            </Badge>
-          )}
-          {staleBaselinesCount > 0 && (
-            <Badge variant="rejected">
-              {staleBaselinesCount} Baseline{staleBaselinesCount > 1 ? "s" : ""} Stale
-            </Badge>
-          )}
-        </div>
-      </div>
+    <div className="report-page playground-page min-h-0 flex-1 overflow-y-auto">
+      <div className="report-content mx-auto max-w-6xl space-y-4">
 
-      {/* Controls card: Scenario picker + Question box + as_of & scope controls */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-xs uppercase tracking-wider">
-            <Sparkles className="h-3.5 w-3.5 text-[color:var(--status-current)]" />
-            Scenario & Query Controls
-          </CardTitle>
-          <CardDescription>
-            Pick a real ConflictBench-mini scenario or query your live MemoryMesh store,
-            then compare answers and latencies across all three memory systems.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Scenario picker */}
-          <div className="grid gap-3 md:grid-cols-12">
-            <div className="md:col-span-6">
+        {/* Top Controls */}
+        <section className="card-paper report-intro overflow-hidden">
+          <div className="analysis-heading analysis-heading-playground report-heading flex flex-wrap items-start justify-between gap-3 border-b border-rule/70">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] border border-status-scoped/30 bg-status-scoped-soft text-status-scoped-ink">
+                <FlaskConical className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="section-purpose">Three systems · one question</p>
+                <h1 className="page-title">Compare answers</h1>
+                <p className="page-subtitle max-w-xl">
+                  Ask MemoryMesh, mem0 OSS, and plain vector RAG the same question. A crossed-out answer uses information that was already outdated.
+                </p>
+              </div>
+            </div>
+            <span className="chip">
+              {scenarios.length} scenarios loaded
+            </span>
+          </div>
+
+          <form onSubmit={handleRun} className="comparison-form grid grid-cols-12 gap-3 p-4 sm:p-5">
+            <div className="col-span-12 xl:col-span-4">
               <label
-                htmlFor="scenario-select"
-                className="mb-1 block text-[10px] uppercase tracking-wider text-muted-foreground"
+                htmlFor="pg-scenario"
+                className="mb-1 block font-mono text-m-2 uppercase tracking-[0.1em] text-ink-3"
               >
-                ConflictBench-mini Scenario
+                Data to compare
               </label>
               <select
-                id="scenario-select"
-                value={selectedScenarioId}
-                onChange={(e) => handleScenarioChange(e.target.value)}
-                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                id="pg-scenario"
+                value={activeScenario?.id ?? ""}
+                disabled={compareMutation.isPending}
+                onChange={(e) => {
+                  const sc = scenarios.find((s) => s.id === e.target.value);
+                  setSelectedScenarioId(e.target.value);
+                  setQuestionOverride(sc?.default_question ?? "");
+                  setAsOf("");
+                  compareMutation.reset();
+                }}
+                className="field"
               >
-                {scenarios.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    [{formatCategory(s.category)}] {s.title}
+                <option value="">My saved claims</option>
+                {scenarios.map((sc) => (
+                  <option key={sc.id} value={sc.id}>
+                    {sc.title} ({sc.category})
                   </option>
                 ))}
-                <option value={LIVE_STORE_ID}>
-                  [Live Store] Query current SQLite MemoryMesh database
-                </option>
               </select>
             </div>
 
-            {/* as_of control */}
-            <div className="md:col-span-3">
+            <div className="col-span-12 xl:col-span-4">
               <label
-                htmlFor="as-of-input"
-                className="mb-1 flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground"
+                htmlFor="pg-question"
+                className="mb-1 block font-mono text-m-2 uppercase tracking-[0.1em] text-ink-3"
               >
-                <Clock className="h-3 w-3" />
-                as_of Date (Time Travel)
-              </label>
-              <div className="flex gap-1.5">
-                <input
-                  id="as-of-input"
-                  type="date"
-                  value={asOf}
-                  onChange={(e) => setAsOf(e.target.value)}
-                  className="h-9 flex-1 rounded-md border border-input bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-                />
-                {asOf && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-9 px-2 text-[10px]"
-                    onClick={() => handlePresetAsOf(null)}
-                  >
-                    Now
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {/* Optional scope filter */}
-            <div className="md:col-span-3">
-              <label
-                htmlFor="scope-input"
-                className="mb-1 block text-[10px] uppercase tracking-wider text-muted-foreground"
-              >
-                Scope Filter (optional)
+                Question
               </label>
               <input
-                id="scope-input"
+                id="pg-question"
                 type="text"
-                value={scopeInput}
-                onChange={(e) => setScopeInput(e.target.value)}
-                placeholder="e.g. env=staging"
-                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-ring"
+                value={question}
+                placeholder="Ask about a fact you saved"
+                onChange={(e) => setQuestionOverride(e.target.value)}
+                className="field font-serif"
               />
             </div>
-          </div>
 
-          {/* Scenario quick as_of presets */}
-          {activeScenario && activeScenario.as_of_presets.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                Quick Time Travel:
-              </span>
-              {activeScenario.as_of_presets.map((preset) => {
-                const isSelected = (preset.as_of ?? "") === asOf;
-                return (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => handlePresetAsOf(preset.as_of)}
-                    className={cn(
-                      "rounded border px-2 py-0.5 text-[11px] transition-colors",
-                      isSelected
-                        ? "border-[color:var(--status-current)] bg-[color:var(--status-current-bg)] text-[color:var(--status-current)]"
-                        : "border-border bg-secondary text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {preset.label}
-                    {preset.as_of ? ` (${preset.as_of})` : ""} {"->"} {preset.expected}
-                  </button>
-                );
-              })}
+            <div className="col-span-7 xl:col-span-2">
+              <label
+                htmlFor="pg-asof"
+                className="mb-1 block font-mono text-m-2 uppercase tracking-[0.1em] text-ink-3"
+              >
+                Answer as of (optional)
+              </label>
+              <input
+                id="pg-asof"
+                type="text"
+                value={asOf}
+                onChange={(e) => setAsOf(e.target.value)}
+                placeholder="current"
+                className="field field-mono"
+              />
             </div>
-          )}
 
-          {/* Question form */}
-          <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
-            <input
-              type="text"
-              aria-label="Playground question"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask a question across all 3 memory systems..."
-              className="h-10 flex-1 rounded-md border border-input bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-ring"
-            />
-            <Button
-              type="submit"
-              disabled={playgroundMutation.isPending || !question.trim()}
-              className="h-10 px-4"
-            >
-              <Play className="h-3.5 w-3.5" />
-              {playgroundMutation.isPending ? "Running..." : "Compare 3 Systems"}
-            </Button>
+            <div className="col-span-5 flex items-end xl:col-span-2">
+              <Button
+                type="submit"
+                className="comparison-submit h-9 w-full"
+                disabled={compareMutation.isPending || !question.trim()}
+              >
+                <Play aria-hidden="true" className="h-3.5 w-3.5" />
+                {compareMutation.isPending ? "Comparing…" : "Compare"}
+              </Button>
+            </div>
           </form>
 
-          {/* Scenario fact timeline */}
-          {activeScenario && (
-            <div className="rounded-md border border-border/80 bg-background/60 p-3">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Database className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span className="text-[11px] font-semibold text-foreground">
-                    Ingested Scenario Facts ({activeScenario.facts.length})
-                  </span>
-                  <Badge variant="default">
-                    {formatCategory(activeScenario.category)}
-                  </Badge>
-                </div>
-                <span className="text-[10px] text-muted-foreground">
-                  Superseded / Stale values:{" "}
-                  {activeScenario.stale_values.join(", ") || "none"}
-                </span>
-              </div>
-              <p className="mb-2 text-[11px] text-muted-foreground">
-                {activeScenario.description}
-              </p>
-              <ol className="space-y-1.5">
-                {activeScenario.facts.map((fact, idx) => (
-                  <li
-                    key={idx}
-                    className="flex flex-wrap items-center gap-2 rounded border border-border/60 bg-card/70 px-2.5 py-1.5 text-[11px]"
-                  >
-                    <span className="text-[10px] text-muted-foreground">
-                      #{idx + 1}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      {fact.observed_at.slice(0, 10)}
-                    </span>
-                    <Badge variant={sourceBadgeVariant(fact.source_type)}>
-                      {fact.source} ({fact.source_type})
-                    </Badge>
-                    <span className="text-foreground">{fact.text}</span>
-                  </li>
-                ))}
-              </ol>
+          {activeScenario && activeScenario.as_of_presets.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 border-t border-rule/60 bg-surface-alt/40 px-5 py-2.5">
+              <span className="flex items-center gap-1 font-mono text-m-2 uppercase tracking-[0.1em] text-ink-3">
+                <History className="h-3 w-3" />
+                Presets
+              </span>
+              {activeScenario.as_of_presets.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  aria-pressed={asOf === (p.as_of ?? "")}
+                  onClick={() => setAsOf(p.as_of ?? "")}
+                  className={cn(
+                    "chip cursor-pointer transition-colors hover:border-ink hover:text-ink",
+                    asOf === (p.as_of ?? "") &&
+                      "border-status-current/40 bg-status-current-soft text-status-current"
+                  )}
+                >
+                  {p.label}
+                </button>
+              ))}
             </div>
           )}
-        </CardContent>
-      </Card>
+        </section>
 
-      {/* Error banner */}
-      {playgroundMutation.isError && (
-        <div className="rounded-md border border-[color:var(--status-rejected)] bg-[color:var(--status-rejected-bg)] p-3 text-xs text-[#fca5a5]">
-          Failed to run Playground comparison:{" "}
-          {playgroundMutation.error instanceof Error
-            ? playgroundMutation.error.message
-            : "Unknown error"}
+        <div className="comparison-results-heading">
+          <h2>Answers</h2>
+          <span>{compareMutation.isPending ? "Waiting for responses" : compareMutation.data ? "Review the answers and their sources" : "Run a comparison to see results"}</span>
         </div>
-      )}
+        {compareMutation.isPending ? (
+          <div className="grid grid-cols-12 gap-4">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="col-span-12 md:col-span-4">
+                <Skeleton className="h-56 w-full" />
+              </div>
+            ))}
+          </div>
+        ) : compareMutation.data ? (
+          <>
+            <div className="grid grid-cols-12 gap-4">
+              {compareMutation.data.columns.map((col) => (
+               <article
+                 key={col.system}
+                 data-system={col.system}
+                 className="card-paper comparison-result rise-in col-span-12 flex flex-col overflow-hidden md:col-span-4"
+               >
+                 <div className="flex flex-col p-5">
+                  <div className="flex items-baseline justify-between gap-2 border-b border-rule/70 pb-2.5">
+                    <div>
+                       <h2 className="comparison-system-name font-sans text-m1 font-semibold">
+                        {col.display_name}
+                      </h2>
+                      <span className="font-mono text-m-2 text-ink-3">
+                        {col.mode === "mem0_oss_local"
+                          ? "Local mem0 clone"
+                          : col.mode === "mem0_oss_live"
+                            ? "Installed mem0 OSS"
+                            : col.mode === "mem0_oss_vector_compat"
+                              ? "Vector fallback · mem0 unavailable"
+                              : col.mode.replaceAll("_", " ")}
+                      </span>
+                    </div>
+                    <span className="rounded-full border border-rule bg-surface-raised px-2 py-0.5 font-mono text-m-2 tabular-nums text-ink-2">
+                      {col.latency_ms.toFixed(0)} ms
+                    </span>
+                  </div>
 
-      {/* Three side-by-side answer columns */}
-      {result && (
-        <div className="grid gap-4 lg:grid-cols-3">
-          {result.columns.map((col) => (
-            <ColumnCard key={col.system} col={col} maxLatency={maxLatency} />
-          ))}
-        </div>
-      )}
+                  <div className="mt-3 flex items-center gap-2 font-mono text-m-2 uppercase tracking-[0.08em]">
+                    {col.is_stale ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-status-rejected-soft px-2 py-0.5 font-semibold text-status-rejected">
+                        <span className="h-1.5 w-1.5 rounded-full bg-status-rejected" />
+                         Outdated answer
+                      </span>
+                    ) : col.is_correct ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-status-current-soft px-2 py-0.5 font-semibold text-status-current">
+                        <span className="h-1.5 w-1.5 rounded-full bg-status-current" />
+                         Matches expected answer
+                      </span>
+                    ) : (
+                      <span className="rounded-full border border-rule px-2 py-0.5 text-ink-2">
+                        Unverified
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="claim-prose mt-3 flex-1 text-m0 leading-relaxed text-ink">
+                    {renderAnnotatedTranscript(col)}
+                  </div>
+
+                   {col.is_stale && (
+                     <p className="mt-3 text-m-2 text-ink-2">
+                       {col.stale_value ? `This answer uses the older value, ${col.stale_value}.` : "This answer uses outdated information."}
+                       {col.superseded_by && ` The expected answer is ${col.superseded_by}.`}
+                     </p>
+                   )}
+                   {(col.stale_reason || col.confidence != null) && (
+                     <div className="mt-3 rounded-md border border-rule">
+                       <InspectorDetails label="Answer details">
+                         {col.confidence != null && <p>Confidence score: {col.confidence.toFixed(2)}</p>}
+                         {col.stale_reason && <p>{col.stale_reason}</p>}
+                       </InspectorDetails>
+                     </div>
+                  )}
+                </div>
+              </article>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 pt-1 font-mono text-m-2 text-ink-3">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2 w-3 rounded-[1px] bg-status-rejected/20" />
+                stale value
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2 w-3 rounded-[1px] bg-status-current-soft" />
+                 matches expected answer
+              </span>
+              <span className="ml-auto uppercase tracking-[0.08em]">
+                as_of {compareMutation.variables?.as_of || "current"}
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="card-paper overflow-hidden">
+            <div className="flex flex-col items-center justify-center gap-2 border-b border-rule/60 px-6 py-8 text-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-rule bg-surface-alt/60 text-ink-2">
+                <FlaskConical className="h-5 w-5" />
+              </span>
+              <p className="mt-1 font-serif text-m1 font-semibold text-ink">
+                Nothing compared yet
+              </p>
+              <p className="max-w-md text-m-1 leading-relaxed text-ink-2">
+                Choose your saved claims or a sample, then press <strong>Compare</strong> to send the same
+                question through three memory systems. Stale values are struck
+                through and annotated.
+              </p>
+              <span className="mt-1 font-mono text-m-2 uppercase tracking-[0.1em] text-ink-3">
+                Press Enter to compare
+              </span>
+            </div>
+            <div className="grid grid-cols-1 divide-y divide-rule/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              {[
+                {
+                  name: "MemoryMesh",
+                  mode: "conflict-aware",
+                   key: "memorymesh",
+                },
+                {
+                  name: "mem0 OSS",
+                  mode: "memory layer",
+                   key: "mem0",
+                },
+                {
+                  name: "Vector RAG",
+                  mode: "plain retrieval",
+                   key: "vector_rag",
+                },
+              ].map((sys) => (
+                 <div key={sys.key} className="comparison-system-preview px-4 py-4" data-system={sys.key}>
+                  <div className="flex items-center gap-2">
+                     <span className="comparison-system-dot h-1.5 w-1.5 rounded-full" />
+                    <span className="font-sans text-m-1 font-semibold text-ink">
+                      {sys.name}
+                    </span>
+                    <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.1em] text-ink-3">
+                      ready
+                    </span>
+                  </div>
+                  <p className="mt-0.5 font-mono text-m-2 text-ink-3">{sys.mode}</p>
+                  <div className="mt-3 space-y-1.5 opacity-60">
+                    <div className="h-1.5 w-4/5 rounded-full bg-rule/60" />
+                    <div className="h-1.5 w-3/5 rounded-full bg-rule/60" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

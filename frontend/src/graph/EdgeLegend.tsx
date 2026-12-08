@@ -1,41 +1,35 @@
-import type { MetaResponse } from "@/lib/schemas";
+import type { MetaResponse } from "@/lib/api";
+import { relationStroke } from "@/graph/layout";
 
 interface EdgeLegendProps {
   meta: MetaResponse;
-  hasDimmedLane: boolean;
+  kinds: string[];
 }
 
-export function EdgeLegend({ meta, hasDimmedLane }: EdgeLegendProps) {
+export function EdgeLegend({ meta, kinds }: EdgeLegendProps) {
+  const entries = [...new Set(kinds)].map((kind) => [kind, meta.edge_styles[kind]] as const);
+
   return (
     <div
-      aria-label="Graph edge legend"
-      className="pointer-events-auto flex flex-wrap items-center gap-3 rounded-md border border-border bg-card/90 px-3 py-2 text-[10px] backdrop-blur-sm"
+      aria-label="Edge legend"
+      className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-m-2 text-ink-2"
     >
-      {meta.link_kinds.map((kind) => {
-        const style = meta.edge_styles[kind];
-        if (!style) return null;
-        return (
-          <div key={kind} className="flex items-center gap-1.5">
-            <svg width="24" height="8" aria-hidden="true" className="shrink-0">
-              <line
-                x1="0"
-                y1="4"
-                x2="24"
-                y2="4"
-                stroke={style.stroke}
-                strokeWidth="2"
-                strokeDasharray={style.dasharray ?? undefined}
-              />
-            </svg>
-            <span className="text-secondary-foreground">{style.label}</span>
-          </div>
-        );
-      })}
-      {hasDimmedLane && (
-        <span className="border-l border-border pl-3 text-muted-foreground">
-          Lower lane: archived / dimmed claims
-        </span>
-      )}
+      {entries.map(([kind, style]) => (
+        <div key={kind} className="graph-legend-key flex items-center gap-1.5">
+          <svg width="20" height="8" aria-hidden="true">
+            <line
+              x1="0"
+              y1="4"
+              x2="20"
+              y2="4"
+              stroke={relationStroke(kind)}
+              strokeWidth={2}
+              strokeDasharray={style?.dasharray ?? undefined}
+            />
+          </svg>
+          <span>{style?.label ?? kind}</span>
+        </div>
+      ))}
     </div>
   );
 }

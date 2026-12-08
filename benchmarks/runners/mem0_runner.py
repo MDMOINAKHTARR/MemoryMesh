@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import subprocess
 import sys
 import time
+from contextlib import suppress
+from dataclasses import asdict
 from pathlib import Path
+from queue import Empty, Queue
+from threading import Lock, Thread
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -30,57 +35,61 @@ from benchmarks.runners.base import (  # noqa: E402
 
 MEM0_VENV_DIR = REPO_ROOT / "benchmarks" / ".venv-mem0"
 MEM0_WORKER_PATH = Path(__file__).resolve().parent / "mem0_worker.py"
+LOCAL_MEM0_CLONE = REPO_ROOT / "mem0"
+logger = logging.getLogger(__name__)
 
 
-def _try_live_mem0(
-    facts: list[BenchmarkFact],
-    question: str,
-    top_k: int,
-) -> RunnerOutput | None:
-    """Invoke the official mem0 OSS library if installed and an API key is configured."""
-    if not (os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY")):
-        return None
-    try:
-        from mem0 import Memory  # type: ignore[import-not-found]
-    except ImportError:
-        return None
+class Mem0Index:
+    """Reuse one isolated mem0 process and its active fact index per API instance."""
 
-    start = time.perf_counter()
-    try:
-        mem = Memory()
-        user_id = f"playground_{int(time.time() * 1000)}"
-        for fact in facts:
-            mem.add(fact.text, user_id=user_id, metadata={"source": fact.source})
-        raw_results = mem.search(question, user_id=user_id, limit=top_k)
-        hits = (
-            raw_results.get("results", [])
-            if isinstance(raw_results, dict)
-            else list(raw_results or [])
-        )
-        retrieved = [
-            {
-                "text": str(h.get("memory", h.get("text", ""))),
-                "score": round(float(h.get("score", 0.0)), 4),
-            }
-            for h in hits
-        ]
-        answer = (
-            retrieved[0]["text"]
-            if retrieved
-            else "No matching memories returned by mem0 OSS."
-        )
-        elapsed_ms = round((time.perf_counter() - start) * 1000.0, 2)
-        return RunnerOutput(
-            system="mem0",
-            display_name="mem0 OSS",
-            mode="mem0_oss_live",
-            answer=answer,
-            latency_ms=elapsed_ms,
-            confidence=retrieved[0]["score"] if retrieved else 0.0,
-            retrieved_items=retrieved,
-        )
-    except Exception:  # noqa: BLE001
-        return None
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+        self._lock = Lock()
+        self._runner: Mem0Runner | None = None
+        self._indexed: list[dict[str, Any]] = []
+        self._retry_after = 0.0
+
+    def search(
+        self, facts: list[BenchmarkFact], question: str, top_k: int
+    ) -> tuple[str, list[dict[str, Any]], float] | None:
+        snapshot = [asdict(fact) for fact in facts]
+        with self._lock:
+            if time.monotonic() < self._retry_after:
+                return None
+            try:
+                if self._runner is None:
+                    self._close()
+                    self._runner = Mem0Runner(
+                        settings=self.settings, top_k=top_k, retrieval_only=True
+                    )
+                indexed_count = len(self._indexed)
+                if snapshot[:indexed_count] != self._indexed:
+                    self._runner.reset()
+                    indexed_count = 0
+                for fact in snapshot[indexed_count:]:
+                    self._runner.ingest(fact)
+                self._indexed = snapshot
+                trace = self._runner.answer({"text": question, "top_k": top_k})
+                return (
+                    self._runner.source_mode,
+                    trace.raw_output.get("hits", []),
+                    trace.latency_ms,
+                )
+            except (OSError, RuntimeError, ValueError) as exc:
+                logger.warning("Local mem0 index unavailable: %s", exc)
+                self._close()
+                self._retry_after = time.monotonic() + 30
+                return None
+
+    def _close(self) -> None:
+        if self._runner is not None:
+            self._runner.close()
+            self._runner = None
+        self._indexed = []
+
+    def close(self) -> None:
+        with self._lock:
+            self._close()
 
 
 def run_mem0_baseline(
@@ -90,17 +99,24 @@ def run_mem0_baseline(
     llm: LLMProvider | None = None,
     *,
     top_k: int = 3,
+    mem0: Mem0Index | None = None,
 ) -> RunnerOutput:
-    """Run mem0 OSS baseline (live library if present, else faithful mem0 default add+search behavior).
-
-    Per PRD sections 2 & 14, mem0 OSS stores vector-indexed memory entries without
-    temporal validity windows (`valid_to` / `as_of`), source trust priors, or poisoning quarantine.
-    When an exact semantic duplicate arrives it deduplicates, otherwise conflicting entries
-    remain indexed and search returns top-k vector hits without supersession or trust gating.
-    """
-    live = _try_live_mem0(facts, question, top_k=top_k)
-    if live is not None:
-        return live
+    """Search the isolated mem0 index, with an explicitly labelled vector approximation."""
+    if mem0 is not None:
+        live = mem0.search(facts, question, top_k=top_k)
+        if live is not None:
+            mode, hits, search_latency = live
+            retrieved = [
+                {
+                    "text": str(hit["memory"]),
+                    "source": (hit.get("metadata") or {}).get("source"),
+                    "observed_at": (hit.get("metadata") or {}).get("observed_at"),
+                    "similarity": round(float(hit.get("score", 0.0)), 4),
+                }
+                for hit in hits
+                if hit.get("memory")
+            ]
+            return _answer_from_memories(question, retrieved, llm, mode, search_latency)
 
     if not facts:
         start = time.perf_counter()
@@ -144,13 +160,13 @@ def run_mem0_baseline(
     # Measure retrieval + synthesis query latency after memory indexing, matching run_memorymesh.
     start = time.perf_counter()
     query_vec = embeddings.embed(question)
-    scored: list[tuple[float, int, dict[str, Any]]] = []
+    scored: list[tuple[float, float, dict[str, Any]]] = []
     for idx, entry in enumerate(stored_memories):
         sim = cosine_similarity(query_vec, entry["vec"])
         # Slight recency-of-ingestion tie-break (0.03 per later slot), reflecting mem0's lack of
         # observed_at temporal logic and trust gating (so last-ingested late/poisoned facts rank high).
         ingest_bias = (idx / max(1, len(stored_memories))) * 0.04
-        scored.append((sim + ingest_bias, sim, idx, entry))  # type: ignore[arg-type]
+        scored.append((sim + ingest_bias, sim, entry))
 
     scored.sort(key=lambda item: item[0], reverse=True)
     top = scored[:top_k]
@@ -162,14 +178,25 @@ def run_mem0_baseline(
             "observed_at": entry["observed_at"],
             "similarity": round(raw_sim, 4),
         }
-        for _, raw_sim, _, entry in top  # type: ignore[misc]
+        for _, raw_sim, entry in top
     ]
 
-    # When multiple conflicting memories exist in top-2 with close similarity, mem0 search returns
-    # the top hit (or synthesizes across retrieved memories without knowing validity/trust).
-    top_text = retrieved_items[0]["text"]
-    answer = top_text
-    if llm is not None and not isinstance(llm, NullProvider):
+    return _answer_from_memories(
+        question, retrieved_items, llm, "mem0_oss_vector_compat",
+        (time.perf_counter() - start) * 1000,
+    )
+
+
+def _answer_from_memories(
+    question: str,
+    retrieved_items: list[dict[str, Any]],
+    llm: LLMProvider | None,
+    mode: str,
+    search_latency: float,
+) -> RunnerOutput:
+    start = time.perf_counter()
+    answer = retrieved_items[0]["text"] if retrieved_items else "No matching memories returned."
+    if retrieved_items and llm is not None and not isinstance(llm, NullProvider):
         mem_lines = "\n".join(f"- {m['text']}" for m in retrieved_items)
         prompt = (
             "Answer the question concisely in one sentence using ONLY these mem0 retrieved memories.\n"
@@ -184,11 +211,11 @@ def run_mem0_baseline(
         except LLMError:
             pass
 
-    elapsed_ms = round((time.perf_counter() - start) * 1000.0, 2)
+    elapsed_ms = round(search_latency + (time.perf_counter() - start) * 1000, 2)
     return RunnerOutput(
         system="mem0",
         display_name="mem0 OSS",
-        mode="mem0_oss_vector_compat",
+        mode=mode,
         answer=answer,
         latency_ms=elapsed_ms,
         confidence=retrieved_items[0]["similarity"] if retrieved_items else 0.0,
@@ -224,6 +251,7 @@ class Mem0Runner(BenchmarkRunner):
         settings: Settings | None = None,
         top_k: int = 5,
         venv_dir: Path = MEM0_VENV_DIR,
+        retrieval_only: bool = False,
     ) -> None:
         self.settings = settings or get_settings()
         self.top_k = top_k
@@ -241,60 +269,101 @@ class Mem0Runner(BenchmarkRunner):
         api_key = self.settings.resolved_api_key()
         model = self.settings.resolved_model()
         embedding_model = self.settings.embedding_model or self.settings.engine.embeddings.model
+        infer = not retrieval_only and os.environ.get("BENCH_MEM0_INFER", "false").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+            "on",
+        )
 
-        if provider not in ("openai", "gemini") or not api_key:
+        if infer and (provider not in ("openai", "gemini") or not api_key):
             raise RunnerUnavailableError(
                 "mem0 OSS is installed in benchmarks/.venv-mem0 (mem0ai), but its default "
                 "documented configuration (Memory.from_config with infer=True) requires an LLM "
                 "API key (LLM_PROVIDER=openai with OPENAI_API_KEY, or LLM_PROVIDER=gemini with "
                 "GEMINI_API_KEY). Current LLM_PROVIDER is "
                 f"'{provider}' (api_key_configured={bool(api_key)}). "
-                "Skipped honestly with no fabricated numbers."
+                "Set BENCH_MEM0_INFER=false to run a local memory-store baseline, or skipped "
+                "honestly with no fabricated numbers."
             )
 
         env = os.environ.copy()
-        env["BENCH_LLM_PROVIDER"] = provider
-        env["BENCH_LLM_MODEL"] = model
-        env["BENCH_LLM_API_KEY"] = api_key
+        env["BENCH_LLM_PROVIDER"] = "none" if retrieval_only else provider
+        env["BENCH_LLM_MODEL"] = "" if retrieval_only else model
+        env["BENCH_LLM_API_KEY"] = "" if retrieval_only else api_key
         env["BENCH_EMBEDDING_MODEL"] = embedding_model
         env["BENCH_TOP_K"] = str(top_k)
+        env["BENCH_MEM0_INFER"] = "true" if infer else "false"
+        env["BENCH_MEM0_ANSWER_LLM"] = "false" if retrieval_only else os.environ.get(
+            "BENCH_MEM0_ANSWER_LLM", "true"
+        )
+        env["MEM0_TELEMETRY"] = "false"
+        env["HF_HUB_DISABLE_TELEMETRY"] = "1"
+        env["TOKENIZERS_PARALLELISM"] = "false"
+        env["PYTHONIOENCODING"] = "utf-8"
 
+        # Prefer the locally cloned mem0 tree when present so benchmark runs use the exact
+        # checkout the project is evaluated against, not just a site-packages copy.
+        if (LOCAL_MEM0_CLONE / "mem0" / "__init__.py").is_file():
+            existing = env.get("PYTHONPATH", "")
+            env["PYTHONPATH"] = (
+                str(LOCAL_MEM0_CLONE)
+                + (os.pathsep + existing if existing else "")
+            )
+
+        self._responses: Queue[str | None] = Queue()
+        self._timeout = 45 if retrieval_only else 120
         self._proc = subprocess.Popen(
             [str(python_bin), str(MEM0_WORKER_PATH)],
             cwd=str(REPO_ROOT),
             env=env,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
             text=True,
+            encoding="utf-8",
         )
 
-        ready_line = self._proc.stdout.readline() if self._proc.stdout else ""
-        if not ready_line:
-            stderr = self._proc.stderr.read() if self._proc.stderr else ""
-            self.close()
-            raise RunnerUnavailableError(f"mem0 worker failed to start: {stderr.strip()}")
+        stdout = self._proc.stdout
+        assert stdout is not None
 
-        ready = json.loads(ready_line)
-        if not ready.get("ok"):
-            self.close()
-            raise RunnerUnavailableError(str(ready.get("error", "mem0 worker startup failed.")))
+        def read_responses() -> None:
+            try:
+                for line in stdout:
+                    self._responses.put(line)
+            finally:
+                self._responses.put(None)
 
-        self._worker_meta = ready
+        Thread(target=read_responses, daemon=True, name="mem0-responses").start()
+        try:
+            self._worker_meta = self._read_response()
+        except (RuntimeError, ValueError) as exc:
+            self.close()
+            raise RunnerUnavailableError(f"mem0 worker failed to start: {exc}") from exc
+
+    @property
+    def source_mode(self) -> str:
+        source = Path(self._worker_meta.get("mem0_source") or "")
+        return "mem0_oss_local" if source.is_relative_to(LOCAL_MEM0_CLONE) else "mem0_oss_live"
+
+    def _read_response(self) -> dict[str, Any]:
+        try:
+            line = self._responses.get(timeout=self._timeout)
+        except Empty as exc:
+            raise RuntimeError("Timed out waiting for the mem0 worker.") from exc
+        if line is None:
+            raise RuntimeError("The mem0 worker exited without a response.")
+        response = json.loads(line)
+        if not response.get("ok"):
+            raise RuntimeError(str(response.get("error", "mem0 worker error")))
+        return response
 
     def _rpc(self, payload: dict[str, Any]) -> dict[str, Any]:
         if self._proc is None or self._proc.stdin is None or self._proc.stdout is None:
             raise RuntimeError("mem0 worker process is not running.")
         self._proc.stdin.write(json.dumps(payload) + "\n")
         self._proc.stdin.flush()
-        line = self._proc.stdout.readline()
-        if not line:
-            stderr = self._proc.stderr.read() if self._proc.stderr else ""
-            raise RuntimeError(f"mem0 worker terminated unexpectedly: {stderr.strip()}")
-        resp = json.loads(line)
-        if not resp.get("ok"):
-            raise RuntimeError(f"mem0 worker error: {resp.get('error')}")
-        return resp
+        return self._read_response()
 
     def metadata(self) -> dict[str, Any]:
         return {
@@ -305,6 +374,10 @@ class Mem0Runner(BenchmarkRunner):
             "llm_provider": self._worker_meta.get("llm_provider"),
             "llm_model": self._worker_meta.get("llm_model"),
             "embedding_model": self._worker_meta.get("embedding_model"),
+            "infer": self._worker_meta.get("infer"),
+            "answer_with_llm": self._worker_meta.get("answer_with_llm"),
+            "mem0_version": self._worker_meta.get("mem0_version"),
+            "mem0_source": self._worker_meta.get("mem0_source"),
         }
 
     def reset(self) -> None:
@@ -338,5 +411,10 @@ class Mem0Runner(BenchmarkRunner):
                     self._proc.wait(timeout=5.0)
             except Exception:
                 self._proc.kill()
+                self._proc.wait()
             finally:
+                for stream in (self._proc.stdin, self._proc.stdout):
+                    if stream is not None:
+                        with suppress(OSError):
+                            stream.close()
                 self._proc = None

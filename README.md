@@ -120,11 +120,11 @@ Run `uv run python -m app.mcp` from `backend/` with the API running. Set `MEMORY
 
 | System | Current accuracy ↑ | Historical accuracy ↑ | Stale answers ↓ |
 | --- | ---: | ---: | --- |
-| **MemoryMesh** | **99.3%** | **100.0%** | **1.6%** |
-| Plain vector RAG | 45.0% | 64.9% | 91.8% |
+| **MemoryMesh** | **98.1%** | **96.1%** | **0.7%** |
+| Plain vector RAG | 53.8% | 61.9% | 30.2% |
 | mem0 OSS | N/A | N/A | N/A |
 
-Results are means over three runs using `all-MiniLM-L6-v2` embeddings without an LLM. mem0 OSS was not measured in this run.
+Results are means over three runs using `all-MiniLM-L6-v2` embeddings and the OpenAI-compatible `openai/gpt-oss-20b` model. mem0 OSS was not measured in this run.
 
 This is a small, project-authored benchmark for conflict handling. It does not measure general recall or production performance. The [full report](benchmarks/results/summary.md) includes per-category results, run settings, and failure examples for MemoryMesh and the measured baseline. Run `make bench-validate` to check the dataset or `make bench` to run the comparison.
 

@@ -1,24 +1,27 @@
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, FilterX, Scale } from "lucide-react";
+import { Gavel, PanelRight, Scale } from "lucide-react";
 
+import { BeliefTimeline } from "@/components/BeliefTimeline";
+import { InspectorDock } from "@/components/InspectorDock";
+import { DecisionSummary, InspectorDetails } from "@/components/InspectorPanel";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { fetchDecisions, fetchGraph, type Decision, type MetaResponse } from "@/lib/api";
+import { decisionCopy } from "@/lib/decisionCopy";
 import {
-  fetchDecisions,
-  fetchSources,
-  type Decision,
-  type MetaResponse,
-} from "@/lib/api";
+  formatAbsDateTime,
+  getActionLabel,
+} from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { useUIStore } from "@/store/uiStore";
 
 interface DecisionLogPageProps {
   meta: MetaResponse;
 }
 
-function formatNumber(val: number | null | undefined, signed = false): string {
-  if (val === null || val === undefined) return "n/a";
-  return `${signed && val >= 0 ? "+" : ""}${val.toFixed(2)}`;
-}
+const DETAILS_ID = "decision-inspector";
+const DETAILS_TOGGLE_ID = "decision-inspector-toggle";
 
 export function DecisionLogPage({ meta }: DecisionLogPageProps) {
   const actionFilter = useUIStore((s) => s.decisionActionFilter);
@@ -26,7 +29,10 @@ export function DecisionLogPage({ meta }: DecisionLogPageProps) {
   const setActionFilter = useUIStore((s) => s.setDecisionActionFilter);
   const setSourceFilter = useUIStore((s) => s.setDecisionSourceFilter);
   const focusClaimOnGraph = useUIStore((s) => s.focusClaimOnGraph);
-  const setActivePage = useUIStore((s) => s.setActivePage);
+
+  const [hoveredDecision, setHoveredDecision] = useState<Decision | null>(null);
+  const [selectedDecisionId, setSelectedDecisionId] = useState<string | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
 
   const decisionsQuery = useQuery({
     queryKey: ["decisions", actionFilter, sourceFilter],
@@ -37,223 +43,263 @@ export function DecisionLogPage({ meta }: DecisionLogPageProps) {
       }),
   });
 
-  const sourcesQuery = useQuery({
-    queryKey: ["sources"],
-    queryFn: fetchSources,
+  const graphQuery = useQuery({
+    queryKey: ["graph"],
+    queryFn: () => fetchGraph(),
   });
+  const claimsById = useMemo(
+    () => new Map((graphQuery.data?.nodes ?? []).map((claim) => [claim.id, claim])),
+    [graphQuery.data?.nodes]
+  );
 
-  const handleRowSelect = (dec: Decision) => {
-    const targetClaimId = dec.new_claim_id ?? dec.old_claim_id;
-    if (targetClaimId) {
-      focusClaimOnGraph(targetClaimId);
-    } else {
-      setActivePage("live-graph");
+  const decisions = useMemo(
+    () => decisionsQuery.data ?? [],
+    [decisionsQuery.data]
+  );
+  const activeDecision =
+    hoveredDecision ??
+    decisions.find((d) => d.id === selectedDecisionId) ??
+    decisions[0] ??
+    null;
+
+  const highlightedClaimId =
+    activeDecision?.new_claim_id ?? activeDecision?.old_claim_id ?? null;
+
+  const actionClass = (action: string) => {
+    switch (action) {
+      case "REJECT":
+        return "text-status-rejected";
+      case "QUARANTINE":
+        return "bg-status-quarantined px-1 text-ink";
+      case "COEXIST":
+        return "text-status-scoped-ink";
+      case "REPLACE":
+      case "INSERT":
+        return "text-status-current";
+      default:
+        return "text-ink-2";
     }
   };
 
-  const hasFilters = Boolean(actionFilter || sourceFilter);
+  const uniqueSources = useMemo(() => {
+    const s = new Set<string>();
+    for (const d of decisions) {
+      if (d.source_id) s.add(d.source_id);
+    }
+    return Array.from(s).sort();
+  }, [decisions]);
+
+  const actionCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const d of decisions) counts[d.action] = (counts[d.action] ?? 0) + 1;
+    return counts;
+  }, [decisions]);
 
   return (
-    <div className="flex h-full flex-col gap-4 p-5">
-      {/* Header & Filters */}
-      <div className="flex flex-wrap items-end justify-between gap-3 rounded-md border border-border bg-card/90 p-3.5">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-            <Scale className="h-4 w-4 text-[color:var(--status-current)]" />
-            <span>Decision Audit Log</span>
-            {decisionsQuery.data && (
-              <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground">
-                {decisionsQuery.data.length} rows
+    <div className="inspector-workspace decision-workspace">
+      {/* Left 8-col Ruled Docket Table */}
+      <div className="workbench-panel inspector-workspace-main flex min-h-0 flex-col overflow-hidden">
+        {/* Header + Filters */}
+        <div className="analysis-heading analysis-heading-decisions border-b border-rule px-4 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+                <span className="section-emblem">
+                <Gavel className="h-4 w-4" />
               </span>
-            )}
+              <div>
+                <p className="section-purpose">Audit trail</p>
+                <h1 className="page-title">Decision log</h1>
+                <p className="page-subtitle mt-0.5 text-m-2">
+                  See what changed, which claim it affected, and why.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button id={DETAILS_TOGGLE_ID} type="button" size="sm" variant="outline"
+                aria-expanded={detailsOpen} aria-controls={DETAILS_ID} onClick={() => setDetailsOpen((value) => !value)}>
+                <PanelRight aria-hidden="true" className="h-4 w-4" /> {detailsOpen ? "Hide details" : "Show details"}
+              </Button>
+              <div className="w-40">
+                <select
+                  aria-label="Filter by action"
+                  value={actionFilter}
+                  onChange={(e) => setActionFilter(e.target.value)}
+                  className="field field-mono h-8"
+                >
+                  <option value="">All actions</option>
+                  {meta.actions.map((act) => (
+                    <option key={act} value={act}>
+                      {getActionLabel(meta, act)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="w-44">
+                <select
+                  aria-label="Filter by source"
+                  value={sourceFilter}
+                  onChange={(e) => setSourceFilter(e.target.value)}
+                  className="field field-mono h-8"
+                >
+                  <option value="">All sources</option>
+                  {uniqueSources.map((src) => (
+                    <option key={src} value={src}>
+                      {src}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {(actionFilter || sourceFilter) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionFilter("");
+                    setSourceFilter("");
+                  }}
+                  className="cursor-pointer rounded-full border border-rule px-2.5 py-1 font-mono text-m-2 uppercase tracking-[0.06em] text-ink-3 transition-colors hover:border-ink hover:text-ink"
+                >
+                  Clear
+                </button>
+              )}
+
+              <span className="rounded-full border border-rule bg-surface-alt px-2.5 py-1 font-mono text-m-2 tabular-nums text-ink-2">
+                {decisions.length} decisions
+              </span>
+            </div>
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            Click any row to focus its claim node on the Live Graph.
-          </p>
+
+          {/* Action summary ribbon */}
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            {meta.actions.map((act) => {
+              const count = actionCounts[act] ?? 0;
+              const active = actionFilter === act;
+              return (
+                <button
+                  key={act}
+                  type="button"
+                  onClick={() => setActionFilter(active ? "" : act)}
+                  disabled={count === 0 && !active}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-m-2 uppercase tracking-[0.06em] transition-colors disabled:cursor-default disabled:opacity-40",
+                    act === "QUARANTINE" ? "" : "bg-surface-raised",
+                    actionClass(act),
+                    active
+                      ? "border-ink ring-1 ring-ink/15"
+                      : "border-rule hover:border-rule-strong"
+                  )}
+                >
+                  {getActionLabel(meta, act)}
+                  <span className="text-[9px] font-bold tabular-nums opacity-70">{count}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-end gap-2.5">
-          <div>
-            <label
-              htmlFor="decision-filter-action"
-              className="mb-1 block text-[10px] uppercase tracking-wider text-muted-foreground"
-            >
-              Action
-            </label>
-            <select
-              id="decision-filter-action"
-              value={actionFilter}
-              onChange={(e) => setActionFilter(e.target.value)}
-              className="h-8 rounded border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            >
-              <option value="">All actions</option>
-              {meta.actions.map((act) => (
-                <option key={act} value={act}>
-                  {meta.action_labels[act] ?? act}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="decision-filter-source"
-              className="mb-1 block text-[10px] uppercase tracking-wider text-muted-foreground"
-            >
-              Source
-            </label>
-            <select
-              id="decision-filter-source"
-              value={sourceFilter}
-              onChange={(e) => setSourceFilter(e.target.value)}
-              className="h-8 rounded border border-input bg-background px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            >
-              <option value="">All sources</option>
-              {sourcesQuery.data?.map((src) => (
-                <option key={src.id} value={src.id}>
-                  {src.name} ({src.trust.toFixed(2)})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {hasFilters && (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setActionFilter("");
-                setSourceFilter("");
-              }}
-            >
-              <FilterX className="h-3.5 w-3.5" />
-              Clear
-            </Button>
+        {/* Docket Table */}
+        <div className="min-h-0 flex-1 overflow-auto bg-surface-raised/40">
+          {decisionsQuery.isLoading ? (
+            <div className="space-y-2 p-4">
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+            </div>
+          ) : decisions.length === 0 ? (
+            <div className="grain-soft flex h-full items-center justify-center p-8">
+              <div className="card-paper max-w-sm p-6 text-center">
+                <Scale className="mx-auto h-6 w-6 text-ink-3" />
+                <p className="mt-2 font-serif text-m0 font-semibold text-ink">
+                  No decisions match this filter
+                </p>
+                <p className="mt-1 text-m-1 text-ink-2">
+                  Clear the filters or load example claims from the Timeline.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <table className="ledger-table decision-table w-full min-w-[19rem] table-fixed border-collapse text-left">
+              <thead className="sticky top-0 z-10 border-b border-rule bg-ground/95 font-mono text-m-2 uppercase tracking-[0.1em] text-ink-3 backdrop-blur-sm">
+                <tr>
+                  <th className="w-[21%] px-3 py-2 font-medium">When</th>
+                  <th className="w-[26%] px-3 py-2 font-medium sm:w-32">Action</th>
+                  <th className="px-3 py-2 font-medium">What happened</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-rule/70">
+                {decisions.map((d) => {
+                  const isSelected = selectedDecisionId === d.id;
+                  const copy = decisionCopy(
+                    d, claimsById.get(d.new_claim_id ?? ""), claimsById.get(d.old_claim_id ?? "")
+                  );
+                  return (
+                    <tr
+                      key={d.id}
+                      data-selected={isSelected}
+                      onMouseEnter={() => setHoveredDecision(d)}
+                      onMouseLeave={() => setHoveredDecision(null)}
+                      onClick={() => {
+                        setSelectedDecisionId(d.id);
+                        setDetailsOpen(true);
+                      }}
+                      className={cn(
+                        "cursor-pointer border-l-2 transition-colors duration-150",
+                        isSelected
+                          ? "border-l-status-current bg-status-current-soft"
+                          : "border-l-transparent hover:bg-ground/70"
+                      )}
+                    >
+                      <td
+                        className="px-3 py-2 text-m-2 tabular-nums text-ink-3"
+                      >
+                        <time dateTime={d.created_at}>{formatAbsDateTime(d.created_at)}</time>
+                      </td>
+                      <td className="px-3 py-2">
+                        <button
+                          type="button"
+                          aria-pressed={isSelected}
+                          className={cn(
+                            "max-w-full cursor-pointer break-words rounded-sm text-left text-m-2 font-semibold underline-offset-3 hover:underline",
+                            actionClass(d.action)
+                          )}
+                        >
+                          {getActionLabel(meta, d.action)}
+                        </button>
+                      </td>
+                      <td className="break-words px-3 py-2 text-m-1 text-ink">
+                        <p>{copy.description}</p>
+                        {d.source_id && <p className="mt-1 text-m-2 text-ink-3">Source: {d.source_id}</p>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           )}
         </div>
       </div>
 
-      {/* Table container */}
-      <div className="min-h-0 flex-1 overflow-auto rounded-md border border-border bg-card/90">
-        {decisionsQuery.isLoading ? (
-          <div className="space-y-2 p-4">
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-9 w-full" />
-            <Skeleton className="h-9 w-full" />
-          </div>
-        ) : decisionsQuery.isError ? (
-          <div className="p-6 text-center text-xs text-[color:var(--status-rejected)]">
-            Failed to load decisions from GET /decisions.
-          </div>
-        ) : !decisionsQuery.data || decisionsQuery.data.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center p-8 text-center">
-            <Scale className="h-6 w-6 text-muted-foreground" />
-            <p className="mt-2 text-xs font-semibold text-foreground">
-              {hasFilters
-                ? "No decisions match the active filters"
-                : "No decisions recorded yet"}
-            </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              {hasFilters
-                ? "Clear the action or source filter to view all logged decisions."
-                : "Open the Live Graph and seed the demo world or ingest a statement."}
-            </p>
-            {!hasFilters && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="mt-3"
-                onClick={() => setActivePage("live-graph")}
-              >
-                Go to Live Graph
-              </Button>
-            )}
-          </div>
-        ) : (
-          <table className="w-full border-collapse text-left text-xs">
-            <thead className="sticky top-0 z-10 border-b border-border bg-card text-[10px] uppercase tracking-wider text-muted-foreground">
-              <tr>
-                <th className="px-3 py-2.5">Time</th>
-                <th className="px-3 py-2.5">Action</th>
-                <th className="px-3 py-2.5">Conflict Type</th>
-                <th className="px-3 py-2.5">Source</th>
-                <th className="px-3 py-2.5 text-right">New</th>
-                <th className="px-3 py-2.5 text-right">Old</th>
-                <th className="px-3 py-2.5 text-right">Margin</th>
-                <th className="px-3 py-2.5">Reason</th>
-                <th className="px-3 py-2.5 text-right">Focus</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/70">
-              {decisionsQuery.data.map((dec) => {
-                const actionColor = meta.action_colors[dec.action] ?? "#22d3ee";
-                const actionLabel = meta.action_labels[dec.action] ?? dec.action;
-                const conflictLabel =
-                  meta.conflict_labels[dec.conflict_type] ?? dec.conflict_type;
-                return (
-                  <tr
-                    key={dec.id}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`Focus graph node for ${actionLabel} decision ${dec.id}`}
-                    onClick={() => handleRowSelect(dec)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        handleRowSelect(dec);
-                      }
-                    }}
-                    className="cursor-pointer transition-colors hover:bg-accent/60 focus-visible:bg-accent/70 focus-visible:outline-none"
-                  >
-                    <td className="whitespace-nowrap px-3 py-2.5 text-[11px] text-muted-foreground">
-                      {dec.created_at.slice(11, 19)}Z
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5">
-                      <span
-                        style={{
-                          color: actionColor,
-                          borderColor: `${actionColor}66`,
-                          backgroundColor: `${actionColor}1c`,
-                        }}
-                        className="inline-flex rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
-                      >
-                        {actionLabel}
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-[11px] text-secondary-foreground">
-                      {conflictLabel}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-[11px] text-foreground">
-                      {dec.source_id ?? "n/a"}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-right text-[11px] text-foreground">
-                      {formatNumber(dec.score_new)}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-right text-[11px] text-muted-foreground">
-                      {formatNumber(dec.score_old)}
-                    </td>
-                    <td
-                      style={{ color: actionColor }}
-                      className="whitespace-nowrap px-3 py-2.5 text-right text-[11px] font-semibold"
-                    >
-                      {formatNumber(dec.margin, true)}
-                    </td>
-                    <td className="max-w-md px-3 py-2.5 text-[11px] leading-snug text-foreground">
-                      {dec.reason}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-right">
-                      <ArrowUpRight className="ml-auto h-3.5 w-3.5 text-muted-foreground" />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <InspectorDock id={DETAILS_ID} toggleId={DETAILS_TOGGLE_ID} title="Decision details"
+        expanded={detailsOpen} onExpandedChange={setDetailsOpen}>
+        <div className="inspector-reading">
+          {activeDecision ? (
+            <>
+              <DecisionSummary key={activeDecision.id} decision={activeDecision} meta={meta}
+                incoming={claimsById.get(activeDecision.new_claim_id ?? "")} previous={claimsById.get(activeDecision.old_claim_id ?? "")}
+                onOpenClaim={highlightedClaimId ? () => focusClaimOnGraph(highlightedClaimId) : undefined} />
+              <InspectorDetails label="Timeline preview">
+                <div className="flex h-72 overflow-hidden rounded-md border border-rule">
+                  <BeliefTimeline nodes={graphQuery.data?.nodes ?? []} edges={graphQuery.data?.edges ?? []}
+                    meta={meta} selectedClaimId={highlightedClaimId} highlightedClaimId={highlightedClaimId}
+                    onSelectClaim={focusClaimOnGraph} />
+                </div>
+              </InspectorDetails>
+            </>
+          ) : <p className="text-m-1 text-ink-2">Select a decision to see what changed and why.</p>}
+        </div>
+      </InspectorDock>
     </div>
   );
 }

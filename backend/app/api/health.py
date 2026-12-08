@@ -24,7 +24,10 @@ class HealthResponse(BaseModel):
     service: str
     version: str
     llm_provider: str
+    llm_active_provider: str
     llm_model: str
+    llm_fallback_used: bool = False
+    llm_last_error: str | None = None
     embedding_model: str
     db_ready: bool
     tables: list[str]
@@ -38,6 +41,7 @@ def health_check(request: Request) -> HealthResponse:
     """Return service health, SQLite table status, and active provider metadata."""
     settings = request.app.state.settings
     store = request.app.state.store
+    llm = request.app.state.llm
     tables = store.db.list_tables()
     predicates = store.predicates.list_all()
     priors = store.sources.list_priors()
@@ -46,7 +50,10 @@ def health_check(request: Request) -> HealthResponse:
         service=_SERVICE_NAME,
         version=_SERVICE_VERSION,
         llm_provider=settings.llm_provider,
-        llm_model=settings.resolved_model(),
+        llm_active_provider=getattr(llm, "provider_name", settings.llm_provider),
+        llm_model=getattr(llm, "model", settings.resolved_model()),
+        llm_fallback_used=bool(getattr(llm, "fallback_used", False)),
+        llm_last_error=getattr(llm, "last_error", None),
         embedding_model=settings.embedding_model,
         db_ready=_REQUIRED_CORE_TABLES.issubset(set(tables)),
         tables=tables,

@@ -14,8 +14,12 @@ from app.store.models import ExtractedClaim, ExtractionResponse
 
 EXTRACT_PROMPT_FILE = "extract_claims.txt"
 
-# Sentence splitter that avoids breaking on decimal/dotted version tokens (e.g. 1.2.4).
-_SENTENCE_SPLIT_RE = re.compile(r"(?<!\d)\.(?:\s+|$)|;\s+|\n+")
+# Sentence splitter that avoids breaking on decimal/dotted version tokens (e.g. 1.2.4)
+# or common title abbreviations (Dr., Prof., Mr., Ms., Mrs., St., Jr., Sr.).
+_SENTENCE_SPLIT_RE = re.compile(
+    r"(?<!\d)(?<!\bDr)(?<!\bProf)(?<!\bMr)(?<!\bMs)(?<!\bMrs)(?<!\bSt)(?<!\bJr)(?<!\bSr)\.(?:\s+|$)|;\s+|\n+",
+    re.IGNORECASE,
+)
 
 # Leading English articles stripped from entity/object phrases.
 _LEADING_ARTICLE_RE = re.compile(r"^(?:the|a|an)\s+", re.IGNORECASE)
@@ -83,6 +87,37 @@ _GENERAL_SVO_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Pattern D: passive ownership/assignment ("X is owned by Y").
+_PASSIVE_SVO_RE = re.compile(
+    r"^(?P<subject>.+?)\s+"
+    r"(?:is|was|are|were|has\s+been|have\s+been|had\s+been)\s+"
+    r"(?P<verb>[a-z]+ed)\s+by\s+(?P<object>.+?)$",
+    re.IGNORECASE,
+)
+
+# Auxiliary verbs left on the subject by passive/perfect constructions ("API was migrated").
+_SUBJECT_AUX_SUFFIX_RE = re.compile(
+    r"\s+(?:was|were|is|are|has\s+been|have\s+been|had\s+been|got|been|"
+    r"will\s+be|is\s+now|are\s+now|just|recently)$",
+    re.IGNORECASE,
+)
+
+# Trailing time qualifiers that are not part of the claim value.
+_TEMPORAL_SUFFIX_RE = re.compile(
+    r"\s+(?:on|at|as\s+of|since|from|by)\s+\d{4}-\d{2}-\d{2}.*$"
+    r"|\s+(?:last|this|next)\s+(?:week|month|quarter|year).*$"
+    r"|\s+(?:on|in)\s+(?:january|february|march|april|may|june|july|august|"
+    r"september|october|november|december)\s+\d{4}.*$",
+    re.IGNORECASE,
+)
+
+# A second clause glued on with "and" ("X is owned by Y and depends on Z").
+_TRAILING_AND_CLAUSE_RE = re.compile(
+    r"\s+and\s+(?:also\s+)?"
+    r"(?=(?:depends|uses|runs|needs|requires|owns|is|has|supports)\b).+$",
+    re.IGNORECASE,
+)
+
 # Verbs that map singular/plural base forms into a consistent snake_case verb token.
 _VERB_BASE_NORMALIZATION: dict[str, str] = {
     "use": "uses",
@@ -123,6 +158,24 @@ def _clean_phrase(value: str) -> str:
     cleaned = value.strip().rstrip(".!,;:")
     cleaned = re.sub(r"\s+", " ", cleaned)
     cleaned = _LEADING_ARTICLE_RE.sub("", cleaned).strip()
+    return cleaned
+
+
+def _clean_subject(value: str) -> str:
+    """Remove passive/perfect auxiliary verbs left on a subject phrase."""
+    cleaned = _clean_phrase(value)
+    previous = None
+    while cleaned and cleaned != previous:
+        previous = cleaned
+        cleaned = _SUBJECT_AUX_SUFFIX_RE.sub("", cleaned).strip()
+    return cleaned
+
+
+def _clean_object(value: str) -> str:
+    """Remove trailing time qualifiers and a second glued-on clause from an object."""
+    cleaned = _clean_phrase(value)
+    cleaned = _TEMPORAL_SUFFIX_RE.sub("", cleaned).strip().rstrip(".!,;:")
+    cleaned = _TRAILING_AND_CLAUSE_RE.sub("", cleaned).strip().rstrip(".!,;:")
     return cleaned
 
 
@@ -215,15 +268,15 @@ def _parse_single_sentence(
     # 4. Match generic SVO grammar patterns in specificity order.
     pkg_match = _PACKAGE_SVO_RE.match(working)
     if pkg_match:
-        subject = _clean_phrase(pkg_match.group("subject"))
+        subject = _clean_subject(pkg_match.group("subject"))
         verb_tok = _normalize_verb(pkg_match.group("verb"))
         predicate = f"{verb_tok}_package"
-        obj = _clean_phrase(pkg_match.group("object"))
+        obj = _clean_object(pkg_match.group("object"))
     else:
         adopt_match = _ADOPTION_SVO_RE.match(working)
         if adopt_match:
-            subject = _clean_phrase(adopt_match.group("subject"))
-            raw_obj = _clean_phrase(adopt_match.group("object"))
+            subject = _clean_subject(adopt_match.group("subject"))
+            raw_obj = _clean_object(adopt_match.group("object"))
             ver_match = _VERSION_OBJECT_RE.match(raw_obj)
             if ver_match:
                 tool = ver_match.group("tool").strip().lower()
@@ -233,23 +286,29 @@ def _parse_single_sentence(
                 predicate = _normalize_verb(adopt_match.group("verb"))
                 obj = raw_obj
         else:
-            gen_match = _GENERAL_SVO_RE.match(working)
-            if gen_match:
-                subject = _clean_phrase(gen_match.group("subject"))
-                verb_tok = _normalize_verb(gen_match.group("verb"))
-                raw_obj = _clean_phrase(gen_match.group("object"))
-                # Handle "<subject> has/is_in <known_predicate> <value>" generically.
-                parts = raw_obj.split(" ", 1)
-                if (
-                    verb_tok in ("has", "is_in")
-                    and len(parts) == 2
-                    and parts[0].lower() in known_predicates
-                ):
-                    predicate = parts[0].lower()
-                    obj = _clean_phrase(parts[1])
-                else:
-                    predicate = verb_tok
-                    obj = raw_obj
+            passive_match = _PASSIVE_SVO_RE.match(working)
+            if passive_match:
+                subject = _clean_subject(passive_match.group("subject"))
+                predicate = _normalize_verb(passive_match.group("verb") + "_by")
+                obj = _clean_object(passive_match.group("object"))
+            else:
+                gen_match = _GENERAL_SVO_RE.match(working)
+                if gen_match:
+                    subject = _clean_subject(gen_match.group("subject"))
+                    verb_tok = _normalize_verb(gen_match.group("verb"))
+                    raw_obj = _clean_object(gen_match.group("object"))
+                    # Handle "<subject> has/is_in <known_predicate> <value>" generically.
+                    parts = raw_obj.split(" ", 1)
+                    if (
+                        verb_tok in ("has", "is_in")
+                        and len(parts) == 2
+                        and parts[0].lower() in known_predicates
+                    ):
+                        predicate = parts[0].lower()
+                        obj = _clean_object(parts[1])
+                    else:
+                        predicate = verb_tok
+                        obj = raw_obj
 
     if not subject or not predicate or not obj:
         return None

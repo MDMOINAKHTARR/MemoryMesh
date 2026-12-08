@@ -220,6 +220,7 @@ def run_playground(
         question=payload.question,
         embeddings=embeddings,
         llm=llm,
+        mem0=request.app.state.mem0_index,
     )
     rag_out = run_vector_rag(
         facts=facts,

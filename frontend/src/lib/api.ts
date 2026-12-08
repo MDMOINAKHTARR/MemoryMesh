@@ -12,6 +12,7 @@ import {
   HealthResponseSchema,
   IngestResponseSchema,
   MetaResponseSchema,
+  MemorySearchSchema,
   QueryResponseSchema,
   ResolveReviewResponseSchema,
   ReviewDetailSchema,
@@ -55,8 +56,13 @@ export type {
   TrustEvent,
 } from "@/lib/schemas";
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "") || "http://localhost:8000";
+const rawApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "");
+if (!rawApiBaseUrl) {
+  throw new Error(
+    "VITE_API_BASE_URL is required (set it in frontend/.env or environment)."
+  );
+}
+export const API_BASE_URL = rawApiBaseUrl;
 
 export const BenchmarkFactSchema = z.object({
   text: z.string(),
@@ -125,6 +131,16 @@ export interface PlaygroundRequestPayload {
   scope?: Record<string, string> | null;
 }
 
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 async function requestJson<T>(
   path: string,
   schema: { parse: (input: unknown) => T },
@@ -153,11 +169,15 @@ async function requestJson<T>(
     } catch {
       // Ignore non-JSON error payloads.
     }
-    throw new Error(`API error (${detail}) on ${path}`);
+    throw new ApiError(response.status, `API error (${detail}) on ${path}`);
   }
 
   const raw: unknown = await response.json();
   return schema.parse(raw);
+}
+
+export function searchActiveMemory(criteria: { q: string } | { related_to: string }) {
+  return requestJson(`/memory/search?${new URLSearchParams(criteria)}`, MemorySearchSchema);
 }
 
 export function fetchHealth(): Promise<HealthResponse> {
@@ -224,7 +244,8 @@ export function fetchClaimHistory(claimId: string): Promise<ClaimHistoryResponse
 }
 
 export interface IngestPayload {
-  text: string;
+  text?: string;
+  claim?: { subject: string; predicate: string; object: string };
   source_id: string;
   source_type: string;
   observed_at?: string;

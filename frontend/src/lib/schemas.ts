@@ -1,11 +1,24 @@
 import { z } from "zod";
 
+export const DecisionAction = {
+  INSERT: "INSERT",
+  REPLACE: "REPLACE",
+  COEXIST: "COEXIST",
+  QUARANTINE: "QUARANTINE",
+  REJECT: "REJECT",
+  NOOP: "NOOP",
+  RECHECK: "RECHECK",
+} as const;
+
 export const HealthResponseSchema = z.object({
   status: z.string(),
   service: z.string(),
   version: z.string(),
   llm_provider: z.string(),
+  llm_active_provider: z.string().optional(),
   llm_model: z.string(),
+  llm_fallback_used: z.boolean().optional(),
+  llm_last_error: z.string().nullable().optional(),
   embedding_model: z.string(),
   db_ready: z.boolean(),
   tables: z.array(z.string()),
@@ -145,6 +158,18 @@ export const GraphResponseSchema = z.object({
   edges: z.array(GraphEdgeSchema),
 });
 
+export const MemorySearchSchema = z.object({
+  engine: z.string().nullable(),
+  matches: z.array(z.object({
+    id: z.string(),
+    subject: z.string(),
+    predicate: z.string(),
+    object: z.string(),
+    source: z.string(),
+    status: z.string(),
+  })),
+});
+
 export const ClaimHistoryResponseSchema = z.object({
   claim_id: z.string(),
   chain: z.array(GraphNodeSchema),
@@ -258,6 +283,7 @@ export const QueryResponseSchema = z.object({
   answer: z.string(),
   answer_source: z.string(),
   supporting_claims: z.array(SupportingClaimSchema),
+  answer_claim_ids: z.array(z.string()).optional(),
   open_conflicts: z.array(OpenConflictSchema),
 });
 

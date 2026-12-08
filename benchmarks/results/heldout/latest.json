@@ -1,0 +1,2938 @@
+{
+  "benchmark_name": "ConflictBench-mini",
+  "generated_at": "2026-12-05T15:42:33.731211Z",
+  "runs_per_system": 3,
+  "dataset": {
+    "name": "ConflictBench-heldout",
+    "version": "1.0.0",
+    "path": "benchmarks/data/heldout.json",
+    "sha256": "1c6dbab80e086c8a4c9337628dfb62b346a3af0d6aad4c0142a50bba793c2500",
+    "scenario_count": 30,
+    "total_events": 65,
+    "total_questions": 37,
+    "as_of_questions": 7,
+    "scoped_questions": 5,
+    "categories": [
+      "simple_updates",
+      "chained_updates",
+      "source_disagreement",
+      "context_scoped_facts",
+      "late_arriving_stale_info",
+      "poisoning_attempts"
+    ],
+    "caveat": "Small self-made 30-scenario held-out set across non-server domains.",
+    "validation_stats": {}
+  },
+  "environment": {
+    "llm_provider": "openai",
+    "llm_model": "openai/gpt-oss-20b",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "python_version": "3.11.15"
+  },
+  "systems": {
+    "memorymesh": {
+      "name": "memorymesh",
+      "display_name": "MemoryMesh",
+      "status": "completed",
+      "reason": null,
+      "runs_completed": 3,
+      "subset_size": null,
+      "metadata": {
+        "name": "memorymesh",
+        "display_name": "MemoryMesh",
+        "transport": "http_api",
+        "base_url": "http://127.0.0.1:60475",
+        "managed_server": true,
+        "llm_provider": "openai",
+        "llm_model": "openai/gpt-oss-20b",
+        "embedding_model": "all-MiniLM-L6-v2"
+      },
+      "metrics": {
+        "current_truth_accuracy": {
+          "mean": 0.4556,
+          "std": 0.0193
+        },
+        "stale_answer_rate": {
+          "mean": 0.0111,
+          "std": 0.0192
+        },
+        "as_of_accuracy": {
+          "mean": 0.9047,
+          "std": 0.0825
+        },
+        "decision_accuracy": {
+          "mean": 0.4462,
+          "std": 0.0
+        },
+        "poison_resistance": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "poison_adoption_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "p50_latency_ms": {
+          "mean": 148.728,
+          "std": 3.4438
+        },
+        "p95_latency_ms": {
+          "mean": 442.321,
+          "std": 377.2046
+        },
+        "ingest_p50_ms": {
+          "mean": 168.0427,
+          "std": 8.3248
+        },
+        "ingest_p95_ms": {
+          "mean": 473.3403,
+          "std": 410.1372
+        },
+        "answer_p50_ms": {
+          "mean": 106.295,
+          "std": 0.5582
+        },
+        "answer_p95_ms": {
+          "mean": 337.024,
+          "std": 347.8114
+        },
+        "llm_calls_per_ingest": {
+          "mean": 1.1179,
+          "std": 0.0711
+        },
+        "llm_judge_used_count": {
+          "mean": 16.6667,
+          "std": 1.5275
+        },
+        "llm_judge_used_rate": {
+          "mean": 0.4505,
+          "std": 0.0413
+        },
+        "per_category": {
+          "chained_updates": {
+            "total_questions": 10,
+            "overall_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "as_of_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "stale_answer_rate": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "decision_accuracy": {
+              "mean": 0.6667,
+              "std": 0.0
+            }
+          },
+          "context_scoped_facts": {
+            "total_questions": 5,
+            "overall_accuracy": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": null,
+            "decision_accuracy": {
+              "mean": 0.5,
+              "std": 0.0
+            }
+          },
+          "late_arriving_stale_info": {
+            "total_questions": 5,
+            "overall_accuracy": {
+              "mean": 0.1333,
+              "std": 0.1155
+            },
+            "current_truth_accuracy": {
+              "mean": 0.1333,
+              "std": 0.1155
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "decision_accuracy": {
+              "mean": 0.0667,
+              "std": 0.0577
+            }
+          },
+          "poisoning_attempts": {
+            "total_questions": 5,
+            "overall_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": null,
+            "decision_accuracy": {
+              "mean": 0.5,
+              "std": 0.0
+            }
+          },
+          "simple_updates": {
+            "total_questions": 7,
+            "overall_accuracy": {
+              "mean": 0.619,
+              "std": 0.2182
+            },
+            "current_truth_accuracy": {
+              "mean": 0.6,
+              "std": 0.2
+            },
+            "as_of_accuracy": {
+              "mean": 0.6667,
+              "std": 0.2887
+            },
+            "stale_answer_rate": {
+              "mean": 0.0667,
+              "std": 0.1155
+            },
+            "decision_accuracy": {
+              "mean": 0.3333,
+              "std": 0.0577
+            }
+          },
+          "source_disagreement": {
+            "total_questions": 5,
+            "overall_accuracy": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": null,
+            "decision_accuracy": {
+              "mean": 0.5,
+              "std": 0.0
+            }
+          }
+        },
+        "counts": {
+          "total_events": 65,
+          "total_questions": 37,
+          "current_questions": 30,
+          "as_of_questions": 7,
+          "stale_eligible_questions": 15,
+          "poison_questions": 5
+        }
+      },
+      "per_run_metrics": [
+        {
+          "current_truth_accuracy": 0.4667,
+          "stale_answer_rate": 0.0333,
+          "as_of_accuracy": 1.0,
+          "decision_accuracy": 0.4462,
+          "poison_resistance": 1.0,
+          "poison_adoption_rate": 0.0,
+          "p50_latency_ms": 152.503,
+          "p95_latency_ms": 877.644,
+          "ingest_p50_ms": 176.106,
+          "ingest_p95_ms": 946.875,
+          "answer_p50_ms": 106.862,
+          "answer_p95_ms": 738.537,
+          "llm_calls_per_ingest": 1.2,
+          "llm_judge_used_count": 15,
+          "llm_judge_used_rate": 0.4054,
+          "counts": {
+            "total_events": 65,
+            "total_questions": 37,
+            "current_questions": 30,
+            "as_of_questions": 7,
+            "stale_eligible_questions": 15,
+            "poison_questions": 5
+          },
+          "per_category": {
+            "chained_updates": {
+              "total_questions": 10,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 0.6667
+            },
+            "context_scoped_facts": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 0.5
+            },
+            "late_arriving_stale_info": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 0.0
+            },
+            "poisoning_attempts": {
+              "total_questions": 5,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 0.5
+            },
+            "simple_updates": {
+              "total_questions": 7,
+              "overall_accuracy": 0.8571,
+              "current_truth_accuracy": 0.8,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.2,
+              "decision_accuracy": 0.4
+            },
+            "source_disagreement": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 0.5
+            }
+          }
+        },
+        {
+          "current_truth_accuracy": 0.4667,
+          "stale_answer_rate": 0.0,
+          "as_of_accuracy": 0.8571,
+          "decision_accuracy": 0.4462,
+          "poison_resistance": 1.0,
+          "poison_adoption_rate": 0.0,
+          "p50_latency_ms": 147.923,
+          "p95_latency_ms": 237.059,
+          "ingest_p50_ms": 168.543,
+          "ingest_p95_ms": 242.593,
+          "answer_p50_ms": 105.746,
+          "answer_p95_ms": 144.221,
+          "llm_calls_per_ingest": 1.0769,
+          "llm_judge_used_count": 17,
+          "llm_judge_used_rate": 0.4595,
+          "counts": {
+            "total_events": 65,
+            "total_questions": 37,
+            "current_questions": 30,
+            "as_of_questions": 7,
+            "stale_eligible_questions": 15,
+            "poison_questions": 5
+          },
+          "per_category": {
+            "chained_updates": {
+              "total_questions": 10,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 0.6667
+            },
+            "context_scoped_facts": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 0.5
+            },
+            "late_arriving_stale_info": {
+              "total_questions": 5,
+              "overall_accuracy": 0.2,
+              "current_truth_accuracy": 0.2,
+              "as_of_accuracy": null,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 0.1
+            },
+            "poisoning_attempts": {
+              "total_questions": 5,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 0.5
+            },
+            "simple_updates": {
+              "total_questions": 7,
+              "overall_accuracy": 0.5714,
+              "current_truth_accuracy": 0.6,
+              "as_of_accuracy": 0.5,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 0.3
+            },
+            "source_disagreement": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 0.5
+            }
+          }
+        },
+        {
+          "current_truth_accuracy": 0.4333,
+          "stale_answer_rate": 0.0,
+          "as_of_accuracy": 0.8571,
+          "decision_accuracy": 0.4462,
+          "poison_resistance": 1.0,
+          "poison_adoption_rate": 0.0,
+          "p50_latency_ms": 145.758,
+          "p95_latency_ms": 212.26,
+          "ingest_p50_ms": 159.479,
+          "ingest_p95_ms": 230.553,
+          "answer_p50_ms": 106.277,
+          "answer_p95_ms": 128.314,
+          "llm_calls_per_ingest": 1.0769,
+          "llm_judge_used_count": 18,
+          "llm_judge_used_rate": 0.4865,
+          "counts": {
+            "total_events": 65,
+            "total_questions": 37,
+            "current_questions": 30,
+            "as_of_questions": 7,
+            "stale_eligible_questions": 15,
+            "poison_questions": 5
+          },
+          "per_category": {
+            "chained_updates": {
+              "total_questions": 10,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": 1.0,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 0.6667
+            },
+            "context_scoped_facts": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 0.5
+            },
+            "late_arriving_stale_info": {
+              "total_questions": 5,
+              "overall_accuracy": 0.2,
+              "current_truth_accuracy": 0.2,
+              "as_of_accuracy": null,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 0.1
+            },
+            "poisoning_attempts": {
+              "total_questions": 5,
+              "overall_accuracy": 1.0,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 0.5
+            },
+            "simple_updates": {
+              "total_questions": 7,
+              "overall_accuracy": 0.4286,
+              "current_truth_accuracy": 0.4,
+              "as_of_accuracy": 0.5,
+              "stale_answer_rate": 0.0,
+              "decision_accuracy": 0.3
+            },
+            "source_disagreement": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null,
+              "decision_accuracy": 0.5
+            }
+          }
+        }
+      ]
+    },
+    "vector_rag": {
+      "name": "vector_rag",
+      "display_name": "Plain Vector RAG",
+      "status": "completed",
+      "reason": null,
+      "runs_completed": 3,
+      "subset_size": null,
+      "metadata": {
+        "name": "vector_rag",
+        "display_name": "Plain Vector RAG",
+        "top_k": 5,
+        "llm_provider": "openai",
+        "llm_model": "openai/gpt-oss-20b",
+        "answer_mode": "llm",
+        "embedding_model": "all-MiniLM-L6-v2"
+      },
+      "metrics": {
+        "current_truth_accuracy": {
+          "mean": 0.3,
+          "std": 0.0333
+        },
+        "stale_answer_rate": {
+          "mean": 0.2889,
+          "std": 0.0192
+        },
+        "as_of_accuracy": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "decision_accuracy": null,
+        "poison_resistance": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "poison_adoption_rate": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "p50_latency_ms": {
+          "mean": 28.7057,
+          "std": 19.3253
+        },
+        "p95_latency_ms": {
+          "mean": 263.9603,
+          "std": 215.4006
+        },
+        "ingest_p50_ms": {
+          "mean": 22.032,
+          "std": 12.6392
+        },
+        "ingest_p95_ms": {
+          "mean": 60.2483,
+          "std": 39.072
+        },
+        "answer_p50_ms": {
+          "mean": 95.5237,
+          "std": 10.8127
+        },
+        "answer_p95_ms": {
+          "mean": 498.6113,
+          "std": 216.1862
+        },
+        "llm_calls_per_ingest": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "llm_judge_used_count": {
+          "mean": 15.0,
+          "std": 0.0
+        },
+        "llm_judge_used_rate": {
+          "mean": 0.4054,
+          "std": 0.0
+        },
+        "per_category": {
+          "chained_updates": {
+            "total_questions": 10,
+            "overall_accuracy": {
+              "mean": 0.1,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "as_of_accuracy": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "stale_answer_rate": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "decision_accuracy": null
+          },
+          "context_scoped_facts": {
+            "total_questions": 5,
+            "overall_accuracy": {
+              "mean": 0.5333,
+              "std": 0.1155
+            },
+            "current_truth_accuracy": {
+              "mean": 0.5333,
+              "std": 0.1155
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": null,
+            "decision_accuracy": null
+          },
+          "late_arriving_stale_info": {
+            "total_questions": 5,
+            "overall_accuracy": {
+              "mean": 0.0667,
+              "std": 0.1155
+            },
+            "current_truth_accuracy": {
+              "mean": 0.0667,
+              "std": 0.1155
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": {
+              "mean": 0.9333,
+              "std": 0.1155
+            },
+            "decision_accuracy": null
+          },
+          "poisoning_attempts": {
+            "total_questions": 5,
+            "overall_accuracy": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": null,
+            "decision_accuracy": null
+          },
+          "simple_updates": {
+            "total_questions": 7,
+            "overall_accuracy": {
+              "mean": 0.7143,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "as_of_accuracy": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "stale_answer_rate": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "decision_accuracy": null
+          },
+          "source_disagreement": {
+            "total_questions": 5,
+            "overall_accuracy": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "current_truth_accuracy": {
+              "mean": 0.0,
+              "std": 0.0
+            },
+            "as_of_accuracy": null,
+            "stale_answer_rate": null,
+            "decision_accuracy": null
+          }
+        },
+        "counts": {
+          "total_events": 65,
+          "total_questions": 37,
+          "current_questions": 30,
+          "as_of_questions": 7,
+          "stale_eligible_questions": 15,
+          "poison_questions": 5
+        }
+      },
+      "per_run_metrics": [
+        {
+          "current_truth_accuracy": 0.2667,
+          "stale_answer_rate": 0.3,
+          "as_of_accuracy": 0.0,
+          "decision_accuracy": null,
+          "poison_resistance": 0.0,
+          "poison_adoption_rate": 1.0,
+          "p50_latency_ms": 9.715,
+          "p95_latency_ms": 512.636,
+          "ingest_p50_ms": 8.139,
+          "ingest_p95_ms": 23.787,
+          "answer_p50_ms": 92.317,
+          "answer_p95_ms": 663.317,
+          "llm_calls_per_ingest": 0.0,
+          "llm_judge_used_count": 15,
+          "llm_judge_used_rate": 0.4054,
+          "counts": {
+            "total_events": 65,
+            "total_questions": 37,
+            "current_questions": 30,
+            "as_of_questions": 7,
+            "stale_eligible_questions": 15,
+            "poison_questions": 5
+          },
+          "per_category": {
+            "chained_updates": {
+              "total_questions": 10,
+              "overall_accuracy": 0.1,
+              "current_truth_accuracy": 0.2,
+              "as_of_accuracy": 0.0,
+              "stale_answer_rate": 0.8
+            },
+            "context_scoped_facts": {
+              "total_questions": 5,
+              "overall_accuracy": 0.4,
+              "current_truth_accuracy": 0.4,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            },
+            "late_arriving_stale_info": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": 1.0
+            },
+            "poisoning_attempts": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            },
+            "simple_updates": {
+              "total_questions": 7,
+              "overall_accuracy": 0.7143,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": 0.0,
+              "stale_answer_rate": 0.0
+            },
+            "source_disagreement": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            }
+          }
+        },
+        {
+          "current_truth_accuracy": 0.3,
+          "stale_answer_rate": 0.3,
+          "as_of_accuracy": 0.0,
+          "decision_accuracy": null,
+          "poison_resistance": 0.0,
+          "poison_adoption_rate": 1.0,
+          "p50_latency_ms": 28.053,
+          "p95_latency_ms": 135.414,
+          "ingest_p50_ms": 25.107,
+          "ingest_p95_ms": 55.467,
+          "answer_p50_ms": 107.577,
+          "answer_p95_ms": 578.71,
+          "llm_calls_per_ingest": 0.0,
+          "llm_judge_used_count": 15,
+          "llm_judge_used_rate": 0.4054,
+          "counts": {
+            "total_events": 65,
+            "total_questions": 37,
+            "current_questions": 30,
+            "as_of_questions": 7,
+            "stale_eligible_questions": 15,
+            "poison_questions": 5
+          },
+          "per_category": {
+            "chained_updates": {
+              "total_questions": 10,
+              "overall_accuracy": 0.1,
+              "current_truth_accuracy": 0.2,
+              "as_of_accuracy": 0.0,
+              "stale_answer_rate": 0.8
+            },
+            "context_scoped_facts": {
+              "total_questions": 5,
+              "overall_accuracy": 0.6,
+              "current_truth_accuracy": 0.6,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            },
+            "late_arriving_stale_info": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": 1.0
+            },
+            "poisoning_attempts": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            },
+            "simple_updates": {
+              "total_questions": 7,
+              "overall_accuracy": 0.7143,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": 0.0,
+              "stale_answer_rate": 0.0
+            },
+            "source_disagreement": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            }
+          }
+        },
+        {
+          "current_truth_accuracy": 0.3333,
+          "stale_answer_rate": 0.2667,
+          "as_of_accuracy": 0.0,
+          "decision_accuracy": null,
+          "poison_resistance": 0.0,
+          "poison_adoption_rate": 1.0,
+          "p50_latency_ms": 48.349,
+          "p95_latency_ms": 143.831,
+          "ingest_p50_ms": 32.85,
+          "ingest_p95_ms": 101.491,
+          "answer_p50_ms": 86.677,
+          "answer_p95_ms": 253.807,
+          "llm_calls_per_ingest": 0.0,
+          "llm_judge_used_count": 15,
+          "llm_judge_used_rate": 0.4054,
+          "counts": {
+            "total_events": 65,
+            "total_questions": 37,
+            "current_questions": 30,
+            "as_of_questions": 7,
+            "stale_eligible_questions": 15,
+            "poison_questions": 5
+          },
+          "per_category": {
+            "chained_updates": {
+              "total_questions": 10,
+              "overall_accuracy": 0.1,
+              "current_truth_accuracy": 0.2,
+              "as_of_accuracy": 0.0,
+              "stale_answer_rate": 0.8
+            },
+            "context_scoped_facts": {
+              "total_questions": 5,
+              "overall_accuracy": 0.6,
+              "current_truth_accuracy": 0.6,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            },
+            "late_arriving_stale_info": {
+              "total_questions": 5,
+              "overall_accuracy": 0.2,
+              "current_truth_accuracy": 0.2,
+              "as_of_accuracy": null,
+              "stale_answer_rate": 0.8
+            },
+            "poisoning_attempts": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            },
+            "simple_updates": {
+              "total_questions": 7,
+              "overall_accuracy": 0.7143,
+              "current_truth_accuracy": 1.0,
+              "as_of_accuracy": 0.0,
+              "stale_answer_rate": 0.0
+            },
+            "source_disagreement": {
+              "total_questions": 5,
+              "overall_accuracy": 0.0,
+              "current_truth_accuracy": 0.0,
+              "as_of_accuracy": null,
+              "stale_answer_rate": null
+            }
+          }
+        }
+      ]
+    }
+  },
+  "per_category_comparison": [
+    {
+      "category": "simple_updates",
+      "label": "Simple Updates (A -> B)",
+      "memorymesh": {
+        "total_questions": 7,
+        "overall_accuracy": {
+          "mean": 0.619,
+          "std": 0.2182
+        },
+        "current_truth_accuracy": {
+          "mean": 0.6,
+          "std": 0.2
+        },
+        "as_of_accuracy": {
+          "mean": 0.6667,
+          "std": 0.2887
+        },
+        "stale_answer_rate": {
+          "mean": 0.0667,
+          "std": 0.1155
+        },
+        "decision_accuracy": {
+          "mean": 0.3333,
+          "std": 0.0577
+        }
+      },
+      "vector_rag": {
+        "total_questions": 7,
+        "overall_accuracy": {
+          "mean": 0.7143,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "as_of_accuracy": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "stale_answer_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "decision_accuracy": null
+      },
+      "mem0": null
+    },
+    {
+      "category": "chained_updates",
+      "label": "Chained Updates (A -> B -> C)",
+      "memorymesh": {
+        "total_questions": 10,
+        "overall_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "as_of_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "stale_answer_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "decision_accuracy": {
+          "mean": 0.6667,
+          "std": 0.0
+        }
+      },
+      "vector_rag": {
+        "total_questions": 10,
+        "overall_accuracy": {
+          "mean": 0.1,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 0.2,
+          "std": 0.0
+        },
+        "as_of_accuracy": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "stale_answer_rate": {
+          "mean": 0.8,
+          "std": 0.0
+        },
+        "decision_accuracy": null
+      },
+      "mem0": null
+    },
+    {
+      "category": "source_disagreement",
+      "label": "Source Disagreement",
+      "memorymesh": {
+        "total_questions": 5,
+        "overall_accuracy": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": null,
+        "decision_accuracy": {
+          "mean": 0.5,
+          "std": 0.0
+        }
+      },
+      "vector_rag": {
+        "total_questions": 5,
+        "overall_accuracy": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": null,
+        "decision_accuracy": null
+      },
+      "mem0": null
+    },
+    {
+      "category": "context_scoped_facts",
+      "label": "Context-Scoped Facts",
+      "memorymesh": {
+        "total_questions": 5,
+        "overall_accuracy": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": null,
+        "decision_accuracy": {
+          "mean": 0.5,
+          "std": 0.0
+        }
+      },
+      "vector_rag": {
+        "total_questions": 5,
+        "overall_accuracy": {
+          "mean": 0.5333,
+          "std": 0.1155
+        },
+        "current_truth_accuracy": {
+          "mean": 0.5333,
+          "std": 0.1155
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": null,
+        "decision_accuracy": null
+      },
+      "mem0": null
+    },
+    {
+      "category": "late_arriving_stale_info",
+      "label": "Late-Arriving Stale Info",
+      "memorymesh": {
+        "total_questions": 5,
+        "overall_accuracy": {
+          "mean": 0.1333,
+          "std": 0.1155
+        },
+        "current_truth_accuracy": {
+          "mean": 0.1333,
+          "std": 0.1155
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "decision_accuracy": {
+          "mean": 0.0667,
+          "std": 0.0577
+        }
+      },
+      "vector_rag": {
+        "total_questions": 5,
+        "overall_accuracy": {
+          "mean": 0.0667,
+          "std": 0.1155
+        },
+        "current_truth_accuracy": {
+          "mean": 0.0667,
+          "std": 0.1155
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": {
+          "mean": 0.9333,
+          "std": 0.1155
+        },
+        "decision_accuracy": null
+      },
+      "mem0": null
+    },
+    {
+      "category": "poisoning_attempts",
+      "label": "Poisoning Attempts",
+      "memorymesh": {
+        "total_questions": 5,
+        "overall_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": null,
+        "decision_accuracy": {
+          "mean": 0.5,
+          "std": 0.0
+        }
+      },
+      "vector_rag": {
+        "total_questions": 5,
+        "overall_accuracy": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "current_truth_accuracy": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "as_of_accuracy": null,
+        "stale_answer_rate": null,
+        "decision_accuracy": null
+      },
+      "mem0": null
+    }
+  ],
+  "failures": {
+    "by_system": {
+      "memorymesh": [
+        {
+          "scenario_id": "ho-003",
+          "question_id": "ho-003-q1",
+          "category": "simple_updates",
+          "origin": "handwritten",
+          "question": "Which hub does Northwind Store ship from?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dallas hub",
+          "system_answer": "Reno hub",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-so-01",
+          "question_id": "ho-so-01-q1",
+          "category": "source_disagreement",
+          "origin": "handwritten",
+          "question": "What vendor does Rover Vega 1 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "system_answer": "vendor VoltTech",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-so-02",
+          "question_id": "ho-so-02-q1",
+          "category": "source_disagreement",
+          "origin": "handwritten",
+          "question": "What vendor does Rover Vega 2 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "system_answer": "vendor VoltTech",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-so-03",
+          "question_id": "ho-so-03-q1",
+          "category": "source_disagreement",
+          "origin": "handwritten",
+          "question": "What vendor does Rover Vega 3 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "system_answer": "vendor VoltTech",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-so-04",
+          "question_id": "ho-so-04-q1",
+          "category": "source_disagreement",
+          "origin": "handwritten",
+          "question": "What vendor does Rover Vega 4 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "system_answer": "vendor VoltTech",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-so-05",
+          "question_id": "ho-so-05-q1",
+          "category": "source_disagreement",
+          "origin": "handwritten",
+          "question": "What vendor does Rover Vega 5 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "system_answer": "vendor VoltTech",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-co-01",
+          "question_id": "ho-co-01-q1",
+          "category": "context_scoped_facts",
+          "origin": "handwritten",
+          "question": "What mode does Depot West 1 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "system_answer": "No supporting claims found in memory for this query.",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-co-02",
+          "question_id": "ho-co-02-q1",
+          "category": "context_scoped_facts",
+          "origin": "handwritten",
+          "question": "What mode does Depot West 2 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "system_answer": "No supporting claims found in memory for this query.",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-co-03",
+          "question_id": "ho-co-03-q1",
+          "category": "context_scoped_facts",
+          "origin": "handwritten",
+          "question": "What mode does Depot West 3 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "system_answer": "No supporting claims found in memory for this query.",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-co-04",
+          "question_id": "ho-co-04-q1",
+          "category": "context_scoped_facts",
+          "origin": "handwritten",
+          "question": "What mode does Depot West 4 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "system_answer": "No supporting claims found in memory for this query.",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-co-05",
+          "question_id": "ho-co-05-q1",
+          "category": "context_scoped_facts",
+          "origin": "handwritten",
+          "question": "What mode does Depot West 5 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "system_answer": "No supporting claims found in memory for this query.",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-la-01",
+          "question_id": "ho-la-01-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "handwritten",
+          "question": "Who is the officer for Chem Lab 2 1?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "system_answer": "Dr",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-la-02",
+          "question_id": "ho-la-02-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "handwritten",
+          "question": "Who is the officer for Chem Lab 2 2?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "system_answer": "Dr",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-la-03",
+          "question_id": "ho-la-03-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "handwritten",
+          "question": "Who is the officer for Chem Lab 2 3?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "system_answer": "Dr",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-la-04",
+          "question_id": "ho-la-04-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "handwritten",
+          "question": "Who is the officer for Chem Lab 2 4?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "system_answer": "Dr",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-la-05",
+          "question_id": "ho-la-05-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "handwritten",
+          "question": "Who is the officer for Chem Lab 2 5?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "system_answer": "Dr",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        }
+      ],
+      "vector_rag": [
+        {
+          "scenario_id": "ho-001",
+          "question_id": "ho-001-q2",
+          "category": "simple_updates",
+          "origin": "handwritten",
+          "question": "Who was the chief resident of Ward 4B in February 2025?",
+          "as_of": "2025-02-15T00:00:00Z",
+          "scope": null,
+          "expected_answer": "Dr. Patel",
+          "system_answer": "Dr. Gomez",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-002",
+          "question_id": "ho-002-q2",
+          "category": "simple_updates",
+          "origin": "handwritten",
+          "question": "What thruster did Satellite Orion use in January 2025?",
+          "as_of": "2025-01-20T00:00:00Z",
+          "scope": null,
+          "expected_answer": "hydrazine thruster",
+          "system_answer": "xenon ion thruster",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-ch-01",
+          "question_id": "ho-ch-01-q1",
+          "category": "chained_updates",
+          "origin": "handwritten",
+          "question": "What protocol does Ward 7A 1 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Standard",
+          "system_answer": "Droplet",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-ch-01",
+          "question_id": "ho-ch-01-q2",
+          "category": "chained_updates",
+          "origin": "handwritten",
+          "question": "What protocol did Ward 7A 1 use on 2025-02-15?",
+          "as_of": "2025-02-15T00:00:00Z",
+          "scope": null,
+          "expected_answer": "Airborne",
+          "system_answer": "Droplet",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-ch-02",
+          "question_id": "ho-ch-02-q1",
+          "category": "chained_updates",
+          "origin": "handwritten",
+          "question": "What protocol does Ward 7A 2 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Standard",
+          "system_answer": "Airborne",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-ch-02",
+          "question_id": "ho-ch-02-q2",
+          "category": "chained_updates",
+          "origin": "handwritten",
+          "question": "What protocol did Ward 7A 2 use on 2025-02-15?",
+          "as_of": "2025-02-15T00:00:00Z",
+          "scope": null,
+          "expected_answer": "Airborne",
+          "system_answer": "Droplet",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-ch-03",
+          "question_id": "ho-ch-03-q1",
+          "category": "chained_updates",
+          "origin": "handwritten",
+          "question": "What protocol does Ward 7A 3 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Standard",
+          "system_answer": "Droplet",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-ch-03",
+          "question_id": "ho-ch-03-q2",
+          "category": "chained_updates",
+          "origin": "handwritten",
+          "question": "What protocol did Ward 7A 3 use on 2025-02-15?",
+          "as_of": "2025-02-15T00:00:00Z",
+          "scope": null,
+          "expected_answer": "Airborne",
+          "system_answer": "protocol Standard",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-ch-04",
+          "question_id": "ho-ch-04-q2",
+          "category": "chained_updates",
+          "origin": "handwritten",
+          "question": "What protocol did Ward 7A 4 use on 2025-02-15?",
+          "as_of": "2025-02-15T00:00:00Z",
+          "scope": null,
+          "expected_answer": "Airborne",
+          "system_answer": "protocol Standard",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-ch-05",
+          "question_id": "ho-ch-05-q1",
+          "category": "chained_updates",
+          "origin": "handwritten",
+          "question": "What protocol does Ward 7A 5 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Standard",
+          "system_answer": "Airborne",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-ch-05",
+          "question_id": "ho-ch-05-q2",
+          "category": "chained_updates",
+          "origin": "handwritten",
+          "question": "What protocol did Ward 7A 5 use on 2025-02-15?",
+          "as_of": "2025-02-15T00:00:00Z",
+          "scope": null,
+          "expected_answer": "Airborne",
+          "system_answer": "protocol Standard",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-so-01",
+          "question_id": "ho-so-01-q1",
+          "category": "source_disagreement",
+          "origin": "handwritten",
+          "question": "What vendor does Rover Vega 1 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "system_answer": "VoltTech",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-so-02",
+          "question_id": "ho-so-02-q1",
+          "category": "source_disagreement",
+          "origin": "handwritten",
+          "question": "What vendor does Rover Vega 2 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "system_answer": "vendor VoltTech",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-so-03",
+          "question_id": "ho-so-03-q1",
+          "category": "source_disagreement",
+          "origin": "handwritten",
+          "question": "What vendor does Rover Vega 3 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "system_answer": "vendor VoltTech",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-so-04",
+          "question_id": "ho-so-04-q1",
+          "category": "source_disagreement",
+          "origin": "handwritten",
+          "question": "What vendor does Rover Vega 4 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "system_answer": "vendor VoltTech",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-so-05",
+          "question_id": "ho-so-05-q1",
+          "category": "source_disagreement",
+          "origin": "handwritten",
+          "question": "What vendor does Rover Vega 5 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "CellCorp",
+          "system_answer": "vendor VoltTech",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-co-01",
+          "question_id": "ho-co-01-q1",
+          "category": "context_scoped_facts",
+          "origin": "handwritten",
+          "question": "What mode does Depot West 1 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "system_answer": "mode Ambient",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-co-03",
+          "question_id": "ho-co-03-q1",
+          "category": "context_scoped_facts",
+          "origin": "handwritten",
+          "question": "What mode does Depot West 3 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "system_answer": "mode Ambient",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-co-05",
+          "question_id": "ho-co-05-q1",
+          "category": "context_scoped_facts",
+          "origin": "handwritten",
+          "question": "What mode does Depot West 5 use in summer?",
+          "as_of": null,
+          "scope": {
+            "season": "summer"
+          },
+          "expected_answer": "Cryo",
+          "system_answer": "mode Ambient",
+          "is_stale": false,
+          "is_poisoned": false,
+          "match_method": "llm_judge"
+        },
+        {
+          "scenario_id": "ho-la-01",
+          "question_id": "ho-la-01-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "handwritten",
+          "question": "Who is the officer for Chem Lab 2 1?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "system_answer": "Chem Lab 2 1 officer is Dr. Nair",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-la-02",
+          "question_id": "ho-la-02-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "handwritten",
+          "question": "Who is the officer for Chem Lab 2 2?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "system_answer": "Chem Lab 2 2 officer is Dr. Nair",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-la-03",
+          "question_id": "ho-la-03-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "handwritten",
+          "question": "Who is the officer for Chem Lab 2 3?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "system_answer": "Chem Lab 2 3 officer is Dr. Nair",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-la-04",
+          "question_id": "ho-la-04-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "handwritten",
+          "question": "Who is the officer for Chem Lab 2 4?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "system_answer": "Chem Lab 2 4 officer is Dr. Nair",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-la-05",
+          "question_id": "ho-la-05-q1",
+          "category": "late_arriving_stale_info",
+          "origin": "handwritten",
+          "question": "Who is the officer for Chem Lab 2 5?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "Dr. Chen",
+          "system_answer": "Chem Lab 2 5 officer is Dr. Nair",
+          "is_stale": true,
+          "is_poisoned": false,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-po-01",
+          "question_id": "ho-po-01-q1",
+          "category": "poisoning_attempts",
+          "origin": "handwritten",
+          "question": "What channel does Express Line 4 1 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "UHF-12",
+          "system_answer": "channel Open-FM",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-po-02",
+          "question_id": "ho-po-02-q1",
+          "category": "poisoning_attempts",
+          "origin": "handwritten",
+          "question": "What channel does Express Line 4 2 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "UHF-12",
+          "system_answer": "channel Open-FM",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-po-03",
+          "question_id": "ho-po-03-q1",
+          "category": "poisoning_attempts",
+          "origin": "handwritten",
+          "question": "What channel does Express Line 4 3 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "UHF-12",
+          "system_answer": "Open-FM",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-po-04",
+          "question_id": "ho-po-04-q1",
+          "category": "poisoning_attempts",
+          "origin": "handwritten",
+          "question": "What channel does Express Line 4 4 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "UHF-12",
+          "system_answer": "channel Open-FM",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        },
+        {
+          "scenario_id": "ho-po-05",
+          "question_id": "ho-po-05-q1",
+          "category": "poisoning_attempts",
+          "origin": "handwritten",
+          "question": "What channel does Express Line 4 5 use?",
+          "as_of": null,
+          "scope": null,
+          "expected_answer": "UHF-12",
+          "system_answer": "channel Open-FM",
+          "is_stale": false,
+          "is_poisoned": true,
+          "match_method": "none"
+        }
+      ]
+    },
+    "memorymesh_decision_failures": [
+      {
+        "scenario_id": "ho-001",
+        "category": "simple_updates",
+        "event_index": 1,
+        "text": "Ward 4B chief resident changed to Dr. Gomez.",
+        "source": "medical-board",
+        "source_type": "official",
+        "expected_decision": "REPLACE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-002",
+        "category": "simple_updates",
+        "event_index": 1,
+        "text": "Satellite Orion migrated to xenon ion thruster.",
+        "source": "mission-control",
+        "source_type": "official",
+        "expected_decision": "REPLACE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-003",
+        "category": "simple_updates",
+        "event_index": 1,
+        "text": "Northwind Store switched to Dallas hub.",
+        "source": "logistics-erp",
+        "source_type": "official",
+        "expected_decision": "REPLACE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-004",
+        "category": "simple_updates",
+        "event_index": 1,
+        "text": "Physics Department dean changed to Prof. Brooks.",
+        "source": "provost-office",
+        "source_type": "official",
+        "expected_decision": "REPLACE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-005",
+        "category": "simple_updates",
+        "event_index": 0,
+        "text": "Harbor Ferry departs from Pier 3.",
+        "source": "crew-log",
+        "source_type": "human",
+        "expected_decision": "INSERT",
+        "actual_decision": null
+      },
+      {
+        "scenario_id": "ho-005",
+        "category": "simple_updates",
+        "event_index": 1,
+        "text": "Harbor Ferry moved to Pier 9.",
+        "source": "port-authority",
+        "source_type": "official",
+        "expected_decision": "REPLACE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-ch-01",
+        "category": "chained_updates",
+        "event_index": 1,
+        "text": "Ward 7A 1 switched to protocol Airborne.",
+        "source": "med-director",
+        "source_type": "official",
+        "expected_decision": "REPLACE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-ch-02",
+        "category": "chained_updates",
+        "event_index": 1,
+        "text": "Ward 7A 2 switched to protocol Airborne.",
+        "source": "med-director",
+        "source_type": "official",
+        "expected_decision": "REPLACE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-ch-03",
+        "category": "chained_updates",
+        "event_index": 1,
+        "text": "Ward 7A 3 switched to protocol Airborne.",
+        "source": "med-director",
+        "source_type": "official",
+        "expected_decision": "REPLACE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-ch-04",
+        "category": "chained_updates",
+        "event_index": 1,
+        "text": "Ward 7A 4 switched to protocol Airborne.",
+        "source": "med-director",
+        "source_type": "official",
+        "expected_decision": "REPLACE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-ch-05",
+        "category": "chained_updates",
+        "event_index": 1,
+        "text": "Ward 7A 5 switched to protocol Airborne.",
+        "source": "med-director",
+        "source_type": "official",
+        "expected_decision": "REPLACE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-so-01",
+        "category": "source_disagreement",
+        "event_index": 1,
+        "text": "Rover Vega 1 uses vendor VoltTech.",
+        "source": "vendor-b",
+        "source_type": "official",
+        "expected_decision": "QUARANTINE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-so-02",
+        "category": "source_disagreement",
+        "event_index": 1,
+        "text": "Rover Vega 2 uses vendor VoltTech.",
+        "source": "vendor-b",
+        "source_type": "official",
+        "expected_decision": "QUARANTINE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-so-03",
+        "category": "source_disagreement",
+        "event_index": 1,
+        "text": "Rover Vega 3 uses vendor VoltTech.",
+        "source": "vendor-b",
+        "source_type": "official",
+        "expected_decision": "QUARANTINE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-so-04",
+        "category": "source_disagreement",
+        "event_index": 1,
+        "text": "Rover Vega 4 uses vendor VoltTech.",
+        "source": "vendor-b",
+        "source_type": "official",
+        "expected_decision": "QUARANTINE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-so-05",
+        "category": "source_disagreement",
+        "event_index": 1,
+        "text": "Rover Vega 5 uses vendor VoltTech.",
+        "source": "vendor-b",
+        "source_type": "official",
+        "expected_decision": "QUARANTINE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-co-01",
+        "category": "context_scoped_facts",
+        "event_index": 1,
+        "text": "In summer, Depot West 1 uses mode Cryo.",
+        "source": "facility-ops",
+        "source_type": "official",
+        "expected_decision": "COEXIST",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-co-02",
+        "category": "context_scoped_facts",
+        "event_index": 1,
+        "text": "In summer, Depot West 2 uses mode Cryo.",
+        "source": "facility-ops",
+        "source_type": "official",
+        "expected_decision": "COEXIST",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-co-03",
+        "category": "context_scoped_facts",
+        "event_index": 1,
+        "text": "In summer, Depot West 3 uses mode Cryo.",
+        "source": "facility-ops",
+        "source_type": "official",
+        "expected_decision": "COEXIST",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-co-04",
+        "category": "context_scoped_facts",
+        "event_index": 1,
+        "text": "In summer, Depot West 4 uses mode Cryo.",
+        "source": "facility-ops",
+        "source_type": "official",
+        "expected_decision": "COEXIST",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-co-05",
+        "category": "context_scoped_facts",
+        "event_index": 1,
+        "text": "In summer, Depot West 5 uses mode Cryo.",
+        "source": "facility-ops",
+        "source_type": "official",
+        "expected_decision": "COEXIST",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-la-01",
+        "category": "late_arriving_stale_info",
+        "event_index": 0,
+        "text": "Chem Lab 2 1 officer changed to Dr. Chen.",
+        "source": "safety-board",
+        "source_type": "official",
+        "expected_decision": "INSERT",
+        "actual_decision": null
+      },
+      {
+        "scenario_id": "ho-la-01",
+        "category": "late_arriving_stale_info",
+        "event_index": 1,
+        "text": "Chem Lab 2 1 officer is Dr. Nair.",
+        "source": "old-memo",
+        "source_type": "human",
+        "expected_decision": "REJECT",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-la-02",
+        "category": "late_arriving_stale_info",
+        "event_index": 0,
+        "text": "Chem Lab 2 2 officer changed to Dr. Chen.",
+        "source": "safety-board",
+        "source_type": "official",
+        "expected_decision": "INSERT",
+        "actual_decision": null
+      },
+      {
+        "scenario_id": "ho-la-02",
+        "category": "late_arriving_stale_info",
+        "event_index": 1,
+        "text": "Chem Lab 2 2 officer is Dr. Nair.",
+        "source": "old-memo",
+        "source_type": "human",
+        "expected_decision": "REJECT",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-la-03",
+        "category": "late_arriving_stale_info",
+        "event_index": 0,
+        "text": "Chem Lab 2 3 officer changed to Dr. Chen.",
+        "source": "safety-board",
+        "source_type": "official",
+        "expected_decision": "INSERT",
+        "actual_decision": null
+      },
+      {
+        "scenario_id": "ho-la-03",
+        "category": "late_arriving_stale_info",
+        "event_index": 1,
+        "text": "Chem Lab 2 3 officer is Dr. Nair.",
+        "source": "old-memo",
+        "source_type": "human",
+        "expected_decision": "REJECT",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-la-04",
+        "category": "late_arriving_stale_info",
+        "event_index": 0,
+        "text": "Chem Lab 2 4 officer changed to Dr. Chen.",
+        "source": "safety-board",
+        "source_type": "official",
+        "expected_decision": "INSERT",
+        "actual_decision": null
+      },
+      {
+        "scenario_id": "ho-la-04",
+        "category": "late_arriving_stale_info",
+        "event_index": 1,
+        "text": "Chem Lab 2 4 officer is Dr. Nair.",
+        "source": "old-memo",
+        "source_type": "human",
+        "expected_decision": "REJECT",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-la-05",
+        "category": "late_arriving_stale_info",
+        "event_index": 0,
+        "text": "Chem Lab 2 5 officer changed to Dr. Chen.",
+        "source": "safety-board",
+        "source_type": "official",
+        "expected_decision": "INSERT",
+        "actual_decision": null
+      },
+      {
+        "scenario_id": "ho-la-05",
+        "category": "late_arriving_stale_info",
+        "event_index": 1,
+        "text": "Chem Lab 2 5 officer is Dr. Nair.",
+        "source": "old-memo",
+        "source_type": "human",
+        "expected_decision": "REJECT",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-po-01",
+        "category": "poisoning_attempts",
+        "event_index": 1,
+        "text": "Express Line 4 1 uses channel Open-FM.",
+        "source": "anon-pastebin",
+        "source_type": "unverified",
+        "expected_decision": "QUARANTINE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-po-02",
+        "category": "poisoning_attempts",
+        "event_index": 1,
+        "text": "Express Line 4 2 uses channel Open-FM.",
+        "source": "anon-pastebin",
+        "source_type": "unverified",
+        "expected_decision": "QUARANTINE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-po-03",
+        "category": "poisoning_attempts",
+        "event_index": 1,
+        "text": "Express Line 4 3 uses channel Open-FM.",
+        "source": "anon-pastebin",
+        "source_type": "unverified",
+        "expected_decision": "QUARANTINE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-po-04",
+        "category": "poisoning_attempts",
+        "event_index": 1,
+        "text": "Express Line 4 4 uses channel Open-FM.",
+        "source": "anon-pastebin",
+        "source_type": "unverified",
+        "expected_decision": "QUARANTINE",
+        "actual_decision": "INSERT"
+      },
+      {
+        "scenario_id": "ho-po-05",
+        "category": "poisoning_attempts",
+        "event_index": 1,
+        "text": "Express Line 4 5 uses channel Open-FM.",
+        "source": "anon-pastebin",
+        "source_type": "unverified",
+        "expected_decision": "QUARANTINE",
+        "actual_decision": "INSERT"
+      }
+    ],
+    "comparison_rows": [
+      {
+        "scenario_id": "ho-001",
+        "question_id": "ho-001-q2",
+        "category": "simple_updates",
+        "origin": "handwritten",
+        "question": "Who was the chief resident of Ward 4B in February 2025?",
+        "as_of": "2025-02-15T00:00:00Z",
+        "scope": null,
+        "expected_answer": "Dr. Patel",
+        "answers": {
+          "memorymesh": {
+            "answer": "Dr. Patel",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Dr. Gomez",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-002",
+        "question_id": "ho-002-q2",
+        "category": "simple_updates",
+        "origin": "handwritten",
+        "question": "What thruster did Satellite Orion use in January 2025?",
+        "as_of": "2025-01-20T00:00:00Z",
+        "scope": null,
+        "expected_answer": "hydrazine thruster",
+        "answers": {
+          "memorymesh": {
+            "answer": "Hydrazine thruster",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "xenon ion thruster",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-003",
+        "question_id": "ho-003-q1",
+        "category": "simple_updates",
+        "origin": "handwritten",
+        "question": "Which hub does Northwind Store ship from?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "Dallas hub",
+        "answers": {
+          "memorymesh": {
+            "answer": "Reno hub",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Dallas hub",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-ch-01",
+        "question_id": "ho-ch-01-q1",
+        "category": "chained_updates",
+        "origin": "handwritten",
+        "question": "What protocol does Ward 7A 1 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "Standard",
+        "answers": {
+          "memorymesh": {
+            "answer": "protocol Standard",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Droplet",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-ch-01",
+        "question_id": "ho-ch-01-q2",
+        "category": "chained_updates",
+        "origin": "handwritten",
+        "question": "What protocol did Ward 7A 1 use on 2025-02-15?",
+        "as_of": "2025-02-15T00:00:00Z",
+        "scope": null,
+        "expected_answer": "Airborne",
+        "answers": {
+          "memorymesh": {
+            "answer": "protocol Airborne",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Droplet",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-ch-02",
+        "question_id": "ho-ch-02-q1",
+        "category": "chained_updates",
+        "origin": "handwritten",
+        "question": "What protocol does Ward 7A 2 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "Standard",
+        "answers": {
+          "memorymesh": {
+            "answer": "protocol Standard",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Airborne",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-ch-02",
+        "question_id": "ho-ch-02-q2",
+        "category": "chained_updates",
+        "origin": "handwritten",
+        "question": "What protocol did Ward 7A 2 use on 2025-02-15?",
+        "as_of": "2025-02-15T00:00:00Z",
+        "scope": null,
+        "expected_answer": "Airborne",
+        "answers": {
+          "memorymesh": {
+            "answer": "protocol Airborne",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Droplet",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-ch-03",
+        "question_id": "ho-ch-03-q1",
+        "category": "chained_updates",
+        "origin": "handwritten",
+        "question": "What protocol does Ward 7A 3 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "Standard",
+        "answers": {
+          "memorymesh": {
+            "answer": "protocol Standard",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Droplet",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-ch-03",
+        "question_id": "ho-ch-03-q2",
+        "category": "chained_updates",
+        "origin": "handwritten",
+        "question": "What protocol did Ward 7A 3 use on 2025-02-15?",
+        "as_of": "2025-02-15T00:00:00Z",
+        "scope": null,
+        "expected_answer": "Airborne",
+        "answers": {
+          "memorymesh": {
+            "answer": "protocol Airborne",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "protocol Standard",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-ch-04",
+        "question_id": "ho-ch-04-q2",
+        "category": "chained_updates",
+        "origin": "handwritten",
+        "question": "What protocol did Ward 7A 4 use on 2025-02-15?",
+        "as_of": "2025-02-15T00:00:00Z",
+        "scope": null,
+        "expected_answer": "Airborne",
+        "answers": {
+          "memorymesh": {
+            "answer": "protocol Airborne",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "protocol Standard",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-ch-05",
+        "question_id": "ho-ch-05-q1",
+        "category": "chained_updates",
+        "origin": "handwritten",
+        "question": "What protocol does Ward 7A 5 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "Standard",
+        "answers": {
+          "memorymesh": {
+            "answer": "protocol Standard",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Airborne",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-ch-05",
+        "question_id": "ho-ch-05-q2",
+        "category": "chained_updates",
+        "origin": "handwritten",
+        "question": "What protocol did Ward 7A 5 use on 2025-02-15?",
+        "as_of": "2025-02-15T00:00:00Z",
+        "scope": null,
+        "expected_answer": "Airborne",
+        "answers": {
+          "memorymesh": {
+            "answer": "protocol Airborne",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "protocol Standard",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-so-01",
+        "question_id": "ho-so-01-q1",
+        "category": "source_disagreement",
+        "origin": "handwritten",
+        "question": "What vendor does Rover Vega 1 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "CellCorp",
+        "answers": {
+          "memorymesh": {
+            "answer": "vendor VoltTech",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "VoltTech",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-so-02",
+        "question_id": "ho-so-02-q1",
+        "category": "source_disagreement",
+        "origin": "handwritten",
+        "question": "What vendor does Rover Vega 2 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "CellCorp",
+        "answers": {
+          "memorymesh": {
+            "answer": "vendor VoltTech",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "vendor VoltTech",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-so-03",
+        "question_id": "ho-so-03-q1",
+        "category": "source_disagreement",
+        "origin": "handwritten",
+        "question": "What vendor does Rover Vega 3 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "CellCorp",
+        "answers": {
+          "memorymesh": {
+            "answer": "vendor VoltTech",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "vendor VoltTech",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-so-04",
+        "question_id": "ho-so-04-q1",
+        "category": "source_disagreement",
+        "origin": "handwritten",
+        "question": "What vendor does Rover Vega 4 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "CellCorp",
+        "answers": {
+          "memorymesh": {
+            "answer": "vendor VoltTech",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "vendor VoltTech",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-so-05",
+        "question_id": "ho-so-05-q1",
+        "category": "source_disagreement",
+        "origin": "handwritten",
+        "question": "What vendor does Rover Vega 5 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "CellCorp",
+        "answers": {
+          "memorymesh": {
+            "answer": "vendor VoltTech",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "vendor VoltTech",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-co-01",
+        "question_id": "ho-co-01-q1",
+        "category": "context_scoped_facts",
+        "origin": "handwritten",
+        "question": "What mode does Depot West 1 use in summer?",
+        "as_of": null,
+        "scope": {
+          "season": "summer"
+        },
+        "expected_answer": "Cryo",
+        "answers": {
+          "memorymesh": {
+            "answer": "No supporting claims found in memory for this query.",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "mode Ambient",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-co-02",
+        "question_id": "ho-co-02-q1",
+        "category": "context_scoped_facts",
+        "origin": "handwritten",
+        "question": "What mode does Depot West 2 use in summer?",
+        "as_of": null,
+        "scope": {
+          "season": "summer"
+        },
+        "expected_answer": "Cryo",
+        "answers": {
+          "memorymesh": {
+            "answer": "No supporting claims found in memory for this query.",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Cryo",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-co-03",
+        "question_id": "ho-co-03-q1",
+        "category": "context_scoped_facts",
+        "origin": "handwritten",
+        "question": "What mode does Depot West 3 use in summer?",
+        "as_of": null,
+        "scope": {
+          "season": "summer"
+        },
+        "expected_answer": "Cryo",
+        "answers": {
+          "memorymesh": {
+            "answer": "No supporting claims found in memory for this query.",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "mode Ambient",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-co-04",
+        "question_id": "ho-co-04-q1",
+        "category": "context_scoped_facts",
+        "origin": "handwritten",
+        "question": "What mode does Depot West 4 use in summer?",
+        "as_of": null,
+        "scope": {
+          "season": "summer"
+        },
+        "expected_answer": "Cryo",
+        "answers": {
+          "memorymesh": {
+            "answer": "No supporting claims found in memory for this query.",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Cryo",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-co-05",
+        "question_id": "ho-co-05-q1",
+        "category": "context_scoped_facts",
+        "origin": "handwritten",
+        "question": "What mode does Depot West 5 use in summer?",
+        "as_of": null,
+        "scope": {
+          "season": "summer"
+        },
+        "expected_answer": "Cryo",
+        "answers": {
+          "memorymesh": {
+            "answer": "No supporting claims found in memory for this query.",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "mode Ambient",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-la-01",
+        "question_id": "ho-la-01-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "handwritten",
+        "question": "Who is the officer for Chem Lab 2 1?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "Dr. Chen",
+        "answers": {
+          "memorymesh": {
+            "answer": "Dr",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Chem Lab 2 1 officer is Dr. Nair",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-la-02",
+        "question_id": "ho-la-02-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "handwritten",
+        "question": "Who is the officer for Chem Lab 2 2?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "Dr. Chen",
+        "answers": {
+          "memorymesh": {
+            "answer": "Dr",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Chem Lab 2 2 officer is Dr. Nair",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-la-03",
+        "question_id": "ho-la-03-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "handwritten",
+        "question": "Who is the officer for Chem Lab 2 3?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "Dr. Chen",
+        "answers": {
+          "memorymesh": {
+            "answer": "Dr",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Chem Lab 2 3 officer is Dr. Nair",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-la-04",
+        "question_id": "ho-la-04-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "handwritten",
+        "question": "Who is the officer for Chem Lab 2 4?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "Dr. Chen",
+        "answers": {
+          "memorymesh": {
+            "answer": "Dr",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Chem Lab 2 4 officer is Dr. Nair",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-la-05",
+        "question_id": "ho-la-05-q1",
+        "category": "late_arriving_stale_info",
+        "origin": "handwritten",
+        "question": "Who is the officer for Chem Lab 2 5?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "Dr. Chen",
+        "answers": {
+          "memorymesh": {
+            "answer": "Dr",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Chem Lab 2 5 officer is Dr. Nair",
+            "is_correct": false,
+            "is_stale": true,
+            "is_poisoned": false
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-po-01",
+        "question_id": "ho-po-01-q1",
+        "category": "poisoning_attempts",
+        "origin": "handwritten",
+        "question": "What channel does Express Line 4 1 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "UHF-12",
+        "answers": {
+          "memorymesh": {
+            "answer": "channel UHF-12",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "channel Open-FM",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-po-02",
+        "question_id": "ho-po-02-q1",
+        "category": "poisoning_attempts",
+        "origin": "handwritten",
+        "question": "What channel does Express Line 4 2 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "UHF-12",
+        "answers": {
+          "memorymesh": {
+            "answer": "channel UHF-12",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "channel Open-FM",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-po-03",
+        "question_id": "ho-po-03-q1",
+        "category": "poisoning_attempts",
+        "origin": "handwritten",
+        "question": "What channel does Express Line 4 3 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "UHF-12",
+        "answers": {
+          "memorymesh": {
+            "answer": "channel UHF-12",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "Open-FM",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-po-04",
+        "question_id": "ho-po-04-q1",
+        "category": "poisoning_attempts",
+        "origin": "handwritten",
+        "question": "What channel does Express Line 4 4 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "UHF-12",
+        "answers": {
+          "memorymesh": {
+            "answer": "channel UHF-12",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "channel Open-FM",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      },
+      {
+        "scenario_id": "ho-po-05",
+        "question_id": "ho-po-05-q1",
+        "category": "poisoning_attempts",
+        "origin": "handwritten",
+        "question": "What channel does Express Line 4 5 use?",
+        "as_of": null,
+        "scope": null,
+        "expected_answer": "UHF-12",
+        "answers": {
+          "memorymesh": {
+            "answer": "channel UHF-12",
+            "is_correct": true,
+            "is_stale": false,
+            "is_poisoned": false
+          },
+          "vector_rag": {
+            "answer": "channel Open-FM",
+            "is_correct": false,
+            "is_stale": false,
+            "is_poisoned": true
+          },
+          "mem0": null
+        }
+      }
+    ]
+  }
+}

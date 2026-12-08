@@ -101,6 +101,8 @@ def normalize_entity(
     store: Store,
     embeddings: EmbeddingService,
     settings: Settings,
+    *,
+    infer_aliases: bool = True,
 ) -> str:
     """Resolve an entity name to a canonical name via alias table, rules, and embeddings."""
     surface = _clean_entity_surface(raw_subject)
@@ -123,6 +125,8 @@ def normalize_entity(
         if surface != spaced:
             store.aliases.upsert(surface, spaced)
         return spaced
+    if not infer_aliases:
+        return spaced or surface
 
     # 3. Generic abbreviation / separator match against known subjects.
     for known in known_subjects:
@@ -223,6 +227,8 @@ def normalize_predicate(
     llm: LLMProvider,
     embeddings: EmbeddingService,
     settings: Settings,
+    *,
+    infer_aliases: bool = True,
 ) -> Predicate:
     """Resolve a predicate to the SQLite registry, auto-adding unknown predicates dynamically."""
     canonical = canonicalize_predicate_name(raw_predicate)
@@ -242,7 +248,7 @@ def normalize_predicate(
             return aliased
 
     # 3. Embedding similarity against existing predicates in the registry.
-    all_predicates = store.predicates.list_all()
+    all_predicates = store.predicates.list_all() if infer_aliases else []
     if all_predicates:
         threshold = settings.thresholds.predicate_similarity
         query_vec = embeddings.embed(canonical.replace("_", " "))
@@ -283,6 +289,8 @@ def normalize_claim(
     llm: LLMProvider,
     embeddings: EmbeddingService,
     settings: Settings,
+    *,
+    infer_aliases: bool = True,
 ) -> tuple[ExtractedClaim, Predicate]:
     """Normalize subject, predicate, object, and scope of an ExtractedClaim."""
     scope_cfg = settings.engine.scope_extraction
@@ -302,13 +310,14 @@ def normalize_claim(
 
     raw_subject = extracted.subject
     subj_clean = _clean_entity_surface(raw_subject)
-    if subj_clean in scope_lookup:
+    if infer_aliases and subj_clean in scope_lookup:
         dim, canonical_val = scope_lookup[subj_clean]
         normalized_scope.setdefault(dim, canonical_val)
         raw_subject = scope_cfg.default_scoped_subject
 
     canonical_subject = normalize_entity(
-        raw_subject, store=store, embeddings=embeddings, settings=settings
+        raw_subject, store=store, embeddings=embeddings, settings=settings,
+        infer_aliases=infer_aliases,
     )
     predicate = normalize_predicate(
         extracted.predicate,
@@ -318,8 +327,9 @@ def normalize_claim(
         llm=llm,
         embeddings=embeddings,
         settings=settings,
+        infer_aliases=infer_aliases,
     )
-    canonical_object = normalize_object(extracted.object)
+    canonical_object = normalize_object(extracted.object) if infer_aliases else extracted.object
     normalized = extracted.model_copy(
         update={
             "subject": canonical_subject,

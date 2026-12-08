@@ -29,6 +29,7 @@ from app.llm.providers import create_llm_provider
 from app.store.db import Database
 from app.store.models import utc_now_iso
 from app.store.repositories import Store
+from benchmarks.runners.mem0_runner import Mem0Index
 
 # API application metadata constants.
 _API_TITLE = "MemoryMesh API"
@@ -60,7 +61,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             cfg.embedding_model or cfg.engine.embeddings.model
         )
         app.state.embeddings.warmup()
-        yield
+        app.state.mem0_index = Mem0Index(cfg)
+        try:
+            yield
+        finally:
+            app.state.mem0_index.close()
 
     app = FastAPI(
         title=_API_TITLE,

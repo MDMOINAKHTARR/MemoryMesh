@@ -9,9 +9,16 @@ from urllib.parse import urlparse
 
 import httpx
 
-DEFAULT_API_URL = "http://localhost:8000"
+from app.config import get_settings
+
 DEFAULT_TIMEOUT_SECONDS = 30.0
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
+def _default_api_url() -> str:
+    settings = get_settings()
+    host = "localhost" if settings.api_host in {"0.0.0.0", "::"} else settings.api_host
+    return f"http://{host}:{settings.api_port}"
 
 
 def _is_loopback(url: str) -> bool:
@@ -21,7 +28,7 @@ def _is_loopback(url: str) -> bool:
 
 def resolve_api_url(explicit_url: str | None = None) -> str:
     """Resolve the MemoryMesh backend base URL from explicit arg or MEMORYMESH_API_URL."""
-    raw = explicit_url or os.getenv("MEMORYMESH_API_URL") or DEFAULT_API_URL
+    raw = explicit_url or os.getenv("MEMORYMESH_API_URL") or _default_api_url()
     return raw.rstrip("/")
 
 

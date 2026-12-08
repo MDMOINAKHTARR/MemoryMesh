@@ -194,8 +194,8 @@ def compute_run_metrics(
         sum(1 for q in as_of_qs if q["is_correct"]) / len(as_of_qs) if as_of_qs else 0.0
     )
     stale_rate = (
-        sum(1 for q in stale_eligible_qs if q["is_stale"]) / len(stale_eligible_qs)
-        if stale_eligible_qs
+        sum(1 for q in current_qs if q["is_stale"]) / len(current_qs)
+        if current_qs
         else 0.0
     )
     poison_res = (

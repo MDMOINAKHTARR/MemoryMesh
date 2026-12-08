@@ -4,19 +4,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
+  "inline-flex items-center gap-1 rounded-[999px] font-mono text-m-2 font-semibold uppercase tracking-[0.04em] leading-snug px-2 py-1",
   {
     variants: {
       variant: {
-        default: "border-border bg-secondary text-secondary-foreground",
-        current:
-          "border-[color:var(--status-current)]/40 bg-[color:var(--status-current-bg)] text-[color:var(--status-current)]",
+        default: "border border-rule bg-surface-alt text-ink-2",
+        current: "border border-status-current/40 text-status-current bg-status-current-soft",
         historical:
-          "border-[color:var(--status-historical)]/40 bg-[color:var(--status-historical-bg)] text-[color:var(--status-historical)]",
-        quarantined:
-          "border-[color:var(--status-quarantined)]/40 bg-[color:var(--status-quarantined-bg)] text-[color:var(--status-quarantined)]",
-        rejected:
-          "border-[color:var(--status-rejected)]/40 bg-[color:var(--status-rejected-bg)] text-[color:var(--status-rejected)]",
+          "border border-status-historical/60 text-status-historical-ink line-through bg-transparent",
+        quarantined: "bg-status-quarantined text-ink border border-spine/20",
+        rejected: "border border-status-rejected/40 text-status-rejected bg-status-rejected-soft",
+        scoped: "border border-status-scoped/35 text-status-scoped-ink bg-status-scoped-soft",
       },
     },
     defaultVariants: {
