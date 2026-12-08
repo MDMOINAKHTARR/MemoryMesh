@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://memory-mesh-iota.vercel.app/"><img alt="Open the live MemoryMesh demo" src="https://img.shields.io/badge/Live_Demo-A94B18?style=for-the-badge&amp;logo=vercel&amp;logoColor=white"></a>
-  <a href="#quickstart"><img alt="Run MemoryMesh locally" src="https://img.shields.io/badge/Run_Locally-25445B?style=for-the-badge&amp;logo=gnubash&amp;logoColor=white"></a>
-  <a href="#install-the-memorymesh-skill"><img alt="Install the MemoryMesh agent skill" src="https://img.shields.io/badge/Agent_Skill-2B6358?style=for-the-badge&amp;logo=github&amp;logoColor=white"></a>
-  <a href="#benchmark"><img alt="View benchmark results" src="https://img.shields.io/badge/Benchmark-39414D?style=for-the-badge"></a>
+  <a href="https://memory-mesh-iota.vercel.app/"><img src="docs/images/buttons/live-demo.svg" alt="Open the live MemoryMesh demo" width="146" height="44"></a>
+  <a href="#quickstart"><img src="docs/images/buttons/run-locally.svg" alt="Run MemoryMesh locally" width="140" height="44"></a>
+  <a href="#install-the-memorymesh-skill"><img src="docs/images/buttons/agent-skill.svg" alt="Install the MemoryMesh agent skill" width="132" height="44"></a>
+  <a href="#benchmark"><img src="docs/images/buttons/benchmark.svg" alt="View benchmark results" width="136" height="44"></a>
 </p>
 
 <p align="center">
