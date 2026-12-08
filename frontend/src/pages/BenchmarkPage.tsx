@@ -5,6 +5,7 @@ import { AlertTriangle, BarChart3, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  IS_HOSTED_DEMO,
   fetchBenchmarkResults,
   fetchBenchmarkStatus,
   triggerBenchmarkRun,
@@ -175,6 +176,7 @@ export function BenchmarkPage({ meta: _meta }: BenchmarkPageProps) {
               <Button
                 size="sm"
                 disabled={
+                  IS_HOSTED_DEMO ||
                   runMutation.isPending ||
                   statusQuery.data?.status === "running" ||
                   statusQuery.data?.status === "queued"

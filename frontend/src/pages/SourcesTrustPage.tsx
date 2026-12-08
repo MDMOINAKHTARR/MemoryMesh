@@ -5,6 +5,7 @@ import { ShieldCheck, Sigma, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  IS_HOSTED_DEMO,
   fetchGraph,
   fetchSources,
   submitFeedback,
@@ -509,7 +510,7 @@ export function SourcesTrustPage({ meta }: SourcesTrustPageProps) {
                         <Button
                           size="sm"
                           variant="outline"
-                          disabled={feedbackMutation.isPending}
+                          disabled={IS_HOSTED_DEMO || feedbackMutation.isPending}
                           onClick={() =>
                             feedbackMutation.mutate({
                               claimId: c.id,
@@ -523,7 +524,7 @@ export function SourcesTrustPage({ meta }: SourcesTrustPageProps) {
                         <Button
                           size="sm"
                           variant="destructive"
-                          disabled={feedbackMutation.isPending}
+                          disabled={IS_HOSTED_DEMO || feedbackMutation.isPending}
                           onClick={() =>
                             feedbackMutation.mutate({
                               claimId: c.id,

@@ -27,7 +27,7 @@ test("Phase 3 live flow: Reset -> 3.10 -> 3.12 REPLACE -> Postgres COEXIST -> al
     pageErrors.push(err.message);
   });
 
-  await page.goto("/");
+  await page.goto("/workspace");
 
   // 1. Wait for real backend health, SSE live status, /meta legend, and /demo/events presets.
   await expect(page.getByTestId("backend-status")).toHaveText("OK");
@@ -161,7 +161,7 @@ test("Malformed API response is rejected by Zod and displays an error toast with
     });
   });
 
-  await page.goto("/");
+  await page.goto("/workspace");
   await expect(page.getByTestId("backend-status")).toHaveText("OK");
 
   await page.getByRole("button", { name: /Decision Log/i }).click();

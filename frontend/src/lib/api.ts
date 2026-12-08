@@ -56,7 +56,12 @@ export type {
   TrustEvent,
 } from "@/lib/schemas";
 
-const rawApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "");
+export const IS_HOSTED_DEMO = import.meta.env.MODE === "vercel";
+
+// Vercel routes browser calls to the public gateway; only the gateway reads the service binding.
+const rawApiBaseUrl = IS_HOSTED_DEMO
+  ? "/api"
+  : import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "");
 if (!rawApiBaseUrl) {
   throw new Error(
     "VITE_API_BASE_URL is required (set it in frontend/.env or environment)."

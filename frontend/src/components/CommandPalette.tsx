@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import type { NavPageId } from "@/store/uiStore";
+import { IS_HOSTED_DEMO } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 export interface CommandItem {
@@ -53,7 +54,7 @@ function CommandPaletteInner({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const items: CommandItem[] = useMemo(
-    () => [
+    () => ([
       {
         id: "nav-live-graph",
         group: "Navigate",
@@ -142,7 +143,7 @@ function CommandPaletteInner({
         icon: RotateCcw,
         onSelect: onResetWorld,
       },
-    ],
+    ] satisfies CommandItem[]).filter(({ id, group }) => !IS_HOSTED_DEMO || (group !== "Actions" && id !== "nav-playground")),
     [onNavigate, onResetWorld, onSeedDemo]
   );
 

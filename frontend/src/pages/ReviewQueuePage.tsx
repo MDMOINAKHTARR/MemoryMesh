@@ -7,6 +7,7 @@ import { InspectorDetails } from "@/components/InspectorPanel";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  IS_HOSTED_DEMO,
   fetchReviewQueue,
   resolveReviewItem,
   type MetaResponse,
@@ -105,7 +106,7 @@ export function ReviewQueuePage({ meta }: ReviewQueuePageProps) {
 
   const triggerResolution = useCallback(
     (resolution: string) => {
-      if (!activeItem || activeItem.status !== "OPEN" || resolveMutation.isPending) {
+      if (IS_HOSTED_DEMO || !activeItem || activeItem.status !== "OPEN" || resolveMutation.isPending) {
         return;
       }
       resolveMutation.mutate({ reviewId: activeItem.id, resolution });
@@ -434,13 +435,13 @@ export function ReviewQueuePage({ meta }: ReviewQueuePageProps) {
                 <div className="mb-2.5 flex items-center justify-between">
                   <span className="eyebrow text-ink-2">Record a decision</span>
                   <span className="font-mono text-m-2 text-ink-3">
-                    {resolveMutation.isPending ? "Applying…" : "Click or press a key"}
+                    {IS_HOSTED_DEMO ? "Read-only sample" : resolveMutation.isPending ? "Applying…" : "Click or press a key"}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     variant="lime"
-                    disabled={resolveMutation.isPending}
+                    disabled={IS_HOSTED_DEMO || resolveMutation.isPending}
                     onClick={() => triggerResolution("approve_new")}
                   >
                     <kbd className="border-spine/25 bg-white/25 text-spine">A</kbd>
@@ -448,7 +449,7 @@ export function ReviewQueuePage({ meta }: ReviewQueuePageProps) {
                   </Button>
                   <Button
                     variant="destructive"
-                    disabled={resolveMutation.isPending}
+                    disabled={IS_HOSTED_DEMO || resolveMutation.isPending}
                     onClick={() => triggerResolution("keep_old")}
                   >
                     <kbd className="border-white/25 bg-white/15 text-surface-raised">X</kbd>
@@ -456,7 +457,7 @@ export function ReviewQueuePage({ meta }: ReviewQueuePageProps) {
                   </Button>
                   <Button
                     variant="secondary"
-                    disabled={resolveMutation.isPending}
+                    disabled={IS_HOSTED_DEMO || resolveMutation.isPending}
                     onClick={() => triggerResolution("coexist")}
                   >
                     <kbd>C</kbd>
@@ -464,7 +465,7 @@ export function ReviewQueuePage({ meta }: ReviewQueuePageProps) {
                   </Button>
                   <Button
                     variant="outline"
-                    disabled={resolveMutation.isPending}
+                    disabled={IS_HOSTED_DEMO || resolveMutation.isPending}
                     onClick={() => triggerResolution("dismiss")}
                   >
                     <kbd>Z</kbd>

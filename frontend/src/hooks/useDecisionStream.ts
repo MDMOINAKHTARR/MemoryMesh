@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { API_BASE_URL } from "@/lib/api";
+import { API_BASE_URL, IS_HOSTED_DEMO } from "@/lib/api";
 import { DecisionSchema } from "@/lib/schemas";
 import { useUIStore } from "@/store/uiStore";
 
@@ -17,6 +17,7 @@ export function useDecisionStream(): void {
   const pushToast = useUIStore((s) => s.pushToast);
 
   useEffect(() => {
+    if (IS_HOSTED_DEMO) return;
     setSSEStatus("connecting");
     const source = new EventSource(`${API_BASE_URL}/stream`);
 

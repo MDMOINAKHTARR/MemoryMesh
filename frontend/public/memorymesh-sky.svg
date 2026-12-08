@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 686">
+  <defs>
+    <linearGradient id="sky" x2=".21" y2="1">
+      <stop stop-color="#67b5c9"/>
+      <stop offset=".44" stop-color="#96cbd9"/>
+      <stop offset=".75" stop-color="#e2f1f3"/>
+      <stop offset="1" stop-color="#f6f9fc"/>
+    </linearGradient>
+    <radialGradient id="daylight" cx=".73" cy=".25" r=".6" gradientTransform="translate(0 .06) scale(1 .74)">
+      <stop stop-color="#fafdff" stop-opacity=".28"/>
+      <stop offset=".47" stop-color="#fafdff" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="front-cloud" x2=".35" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".49" stop-color="#f8fbf9"/>
+      <stop offset=".78" stop-color="#d6e9ed"/>
+      <stop offset="1" stop-color="#f8fbfa"/>
+    </linearGradient>
+    <linearGradient id="far-cloud" x2=".25" y2="1">
+      <stop stop-color="#fffef9"/>
+      <stop offset=".53" stop-color="#ecf6f5"/>
+      <stop offset="1" stop-color="#c6e1e8"/>
+    </linearGradient>
+    <linearGradient id="fade" x2="0" y2="1">
+      <stop stop-color="#f6f9fc" stop-opacity="0"/>
+      <stop offset=".72" stop-color="#f6f9fc" stop-opacity=".64"/>
+      <stop offset="1" stop-color="#f6f9fc"/>
+    </linearGradient>
+    <filter id="edge" x="-16%" y="-30%" width="132%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency=".014 .024" numOctaves="5" seed="31" result="wind"/>
+      <feDisplacementMap in="SourceGraphic" in2="wind" scale="45" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+    <filter id="wisps" x="-20%" y="-60%" width="140%" height="220%">
+      <feTurbulence type="fractalNoise" baseFrequency=".006 .034" numOctaves="4" seed="8" result="wind"/>
+      <feDisplacementMap in="SourceGraphic" in2="wind" scale="58" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <filter id="haze"><feGaussianBlur stdDeviation="23"/></filter>
+  </defs>
+  <rect width="1440" height="686" fill="url(#sky)"/>
+  <rect width="1440" height="686" fill="url(#daylight)"/>
+  <g fill="#fffef8" filter="url(#wisps)">
+    <path opacity=".68" d="M-36 18c139 33 276 48 441 11C490 9 547 12 649-15h119C633 32 557 38 479 54 261 99 84 56-36 70z"/>
+    <path opacity=".50" d="M765 89c110-33 254-27 376-46 72-11 120-30 204-48h103v17c-136 15-208 39-298 49-110 13-251 12-385 28z"/>
+    <path opacity=".66" d="M593 180c146-15 286-43 405-35 87 6 181 13 318-5-130 33-252 23-314 20-142-7-258 12-409 20z"/>
+  </g>
+  <g fill="url(#far-cloud)" filter="url(#edge)" opacity=".76">
+    <path d="M-50 310c57-37 85-70 126-58 13-31 48-54 89-26 31-16 59-3 73 17 39-20 87-9 116 19 32-4 64 2 85 23 56-8 107 7 150 33 63-18 144 12 176 52v214H-50z"/>
+    <path d="M1458 176c-31-28-87-27-112 6-19-15-53-11-69 13-24-3-53 9-64 30-31-8-67-1-91 28-23-9-49 0-59 17-51-9-75 33-125 38-61 7-86 32-109 68h629z"/>
+  </g>
+  <g fill="url(#front-cloud)" filter="url(#edge)">
+    <path d="M-42 240c12-23 30-35 51-37-5-31 11-61 44-72-2-37 20-63 57-66 33-4 65 26 66 60 29-12 55-2 69 23 33-5 67 19 69 53 24-6 53 6 61 29 41-4 65 8 86 29 47 0 94 30 111 68 76 8 114 43 143 87l-15 167H-42z"/>
+    <path opacity=".88" d="M1482 251c-22-25-42-23-61-15-5-31-38-48-66-27-18-9-46-1-60 23-30-1-54 17-54 39-44-5-70 22-85 46-46-5-91 15-101 40-66-6-127 25-161 58l37 162h551z"/>
+  </g>
+  <g fill="none" stroke="#b0ceda" stroke-linecap="round" filter="url(#haze)">
+    <path opacity=".6" stroke-width="25" d="M-12 224c39 1 59-24 72-48 25-35 58-33 72-41m-9 96c45-24 99-37 136-10 32 23 100 24 147 46m-405-9c68 1 126 66 241 45"/>
+    <path opacity=".48" stroke-width="28" d="M1471 298c-84-44-98-20-147-5-31 10-71 46-130 43-31-1-48 11-74 30"/>
+  </g>
+  <path fill="url(#fade)" d="M0 275h1440v411H0z"/>
+</svg>

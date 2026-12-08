@@ -14,6 +14,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import {
+  IS_HOSTED_DEMO,
   fetchDemoEvents,
   ingestText,
   resetDemoWorld,
@@ -217,7 +218,7 @@ export function IngestPanel({
             className="max-sm:w-8 max-sm:px-0"
             aria-label="Load examples"
             title="Load examples"
-            disabled={anyBusy}
+            disabled={IS_HOSTED_DEMO || anyBusy}
             onClick={() => seedMutation.mutate()}
           >
             <Sparkles className="h-3.5 w-3.5 text-status-current" />
@@ -230,7 +231,7 @@ export function IngestPanel({
             className="max-sm:w-8 max-sm:px-0"
             aria-label="Reset ledger"
             title="Reset ledger"
-            disabled={anyBusy}
+            disabled={IS_HOSTED_DEMO || anyBusy}
             onClick={() => {
               if (window.confirm("Clear all claims, decisions, and source trust from this workspace?")) resetMutation.mutate();
             }}
@@ -252,6 +253,7 @@ export function IngestPanel({
             aria-expanded={open}
             aria-label="Add claim"
             title="Add claim"
+            disabled={IS_HOSTED_DEMO}
           >
             <Plus aria-hidden="true" className="h-4 w-4" />
             <span className="hidden min-[390px]:inline">Add claim</span>

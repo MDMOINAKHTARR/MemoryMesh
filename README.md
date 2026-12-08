@@ -187,7 +187,36 @@ npm ci
 npm run dev
 ```
 
-Open **[the dashboard](http://localhost:5173)** or **[the interactive API docs](http://localhost:8000/docs)**. First startup may download the local embedding model.
+Open **[the landing page](http://localhost:5173)**, go straight to **[the workspace](http://localhost:5173/workspace)**, or open **[the interactive API docs](http://localhost:8000/docs)**. First startup may download the local embedding model.
+
+### Deploy the sample workspace to Vercel
+
+Use the **repository root** as the Vercel project root. [`vercel.json`](vercel.json)
+defines three services:
+
+| Service | Public entry point | Role |
+| --- | --- | --- |
+| `frontend` | `/` and `/workspace` | Vite landing page and read-only workspace |
+| `api_gateway` | `/api/*` | Node function that forwards permitted reads to the private backend |
+| `backend` | Internal | FastAPI and the bundled example ledger |
+
+The gateway reads the deployment-specific `MEMORYMESH_BACKEND_URL` binding at
+runtime. Vercel supplies it automatically. The browser calls `/api` on the same
+origin, so no frontend API URL or binding secret is needed for Vercel. The Python
+SDK remains a package; when using it with a hosted sample, supply
+`https://<your-project>.vercel.app/api` as its base URL.
+
+Run `vercel dev --local` from the repository root with a running Docker daemon
+to test the services together. The first container build installs the CPU
+embedding runtime and downloads the model before seeding the built-in example
+data. The backend container's build context is the repo root because the app
+also imports the checked-in `benchmarks` package.
+
+This deployment is for inspecting examples: the public gateway does not expose
+ingestion, review actions, reset, benchmark runs, or a live event stream. SQLite
+storage and the in-memory event bus are instance-local on Vercel; the sample
+does not persist user data. A shared writable deployment needs a durable shared
+store and access controls.
 
 The default `LLM_PROVIDER=none` handles simple statements without an API key. For free-form text, copy [`.env.example`](.env.example) to `.env` at the repository root and configure Gemini or OpenAI.
 

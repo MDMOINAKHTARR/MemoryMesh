@@ -1,7 +1,7 @@
 # MemoryMesh 3-Minute Demo Script (PRD Section 15)
 
 1. **Setup (20s):**
-   - Open `http://localhost:5173`. Click **Reset** to show an empty graph.
+   - Open `http://localhost:5173/workspace`. Click **Reset** to show an empty graph.
    - Say: *"Agents forget, or worse, remember stale facts. MemoryMesh decides what to do when facts conflict, explains why, and learns which sources to trust."*
 
 2. **Update & Supersession (30s):**

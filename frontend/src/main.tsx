@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 
 import "@fontsource/schibsted-grotesk/400.css";
@@ -13,8 +13,10 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
 
-import App from "./App";
 import "./index.css";
+import { LandingPage } from "./components/LandingPage";
+
+const Workspace = lazy(() => import("./App"));
 
 const rootEl = document.getElementById("root");
 if (!rootEl) {
@@ -23,6 +25,12 @@ if (!rootEl) {
 
 createRoot(rootEl).render(
   <StrictMode>
-    <App />
+    {window.location.pathname === "/" ? (
+      <LandingPage />
+    ) : (
+      <Suspense fallback={<p role="status" className="p-4">Loading workspace…</p>}>
+        <Workspace />
+      </Suspense>
+    )}
   </StrictMode>
 );

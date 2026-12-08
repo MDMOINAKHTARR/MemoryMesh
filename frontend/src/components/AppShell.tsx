@@ -29,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDecisionStream } from "@/hooks/useDecisionStream";
 import {
   API_BASE_URL,
+  IS_HOSTED_DEMO,
   fetchHealth,
   fetchMeta,
   fetchReviewQueue,
@@ -54,7 +55,7 @@ interface NavItem {
   group: "Memory" | "Evidence" | "Evaluation";
 }
 
-const NAV_ITEMS: NavItem[] = [
+const NAV_ITEMS = ([
   { id: "live-graph", label: "Timeline", icon: GitBranch, description: "Explore claims and their links", group: "Memory" },
   { id: "time-travel", label: "Time Travel", icon: History, description: "See what was known on a past date", group: "Memory" },
   { id: "decision-log", label: "Decisions", icon: ScrollText, description: "See why claims changed", group: "Memory" },
@@ -63,7 +64,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "confidence", label: "Confidence", icon: TrendingDown, description: "See how confidence changes over time", group: "Evidence" },
   { id: "benchmark", label: "Benchmarks", icon: BarChart3, description: "Check how each system performed in tests", group: "Evaluation" },
   { id: "playground", label: "Playground", icon: FlaskConical, description: "Compare answers from three systems", group: "Evaluation" },
-];
+] satisfies NavItem[]).filter(({ id }) => !IS_HOSTED_DEMO || id !== "playground");
 
 const NAV_GROUPS = ["Memory", "Evidence", "Evaluation"] as const;
 const NAV_WIDTH = 214;
@@ -369,12 +370,19 @@ export function AppShell() {
             className="flex items-center gap-2 border-b border-status-rejected/40 bg-status-rejected-soft px-5 py-2 font-mono text-m-2 text-status-rejected"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-status-rejected" />
-            Backend unreachable at {API_BASE_URL}. Start the FastAPI server
-            (<span className="font-semibold">make dev-backend</span>) to inspect live claims.
+            {IS_HOSTED_DEMO
+              ? "The hosted sample API is temporarily unreachable."
+              : <>Backend unreachable at {API_BASE_URL}. Start the FastAPI server (<span className="font-semibold">make dev-backend</span>) to inspect live claims.</>}
           </div>
         )}
 
-        {health && (llmOffline || llmFallback) && (
+        {IS_HOSTED_DEMO && (
+          <div role="status" className="flex items-center gap-2 border-b border-rule bg-surface-raised px-5 py-2 text-m-2 text-ink-2">
+            <Database className="h-3.5 w-3.5 shrink-0 text-status-current" />
+            Read-only sample workspace. Run MemoryMesh locally to add claims, resolve reviews, or run benchmarks.
+          </div>
+        )}
+        {!IS_HOSTED_DEMO && health && (llmOffline || llmFallback) && (
           <div
             role="status"
             className={cn(
@@ -454,7 +462,7 @@ export function AppShell() {
           <span className="hidden lg:inline-flex"><LedgerClock /></span>
         </div>
         <div className="flex items-center gap-3">
-          <span
+          {!IS_HOSTED_DEMO && <span
             className="hidden items-center gap-1.5 sm:flex"
             title={`Event stream: ${sseStatus}`}
           >
@@ -469,7 +477,7 @@ export function AppShell() {
               )}
             />
             {sseStatus === "live" ? "stream live" : sseStatus}
-          </span>
+          </span>}
           <span className="hidden h-2.5 w-px bg-rule sm:block" />
            <span className="hidden md:inline">Quick search: Ctrl/⌘ K</span>
           <span className="hidden h-2.5 w-px bg-rule md:block" />

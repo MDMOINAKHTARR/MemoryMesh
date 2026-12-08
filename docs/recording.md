@@ -2,7 +2,7 @@
 
 ## Pre-Flight Checks
 - [ ] Backend running on `http://127.0.0.1:8000` (`GET /health` returns `ok`).
-- [ ] Frontend running on `http://localhost:5173` (`SSE: LIVE` in top-right).
+- [ ] Workspace running on `http://localhost:5173/workspace` (`SSE: LIVE` in top-right).
 - [ ] Set `OFFLINE_MODE=true` (or warm cache) if recording without reliable Wi-Fi.
 - [ ] Browser zoom at `100%`, window at `1920x1080` (or `1366x768` laptop).
 - [ ] Close unrelated tabs and desktop notifications.

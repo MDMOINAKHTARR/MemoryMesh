@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite --port 5173",
     "build": "tsc -b && vite build",
+    "dev:vercel": "vite --mode vercel",
+    "build:vercel": "tsc -b && vite build --mode vercel",
     "lint": "eslint src",
     "test:e2e": "playwright test",
     "preview": "vite preview --port 5173"
@@ -15,6 +17,7 @@
     "@fontsource/familjen-grotesk": "^5.3.1",
     "@fontsource/hanken-grotesk": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@fontsource/schibsted-grotesk": "^5.3.0",
     "@fontsource/source-serif-4": "^5.3.1",
     "@radix-ui/react-slot": "^1.2.3",
