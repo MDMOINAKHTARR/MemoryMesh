@@ -29,6 +29,8 @@ When sources disagree, similarity search can surface both claims without telling
 
 Built for the **SpectoV National Hackathon SNH’26 · AI Track (SNH-AI-03)**. The core engineering work spans temporal data modeling, deterministic conflict resolution, a live decision dashboard, and a benchmark that publishes its failure cases.
 
+[![MemoryMesh landing page showing the “Memory that knows what changed, and why” headline and the Open workspace button](docs/images/landing-page.png)](https://memory-mesh-iota.vercel.app/)
+
 ## Inside the workspace
 
 The dashboard shows which claims are current, which were superseded, and which need a human decision.
