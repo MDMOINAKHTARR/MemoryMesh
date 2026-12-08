@@ -127,12 +127,13 @@ From the root of your project, run this and choose your agent when prompted:
 npx skills add https://github.com/MDMOINAKHTARR/MemoryMesh --skill memorymesh
 ```
 
-<details>
-<summary>Claude Code example</summary>
-
 <p align="center">
-  <img src="docs/images/claude-code-memorymesh.svg" alt="The MemoryMesh mascot points its wand at a shared laptop while Claude Code’s Clawd types." width="760">
+  <img src="docs/images/claude-code-memorymesh.svg" alt="The MemoryMesh mascot points its wand at a shared laptop while Claude Code’s Clawd types." width="760"><br>
+  <em>Claude Code is one example of an agent you can connect.</em>
 </p>
+
+<details>
+<summary>Claude Code install command</summary>
 
 To select Claude Code directly:
 
