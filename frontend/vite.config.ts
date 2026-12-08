@@ -3,7 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => ({
     },
   },
   server: {
-    port: mode === "vercel" && process.env.PORT ? Number(process.env.PORT) : 5173,
+    port: 5173,
     host: "localhost",
   },
-}));
+});

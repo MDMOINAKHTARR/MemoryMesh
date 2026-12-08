@@ -4,8 +4,8 @@
     "frontend": {
       "root": "frontend",
       "framework": "vite",
-      "buildCommand": "npm run build:vercel",
-      "devCommand": "npm run dev:vercel",
+      "buildCommand": "npm run build -- --mode vercel",
+      "devCommand": "npm run dev -- --mode vercel",
       "rewrites": [
         { "source": "/workspace/:path*", "destination": "/index.html" }
       ]
