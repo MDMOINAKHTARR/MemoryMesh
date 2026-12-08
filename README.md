@@ -1,34 +1,44 @@
 <p align="center">
-  <img src="docs/images/mascot.png" alt="MemoryMesh mascot holding a blue wand" width="160">
+  <img src="docs/images/mascot.png" alt="MemoryMesh mascot holding a blue wand" width="144">
 </p>
 
 <h1 align="center">MemoryMesh</h1>
 <p align="center">
-  <strong>Conflict-aware memory for AI agents.</strong><br>
-  Know what’s true now, what changed, and why.
+  <strong>Long-term memory that can explain what it believes.</strong><br>
+  Give AI agents a record of what’s current, what was true at a given date, and which evidence changed the answer.
 </p>
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
-  <a href="#walk-through-a-conflict">Demo</a> ·
+  <a href="#inside-the-workspace">Workspace</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#integrations">API, SDK &amp; MCP</a> ·
   <a href="#benchmark">Benchmark</a>
 </p>
 
-![MemoryMesh Belief Timeline showing scoped environments, a superseded Python version, and a quarantined claim](docs/images/dashboard.png)
-
-An agent hears that a server runs Python `3.10`. Later, a deployment record says it moved to `3.12`, and an unverified source reports `2.7`. MemoryMesh can keep `3.12` current, preserve `3.10` for historical queries, and hold `2.7` for review. Each decision records the evidence and the reason.
+When sources disagree, similarity search can surface both claims without telling an agent which one to use. MemoryMesh resolves each update against its source, scope, and validity dates. The API returns the answer alongside supporting claims and any open conflicts, so another agent can inspect the evidence before acting on it.
 
 ## What is new here
 
 | Capability | What it gives your agent |
 | --- | --- |
-| **Explained decisions** | See what was kept, refined, replaced, rejected, or held for review, and why. |
-| **Typed conflicts and time travel** | Distinguish an update from a source disagreement or a difference in scope; query the record as of a specific date. |
-| **Source trust and confidence decay** | Update trust from feedback and weigh aging evidence by how quickly it goes out of date. |
-| **Dependency rechecks** | Flag claims that rely on a fact when that fact changes. |
-| **Reproducible evaluation** | Compare answers against baselines on a published conflict benchmark. |
+| **Explained decisions** | Inspect the action, confidence scores, and reason recorded for each update. |
+| **Typed conflicts and time travel** | Keep facts that differ by environment, and query which claims were valid on a past date. |
+| **Source trust and confidence decay** | Learn from confirmed or refuted claims; let confidence decay at a rate set by the claim’s predicate. |
+| **Dependency rechecks** | Send affected claims to review when a fact they depend on is replaced or refined. |
+| **Reproducible evaluation** | Compare retrieval behavior against baselines on the published ConflictBench-mini dataset. |
+
+## Inside the workspace
+
+Load the built-in examples to explore how claims move from evidence to a decision:
+
+1. **Timeline** shows current, superseded, and scoped claims in their validity windows. Switch to **Relations Graph** to trace links between them.
+2. **Time Travel** applies a date to the view and to questions you ask about the past.
+3. **Decisions** shows the scores and rationale behind each change. **Review** lets a person resolve ambiguous updates and see how that affects source trust.
+
+![MemoryMesh workspace showing the Belief Timeline, scoped environments, a superseded claim, and a claim held for review](docs/images/dashboard.png)
+
+*The Belief Timeline groups claims by subject. Bars show when a claim was valid, and links connect events such as replacements and conflicts.*
 
 ## Quickstart
 
@@ -56,23 +66,13 @@ Open **[the dashboard](http://localhost:5173)** or **[the interactive API docs](
 
 The default `LLM_PROVIDER=none` handles simple statements without an API key. For free-form text, copy [`.env.example`](.env.example) to `.env` at the repository root and configure Gemini or OpenAI.
 
-## Walk through a conflict
-
-Load the built-in example data from the dashboard, then follow **Server A**:
-
-1. **Timeline:** See the earlier `3.10` claim and the current `3.12` claim side by side.
-2. **Time Travel:** Select March 15, 2026, to see what the agent knew before the upgrade.
-3. **Decisions and Review:** Read the reason for replacing `3.10` and for holding the `2.7` report for review.
-
-![How a later claim supersedes an earlier one while preserving what was known on a prior date](docs/images/claim-history.svg)
-
 ## Architecture
 
 ![MemoryMesh architecture: the React app, SDK, and MCP client connect to a FastAPI service; the decision engine reads and writes SQLite, and Mem0 runs in an isolated benchmark worker](docs/images/architecture.svg)
 
-FastAPI accepts claims from the React UI, REST clients, the Python SDK, and the MCP server. Local embeddings help find related claims; an optional LLM extracts claims and helps classify ambiguous relationships. Deterministic rules make the final conflict decision.
+**Write path.** FastAPI accepts claims from the dashboard and integrations. The engine looks for a matching subject and predicate first, then uses local embeddings to find nearby candidates. The optional LLM handles extraction and ambiguous relationships; deterministic rules choose the action. The claim change and its decision are recorded together in SQLite.
 
-**SQLite** stores the claims, validity windows, source trust, and decision history. The relationship graph is derived from those records, and server-sent events keep the dashboard up to date.
+**Read path.** Retrieval filters claims by date and scope before ranking supporting evidence. The relationship graph is derived from SQLite, and server-sent events carry new decisions to the dashboard.
 
 ## Integrations
 
@@ -82,15 +82,14 @@ FastAPI accepts claims from the React UI, REST clients, the Python SDK, and the 
 | **Python SDK** | Call `add`, `ask`, and `history` from a Python application. See the [SDK guide](sdk/memorymesh/README.md). |
 | **MCP (stdio)** | Expose memory tools to a compatible agent or client. See the [agent setup guide](docs/agent_demo.md). |
 
-Install the SDK with `python -m pip install -e sdk/memorymesh` from the repository root. After loading the examples, ask the same question at two points in time:
+Install the SDK with `python -m pip install -e sdk/memorymesh` from the repository root. After loading the examples, pass a scope to ask about just one environment:
 
 ```python
 from memorymesh import Mesh
 
 with Mesh("http://localhost:8000") as memory:
-    question = "What Python version does Server A use?"
-    print(memory.ask(question).answer)                       # 3.12
-    print(memory.ask(question, as_of="2026-03-15").answer)  # 3.10
+    result = memory.ask("What Postgres version is used?", scope={"env": "staging"})
+    print(result.answer)
 ```
 
 **Connect an agent:** Run `uv run python -m app.mcp` from `backend/` with the API running. Set `MEMORYMESH_API_URL` if the backend is at a different address.
