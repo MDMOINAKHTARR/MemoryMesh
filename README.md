@@ -114,6 +114,25 @@ The [SDK guide](sdk/memorymesh/README.md) also covers storing claims, reading hi
 
 Run `uv run python -m app.mcp` from `backend/` with the API running. Set `MEMORYMESH_API_URL` if the backend is at a different address. The stdio server exposes `memory_add`, `memory_query`, `memory_history`, `memory_conflicts`, and `memory_resolve`. The [agent setup guide](docs/agent_demo.md) includes client configuration and a runnable walkthrough.
 
+### Install the MemoryMesh skill
+
+From the root of **the project you want your agent to work on**, run:
+
+```bash
+npx skills add https://github.com/MDMOINAKHTARR/MemoryMesh --skill memorymesh
+```
+
+Choose your agent when prompted, or append `--agent claude-code` to target
+Claude Code directly. The [skill](skills/memorymesh/SKILL.md) teaches the agent
+to verify project facts, keep their source and scope, and ask before resolving
+a conflict. Start MemoryMesh and [connect its MCP server](docs/agent_demo.md)
+to give the agent access to the tools. The skill installer does not start or
+connect the backend.
+
+**Try it:** “Check the deployment config for the database version this service
+uses. If it’s confirmed, save it in MemoryMesh with its source and environment.
+Then look up the saved fact and show me its source.”
+
 ## Benchmark
 
 **ConflictBench-mini** contains [120 scenarios](benchmarks/data/conflictbench_mini.json) across six categories: simple updates, chained updates, source disagreement, scoped facts, late reports, and poisoning attempts. The comparison replays the same events and questions for each runner. Current accuracy measures present-day answers, historical accuracy measures `as_of` answers, and the stale-answer metric tracks when a reply returns a superseded value.
