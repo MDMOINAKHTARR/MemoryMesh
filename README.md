@@ -9,11 +9,11 @@
 </p>
 
 <p align="center">
-  <a href="#quickstart">Quickstart</a> ·
   <a href="#inside-the-workspace">Workspace</a> ·
   <a href="#how-the-engine-decides">Decision engine</a> ·
   <a href="#integrations">API, SDK &amp; MCP</a> ·
   <a href="#benchmark">Benchmark</a> ·
+  <a href="#quickstart">Quickstart</a> ·
   <a href="#where-to-review-the-code">Code tour</a>
 </p>
 
@@ -50,32 +50,6 @@ Load the built-in examples to explore how claims move from evidence to a decisio
 ![MemoryMesh workspace showing the Belief Timeline, scoped environments, a superseded claim, and a claim held for review](docs/images/dashboard.png)
 
 *The Belief Timeline groups claims by subject. Bars show when a claim was valid, and links connect events such as replacements and conflicts.*
-
-## Quickstart
-
-You’ll need **Python 3.11**, [uv](https://docs.astral.sh/uv/getting-started/installation/), and **Node.js with npm**. Open two terminals at the repository root.
-
-**Terminal 1 · API**
-
-```bash
-cd backend
-uv sync
-uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-**Terminal 2 · Web app**
-
-Set `VITE_API_BASE_URL=http://localhost:8000` in `frontend/.env`, then run:
-
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-Open **[the dashboard](http://localhost:5173)** or **[the interactive API docs](http://localhost:8000/docs)**. First startup may download the local embedding model.
-
-The default `LLM_PROVIDER=none` handles simple statements without an API key. For free-form text, copy [`.env.example`](.env.example) to `.env` at the repository root and configure Gemini or OpenAI.
 
 ## How the engine decides
 
@@ -149,6 +123,32 @@ Run `uv run python -m app.mcp` from `backend/` with the API running. Set `MEMORY
 Results are means over three runs using `all-MiniLM-L6-v2` embeddings without an LLM. mem0 OSS was not measured in this run.
 
 This is a small, project-authored benchmark for conflict handling. It does not measure general recall or production performance. The [full report](benchmarks/results/summary.md) includes per-category results, run settings, and failure examples for MemoryMesh and the measured baseline. Run `make bench-validate` to check the dataset or `make bench` to run the comparison.
+
+## Quickstart
+
+You’ll need **Python 3.11**, [uv](https://docs.astral.sh/uv/getting-started/installation/), and **Node.js with npm**. Open two terminals at the repository root.
+
+**Terminal 1 · API**
+
+```bash
+cd backend
+uv sync
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+**Terminal 2 · Web app**
+
+Set `VITE_API_BASE_URL=http://localhost:8000` in `frontend/.env`, then run:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open **[the dashboard](http://localhost:5173)** or **[the interactive API docs](http://localhost:8000/docs)**. First startup may download the local embedding model.
+
+The default `LLM_PROVIDER=none` handles simple statements without an API key. For free-form text, copy [`.env.example`](.env.example) to `.env` at the repository root and configure Gemini or OpenAI.
 
 ## Where to review the code
 
