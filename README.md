@@ -1,33 +1,10 @@
-<p align="center">
-  <img src="docs/images/mascot.png" alt="MemoryMesh mascot holding a blue wand" width="144">
-</p>
+# MemoryMesh
 
-<h1 align="center">MemoryMesh</h1>
-<p align="center">
-  <strong>Long-term memory that can explain what it believes.</strong><br>
-  Give AI agents a record of what’s current, what was true at a given date, and which evidence changed the answer.
-</p>
+**Conflict-aware memory for AI agents.** MemoryMesh tracks what is current, what was true at a given date, and why an answer changed. It exposes a REST API, a Python SDK, and an MCP server.
 
-<p align="center">
-  <a href="https://memory-mesh-iota.vercel.app/"><img src="docs/images/buttons/live-demo.svg" alt="Open the live MemoryMesh demo" width="146" height="44"></a>
-  <a href="#quickstart"><img src="docs/images/buttons/run-locally.svg" alt="Run MemoryMesh locally" width="140" height="44"></a>
-  <a href="#install-the-memorymesh-skill"><img src="docs/images/buttons/agent-skill.svg" alt="Install the MemoryMesh agent skill" width="132" height="44"></a>
-  <a href="#benchmark"><img src="docs/images/buttons/benchmark.svg" alt="View benchmark results" width="136" height="44"></a>
-</p>
+**[Live demo ↗](https://memory-mesh-iota.vercel.app/)** · [Quickstart](#quickstart) · [Connect an agent](#install-the-memorymesh-skill) · [Benchmark results](#benchmark)
 
-<p align="center">
-  <a href="#inside-the-workspace">Workspace</a> ·
-  <a href="#how-the-engine-decides">Decision engine</a> ·
-  <a href="#integrations">API, SDK &amp; MCP</a> ·
-  <a href="#install-the-memorymesh-skill">Agent skill</a> ·
-  <a href="#benchmark">Benchmark</a> ·
-  <a href="#quickstart">Quickstart</a> ·
-  <a href="#where-to-review-the-code">Code tour</a>
-</p>
-
-When sources disagree, similarity search can surface both claims without telling an agent which one to use. MemoryMesh resolves each update against its source, scope, and validity dates. The API returns the answer alongside supporting claims and any open conflicts, so another agent can inspect the evidence before acting on it.
-
-Built for the **SpectoV National Hackathon SNH’26 · AI Track (SNH-AI-03)**. The core engineering work spans temporal data modeling, deterministic conflict resolution, a live decision dashboard, and a benchmark that publishes its failure cases.
+When a deploy bot reports that Server A moved from Python 3.10 to 3.12, MemoryMesh can make 3.12 current while retaining 3.10 for historical queries. Each decision records the source and the reason for the change. Answers include supporting claims and any open conflicts, so an agent can inspect the evidence before acting.
 
 ## Inside the workspace
 
@@ -39,7 +16,33 @@ The dashboard shows which claims are current, which were superseded, and which n
 
 Load the built-in examples, then switch to **Relations Graph** to follow the links, **Time Travel** to inspect a past date, or **Decisions** and **Review** to see the scores behind each change and resolve open conflicts.
 
-## What is new here
+## Quickstart
+
+You’ll need **Python 3.11**, [uv](https://docs.astral.sh/uv/getting-started/installation/), and **Node.js with npm**. Open two terminals at the repository root.
+
+**Terminal 1 · API**
+
+```bash
+cd backend
+uv sync
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+**Terminal 2 · Web app**
+
+Set `VITE_API_BASE_URL=http://localhost:8000` in `frontend/.env`, then run:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the [workspace](http://localhost:5173/workspace), click **Load examples** on the Timeline, and use **Time Travel** to ask what Python version Server A used on different dates. The [interactive API docs](http://localhost:8000/docs) are available alongside the workspace.
+
+The first startup may download the local embedding model. The default `LLM_PROVIDER=none` handles simple statements without an API key. For free-form text, copy [`.env.example`](.env.example) to `.env` at the repository root and configure Gemini or OpenAI.
+
+## Capabilities
 
 | Capability | What it gives your agent |
 | --- | --- |
@@ -48,14 +51,6 @@ Load the built-in examples, then switch to **Relations Graph** to follow the lin
 | **Source trust and confidence decay** | Learn from confirmed or refuted claims; let confidence decay at a rate set by the claim’s predicate. |
 | **Dependency rechecks** | Send affected claims to review when a fact they depend on is replaced or refined. |
 | **Reproducible evaluation** | Compare retrieval behavior against baselines on the published ConflictBench-mini dataset. |
-
-## Where it fits
-
-| Use case | Why a memory layer helps |
-| --- | --- |
-| **Coding agents** | Find the owner of a service or the settings for a target environment, with the source attached to the answer. |
-| **Operations copilots** | Check which configuration was recorded at the time of an incident and trace what replaced it. |
-| **Agent workflows with human review** | Hold disputed inputs for an operator while keeping them out of answers about the current state. |
 
 ## How the engine decides
 
@@ -170,33 +165,9 @@ Then look up the saved fact and show me its source.”
 
 Results are means over three runs using `all-MiniLM-L6-v2` embeddings and the OpenAI-compatible `openai/gpt-oss-20b` model. mem0 OSS was not measured in this run.
 
-This is a small, project-authored benchmark for conflict handling. It does not measure general recall or production performance. The [full report](benchmarks/results/summary.md) includes per-category results, run settings, and failure examples for MemoryMesh and the measured baseline. Run `make bench-validate` to check the dataset or `make bench` to run the comparison.
+These are project-authored benchmarks for conflict handling. On a separate [30-scenario held-out set](benchmarks/results/heldout/summary.md), current-answer accuracy fell to **45.6%** for MemoryMesh and **30.0%** for plain vector RAG. The results do not establish general recall or production performance.
 
-## Quickstart
-
-You’ll need **Python 3.11**, [uv](https://docs.astral.sh/uv/getting-started/installation/), and **Node.js with npm**. Open two terminals at the repository root.
-
-**Terminal 1 · API**
-
-```bash
-cd backend
-uv sync
-uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-**Terminal 2 · Web app**
-
-Set `VITE_API_BASE_URL=http://localhost:8000` in `frontend/.env`, then run:
-
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-Open **[the landing page](http://localhost:5173)**, go straight to **[the workspace](http://localhost:5173/workspace)**, or open **[the interactive API docs](http://localhost:8000/docs)**. First startup may download the local embedding model.
-
-The default `LLM_PROVIDER=none` handles simple statements without an API key. For free-form text, copy [`.env.example`](.env.example) to `.env` at the repository root and configure Gemini or OpenAI.
+The [full ConflictBench-mini report](benchmarks/results/summary.md) includes per-category results, run settings, and failure examples. Run `make bench-validate` to check the dataset or `make bench` to run the comparison.
 
 ## Where to review the code
 
@@ -218,6 +189,6 @@ npm --prefix frontend run build
 uv run --project backend python benchmarks/validate_dataset.py
 ```
 
-[Project requirements](docs/PRD.md) · [Third-party credits](THIRD_PARTY.md)
+[License](LICENSE) · [Project requirements](docs/PRD.md) · [Third-party credits](THIRD_PARTY.md)
 
-Thanks to [Graphiti and Zep](https://github.com/getzep/graphiti) for inspiration on temporal facts and to [mem0](https://github.com/mem0ai/mem0) for the open-source benchmark integration.
+Built for the SpectoV National Hackathon SNH’26, AI Track (SNH-AI-03). Thanks to [Graphiti and Zep](https://github.com/getzep/graphiti) for inspiration on temporal facts and to [mem0](https://github.com/mem0ai/mem0) for the open-source benchmark integration.
