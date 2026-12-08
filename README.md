@@ -1,112 +1,118 @@
 <p align="center">
-  <img src="frontend/public/mesh-mascot.svg" alt="MemoryMesh mascot" width="180">
+  <img src="docs/images/mascot.png" alt="MemoryMesh mascot holding a blue wand" width="160">
 </p>
 
 <h1 align="center">MemoryMesh</h1>
-<p align="center"><strong>Conflict-aware memory for AI agents.</strong><br>
-Keep the current answer, the evidence behind it, and the facts it replaced.</p>
+<p align="center">
+  <strong>Conflict-aware memory for AI agents.</strong><br>
+  Know what’s true now, what changed, and why.
+</p>
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
-  <a href="#try-an-update">Try an update</a> ·
+  <a href="#walk-through-a-conflict">Demo</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="#integrations">API, SDK & MCP</a> ·
-  <a href="#evaluation">Evaluation</a>
+  <a href="#integrations">API, SDK &amp; MCP</a> ·
+  <a href="#benchmark">Benchmark</a>
 </p>
 
-When two sources report different facts, MemoryMesh records a decision about what to keep. Each claim carries its source, scope, and validity dates, so an agent can answer **what is true now** and **what was true on an earlier date**.
+![MemoryMesh Belief Timeline showing scoped environments, a superseded Python version, and a quarantined claim](docs/images/dashboard.png)
 
-- **Explain changes:** Inspect why a claim was inserted, reinforced, refined, replaced, kept alongside another, rejected, or held for review.
-- **Keep context and history:** A production setting can differ from staging, and a superseded value remains available for `as_of` queries.
-- **Review uncertain updates:** Compare evidence and resolve conflicts in the Review Queue. Feedback updates source trust.
+An agent hears that a server runs Python `3.10`. Later, a deployment record says it moved to `3.12`, and an unverified source reports `2.7`. MemoryMesh can keep `3.12` current, preserve `3.10` for historical queries, and hold `2.7` for review. Each decision records the evidence and the reason.
+
+## What is new here
+
+| Capability | What it gives your agent |
+| --- | --- |
+| **Explained decisions** | See what was kept, refined, replaced, rejected, or held for review, and why. |
+| **Typed conflicts and time travel** | Distinguish an update from a source disagreement or a difference in scope; query the record as of a specific date. |
+| **Source trust and confidence decay** | Update trust from feedback and weigh aging evidence by how quickly it goes out of date. |
+| **Dependency rechecks** | Flag claims that rely on a fact when that fact changes. |
+| **Reproducible evaluation** | Compare answers against baselines on a published conflict benchmark. |
 
 ## Quickstart
 
-You’ll need **Python 3.11**, [uv](https://docs.astral.sh/uv/getting-started/installation/), and **Node.js with npm**. Run these from the repository in two terminals:
+You’ll need **Python 3.11**, [uv](https://docs.astral.sh/uv/getting-started/installation/), and **Node.js with npm**. Open two terminals at the repository root.
+
+**Terminal 1 · API**
 
 ```bash
-# Terminal 1: API
 cd backend
 uv sync
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
+**Terminal 2 · Web app**
+
+Set `VITE_API_BASE_URL=http://localhost:8000` in `frontend/.env`, then run:
+
 ```bash
-# Terminal 2: Web UI
 cd frontend
 npm ci
 npm run dev
 ```
 
-Open **[localhost:5173](http://localhost:5173)**. The API is at **[localhost:8000/docs](http://localhost:8000/docs)**. First startup may download the local embedding model.
+Open **[the dashboard](http://localhost:5173)** or **[the interactive API docs](http://localhost:8000/docs)**. First startup may download the local embedding model.
 
-The default `LLM_PROVIDER=none` can parse simple statements without an API key. For free-form text, copy [`.env.example`](.env.example) to `.env` and configure Gemini or OpenAI. Example data is optional; your claims are saved to the SQLite database selected by `DB_PATH`. The **Reset** control clears saved workspace data.
+The default `LLM_PROVIDER=none` handles simple statements without an API key. For free-form text, copy [`.env.example`](.env.example) to `.env` at the repository root and configure Gemini or OpenAI.
 
-## Try an update
+## Walk through a conflict
 
-![Example timeline showing an earlier version, its replacement, and how a date selects the visible claim](docs/images/claim-history.svg)
+Load the built-in example data from the dashboard, then follow **Server A**:
 
-1. Record `Meridian worker uses Python 3.10.` from `team-notes`, source type **human**, observed `2026-02-10T09:00:00Z`.
-2. Record `Meridian worker upgraded to Python 3.12.` from `release-log`, source type **official**, observed `2026-03-01T09:00:00Z`.
-3. Open **Decisions** to see why the release record replaced the earlier value. Ask about the worker in **Time Travel** or at `/query`. The current value is `3.12`; an `as_of` query for `2026-02-20` returns `3.10`.
+1. **Timeline:** See the earlier `3.10` claim and the current `3.12` claim side by side.
+2. **Time Travel:** Select March 15, 2026, to see what the agent knew before the upgrade.
+3. **Decisions and Review:** Read the reason for replacing `3.10` and for holding the `2.7` report for review.
 
-To update your own facts, reuse the same subject, property, and scope. If the evidence is too close to call, check the **Review Queue**. On checkouts that offer **Subject, property, value** in the claim form, you can use those fields to bypass sentence extraction.
+![How a later claim supersedes an earlier one while preserving what was known on a prior date](docs/images/claim-history.svg)
 
 ## Architecture
 
 ![MemoryMesh architecture: the React app, SDK, and MCP client connect to a FastAPI service; the decision engine reads and writes SQLite, and Mem0 runs in an isolated benchmark worker](docs/images/architecture.svg)
 
-**SQLite is the source of truth.** FastAPI receives claims and queries. The engine extracts or normalizes claims, compares candidates, applies the conflict rules, and records a decision with its supporting evidence. The relationship graph is derived from stored records. The browser receives live decisions over server-sent events (`/stream`).
+FastAPI accepts claims from the React UI, REST clients, the Python SDK, and the MCP server. Local embeddings help find related claims; an optional LLM extracts claims and helps classify ambiguous relationships. Deterministic rules make the final conflict decision.
 
-Local sentence embeddings help find related records. Gemini or OpenAI can assist with language understanding when configured; the conflict rules still decide what to record. [Mem0 OSS](https://github.com/mem0ai/mem0) is an optional comparison baseline, run separately from the backend. It does not own MemoryMesh’s claims or decisions.
+**SQLite** stores the claims, validity windows, source trust, and decision history. The relationship graph is derived from those records, and server-sent events keep the dashboard up to date.
 
 ## Integrations
 
 | Interface | Use it to |
 | --- | --- |
-| **Web UI** | Record claims, inspect the timeline and relationships, and resolve review items. |
 | **REST API** | Write claims with `POST /ingest`, query with `GET /query`, or subscribe to `GET /stream`. |
 | **Python SDK** | Call `add`, `ask`, and `history` from a Python application. See the [SDK guide](sdk/memorymesh/README.md). |
 | **MCP (stdio)** | Expose memory tools to a compatible agent or client. See the [agent setup guide](docs/agent_demo.md). |
 
-Install the SDK with `python -m pip install -e sdk/memorymesh` from the project root, then run the example against the local API:
+Install the SDK with `python -m pip install -e sdk/memorymesh` from the repository root. After loading the examples, ask the same question at two points in time:
 
 ```python
 from memorymesh import Mesh
 
-memory = Mesh("http://localhost:8000")
-memory.add(
-    "Meridian worker uses Python 3.10.",
-    source="team-notes",
-    source_type="human",
-    observed_at="2026-02-10T09:00:00Z",
-)
-memory.add(
-    "Meridian worker upgraded to Python 3.12.",
-    source="release-log",
-    source_type="official",
-    observed_at="2026-03-01T09:00:00Z",
-)
-print(memory.ask("What Python version does Meridian worker use?").answer)
-print(memory.ask("What Python version did Meridian worker use?", as_of="2026-02-20").answer)
+with Mesh("http://localhost:8000") as memory:
+    question = "What Python version does Server A use?"
+    print(memory.ask(question).answer)                       # 3.12
+    print(memory.ask(question, as_of="2026-03-15").answer)  # 3.10
 ```
 
-To start the MCP server against the same local backend, run `uv run python -m app.mcp` from `backend/`. Set `MEMORYMESH_API_URL` if your API is running elsewhere.
+**Connect an agent:** Run `uv run python -m app.mcp` from `backend/` with the API running. Set `MEMORYMESH_API_URL` if the backend is at a different address.
 
-## Evaluation
+## Benchmark
 
 **ConflictBench-mini** is a project-authored set of 120 scenarios covering updates, source disagreement, scoped facts, late reports, and attempts to poison memory. It tests conflict handling rather than general recall.
 
-| System | Current answer accuracy | Historical answer accuracy | Status |
+| System | Current accuracy ↑ | Historical accuracy ↑ | Stale answers ↓ |
 | --- | ---: | ---: | --- |
-| MemoryMesh | 99.3% | 100.0% | Measured |
-| Plain Vector RAG | 45.0% | 64.9% | Measured |
-| Mem0 OSS | — | — | Not measured in this run |
+| **MemoryMesh** | **99.3%** | **100.0%** | **1.6%** |
+| Plain vector RAG | 45.0% | 64.9% | 91.8% |
+| mem0 OSS | N/A | N/A | N/A |
 
-These are means from the [checked-in benchmark run](benchmarks/results/summary.md), using three repetitions and no LLM. The report includes settings, scoring details, and examples the systems got wrong. To reproduce the run, use `make bench`; to install the optional isolated Mem0 environment, use `make bench-setup-mem0` and configure a working provider.
+Results are means over three runs using `all-MiniLM-L6-v2` embeddings without an LLM. mem0 OSS was not measured in this run.
+
+[Read the full results and failure examples](benchmarks/results/summary.md). Run `make bench` to reproduce the benchmark.
 
 ## Development
 
 - Backend tests: `cd backend`, then `uv run pytest -q`
 - Frontend build: `cd frontend`, then `npm run build`
-- [Project requirements](docs/PRD.md) · [MCP demo](docs/agent_demo.md) · [Third-party credits](THIRD_PARTY.md)
+- [Project requirements](docs/PRD.md) · [Third-party credits](THIRD_PARTY.md)
+
+Thanks to [Graphiti and Zep](https://github.com/getzep/graphiti) for inspiration on temporal facts and to [mem0](https://github.com/mem0ai/mem0) for the open-source benchmark integration.
