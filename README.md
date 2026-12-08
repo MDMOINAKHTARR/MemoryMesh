@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="frontend/public/mesh-mascot.svg" alt="MemoryMesh mascot" width="180">
+</p>
+
 <h1 align="center">MemoryMesh</h1>
 <p align="center"><strong>Conflict-aware memory for AI agents.</strong><br>
 Keep the current answer, the evidence behind it, and the facts it replaced.</p>
@@ -9,8 +13,6 @@ Keep the current answer, the evidence behind it, and the facts it replaced.</p>
   <a href="#integrations">API, SDK & MCP</a> ·
   <a href="#evaluation">Evaluation</a>
 </p>
-
-![MemoryMesh dashboard showing claims, relationships, and the details behind a decision](docs/evidence/phase3/05-edges-and-inspector.png)
 
 When two sources report different facts, MemoryMesh records a decision about what to keep. Each claim carries its source, scope, and validity dates, so an agent can answer **what is true now** and **what was true on an earlier date**.
 
