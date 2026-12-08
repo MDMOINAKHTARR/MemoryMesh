@@ -1,17 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="146" height="44" viewBox="0 0 146 44">
   <title>Live demo</title>
-  <defs>
-    <linearGradient id="surface" x2="0%" y2="100%">
-      <stop stop-color="#343432"/>
-      <stop offset="1" stop-color="#171716"/>
-    </linearGradient>
-    <linearGradient id="sunset" x2="20%" y2="100%">
-      <stop stop-color="#FFC18C"/>
-      <stop offset="1" stop-color="#FF842F"/>
-    </linearGradient>
-  </defs>
-  <rect x="1" y="2" width="144" height="40" rx="8" fill="url(#surface)" stroke="#4C4945"/>
-  <text x="14" y="27" fill="#FFF9F3" font-family="system-ui, Segoe UI, sans-serif" font-size="14" font-weight="650">Launch demo</text>
-  <rect x="109" y="8" width="29" height="28" rx="5" fill="url(#sunset)" stroke="#FFC99A" stroke-opacity=".65"/>
-  <path d="M119 27l9-9m-7 0h7v7" fill="none" stroke="#27180F" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="1" y="4" width="144" height="39" rx="10" fill="#743912"/>
+  <rect x="1" y="1" width="144" height="39" rx="10" fill="#FFB574" stroke="#743912"/>
+  <rect x="10" y="10" width="22" height="22" rx="6" fill="#37220F"/>
+  <path d="M19 16.5 25.5 21 19 25.5Z" fill="#FFE2B9"/>
+  <text x="41" y="26" fill="#37220F" font-family="system-ui, Segoe UI, sans-serif" font-size="13" font-weight="700">Live demo</text>
+  <path d="M120 25l7-7m-6 0h6v6" fill="none" stroke="#37220F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

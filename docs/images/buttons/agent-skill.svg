@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="132" height="44" viewBox="0 0 132 44">
   <title>Agent skill</title>
-  <rect x="1" y="2" width="130" height="40" rx="8" fill="#F8F7F4" stroke="#9E9890"/>
-  <g fill="#F8F7F4" stroke="#514B43" stroke-width="1.55" stroke-linejoin="round">
-    <path d="M16 22h4m4-2 4-4m-4 8 4 4"/>
-    <circle cx="14.5" cy="22" r="1.5"/>
-    <circle cx="22" cy="22" r="2.5"/>
-    <circle cx="29" cy="15" r="1.5"/>
-    <circle cx="29" cy="29" r="1.5"/>
+  <rect x="1" y="4" width="130" height="39" rx="10" fill="#7B9C87"/>
+  <rect x="1" y="1" width="130" height="39" rx="10" fill="#E9F2E9" stroke="#7B9C87"/>
+  <rect x="10" y="10" width="22" height="22" rx="6" fill="#CFE4D5"/>
+  <g fill="none" stroke="#285443" stroke-width="1.5">
+    <path d="m18 23 5.5-5.5M18 23l6 2"/>
+    <circle cx="17" cy="23" r="2"/>
+    <circle cx="24.5" cy="16.5" r="1.6"/>
+    <circle cx="25" cy="25.5" r="1.6"/>
   </g>
-  <text x="41" y="27" fill="#252321" font-family="system-ui, Segoe UI, sans-serif" font-size="14" font-weight="600">Agent skill</text>
+  <text x="41" y="26" fill="#234236" font-family="system-ui, Segoe UI, sans-serif" font-size="13" font-weight="700">Agent skill</text>
+  <path d="M109 21h8m-3-3 3 3-3 3" fill="none" stroke="#285443" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
