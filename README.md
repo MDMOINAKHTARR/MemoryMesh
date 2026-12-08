@@ -12,6 +12,7 @@
   <a href="#inside-the-workspace">Workspace</a> ·
   <a href="#how-the-engine-decides">Decision engine</a> ·
   <a href="#integrations">API, SDK &amp; MCP</a> ·
+  <a href="#install-the-memorymesh-skill">Agent skill</a> ·
   <a href="#benchmark">Benchmark</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#where-to-review-the-code">Code tour</a>
@@ -116,18 +117,34 @@ Run `uv run python -m app.mcp` from `backend/` with the API running. Set `MEMORY
 
 ### Install the MemoryMesh skill
 
-From the root of **the project where you use Claude Code**, run:
+MemoryMesh works with coding agents that support MCP, including Claude Code and
+Codex. The [skill](skills/memorymesh/SKILL.md) teaches your agent to verify
+project facts, keep their source and scope, and ask before resolving a conflict.
+
+From the root of your project, run this and choose your agent when prompted:
+
+```text
+npx skills add https://github.com/MDMOINAKHTARR/MemoryMesh --skill memorymesh
+```
+
+<details>
+<summary>Claude Code example</summary>
+
+<p align="center">
+  <img src="docs/images/claude-code-memorymesh.svg" alt="The MemoryMesh mascot points its wand at a shared laptop while Claude Code’s Clawd types." width="760">
+</p>
+
+To select Claude Code directly:
 
 ```text
 npx skills add https://github.com/MDMOINAKHTARR/MemoryMesh --skill memorymesh --agent claude-code
 ```
 
-For another agent, omit `--agent claude-code` and choose your agent when prompted.
-The [skill](skills/memorymesh/SKILL.md) teaches the agent
-to verify project facts, keep their source and scope, and ask before resolving
-a conflict. Start MemoryMesh and [connect its MCP server](docs/agent_demo.md)
-to give the agent access to the tools. The skill installer does not start or
-connect the backend.
+</details>
+
+Start MemoryMesh and [register its MCP server](docs/agent_demo.md) in your
+agent’s MCP settings to enable memory reads and writes. The skill installer
+does not start or connect the backend.
 
 **Try it:** “Check the deployment config for the database version this service
 uses. If it’s confirmed, save it in MemoryMesh with its source and environment.

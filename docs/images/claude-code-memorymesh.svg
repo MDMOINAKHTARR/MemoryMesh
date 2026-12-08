@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" role="img" aria-labelledby="title desc">
+  <title id="title">A little pair-programming session</title>
+  <desc id="desc">The antlered MemoryMesh mascot points its blue wand at a shared laptop while Clawd reaches over to type. A checkmark appears above them.</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1">
+      <stop stop-color="#fff9ef"/>
+      <stop offset="1" stop-color="#f7edf8"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="878" height="298" rx="31" fill="url(#paper)" stroke="#eadfe9" stroke-width="2"/>
+  <path fill="#eae2f6" d="M210 217c-29-39-2-107 40-138 44-32 102-28 152-13 37 11 62 14 102 1 51-17 119-17 155 25 30 35 38 97 8 125z"/>
+  <path d="M238 107v-14m-7 7h14m449 56v-15m-8 7h16" fill="none" stroke="#b59ccd" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="194" cy="157" r="3" fill="#d9b8ca"/>
+  <circle cx="666" cy="72" r="4" fill="#e7b0a3"/>
+  <circle cx="199" cy="236" r="3" fill="#d9b8ca"/>
+  <ellipse cx="443" cy="251" rx="231" ry="10" fill="#6c487f" opacity=".10"/>
+
+  <!-- A single workbench brings the two characters into the same scene. -->
+  <path d="M270 228h19l-5 20h-8zm332 0h19l-6 20h-8z" fill="#9e6659"/>
+  <rect x="230" y="211" width="430" height="19" rx="9.5" fill="#b47764"/>
+  <rect x="230" y="207" width="430" height="13" rx="6.5" fill="#f2c6a5" stroke="#9e6659" stroke-width="2"/>
+
+  <!-- Original MemoryMesh artwork, from frontend/public/mesh-mascot.svg. -->
+  <g transform="translate(188 -19) scale(.29)">
+    <g fill="#121633" stroke="#121633" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="13" d="M434 629c-36 34-53 91-69 136-11 32-33 55-55 72 38 20 94 11 135-2 21 14 80 29 115 30 28 1 34-9 20-21l-12-12c33-4 88 4 119 0 21-3 21-18 5-28l-39-20c-1-35-13-71-25-105-13-36-72-61-99-67z"/>
+      <path stroke-width="12" d="M590 655c28 6 43 24 66 22 15-3 31-18 45-29 12-9 24-2 25 12 2 15-12 28-24 35-16 11-42 28-61 26-25-2-42-15-58-25z"/>
+    </g>
+    <path fill="#26344a" stroke="#121633" stroke-width="13" stroke-linejoin="round" d="M441 633c-43 33-66 89-81 138-9 29-27 52-50 68 64 23 138 2 190-43 43-38 61-98 71-155-44 9-87 4-130-8z"/>
+    <path fill="none" stroke="#3c69b2" stroke-linecap="round" stroke-width="9" d="M478 648c-24 41-60 80-107 115m148-95c-25 62-88 122-155 145m195-162c-11 71-62 150-136 190m-11-171c25 32 53 72 95 95m-125-29c17 30 41 67 68 93"/>
+    <path fill="none" stroke="#3c69b2" stroke-width="10" stroke-linecap="round" d="M570 648c13 13 32 22 48 22"/>
+    <path fill="#26344a" d="m624 735 16-2 9 52-22-10z"/>
+    <path fill="none" stroke="#356ab7" stroke-width="12" stroke-linecap="round" d="M714 761c-19-50-18-92 5-136 13-24 32-51 46-75"/>
+    <circle cx="768" cy="544" r="22" fill="#356ab7"/>
+    <path fill="#121633" d="M708 648c13-13 26-5 25 9-1 15-12 35-26 38-5-13-5-33 1-47z"/>
+    <path fill="none" stroke="#121633" stroke-width="42" stroke-linecap="round" stroke-linejoin="round" d="M568 322c7-48 28-105 53-148 10 35 21 72 29 103 21-23 52-57 79-75 6 58-9 126-30 174"/>
+    <path fill="#f1f1e6" stroke="#121633" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" d="M631 347c-41-35-109-39-157-30-65 12-105 48-126 99-26 61-9 131 28 169 41 43 98 61 158 58 64-3 129-30 152-60 17-23 13-52 7-82-9-47-16-91-39-125"/>
+    <path fill="none" stroke="#121633" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" d="M306 422c-30-38-61-111-67-184 42 25 79 69 106 76 1-47 5-96 15-131 37 35 74 111 89 176"/>
+    <g fill="#121633">
+      <ellipse cx="504" cy="540" rx="26" ry="40" transform="rotate(6 504 540)"/>
+      <ellipse cx="640" cy="524" rx="22" ry="39" transform="rotate(12 640 524)"/>
+    </g>
+    <g fill="#fffdf6">
+      <ellipse cx="512" cy="524" rx="7" ry="11" transform="rotate(-11 512 524)"/>
+      <circle cx="500" cy="563" r="6.5"/>
+      <ellipse cx="648" cy="507" rx="6" ry="10"/>
+      <circle cx="635" cy="546" r="5.5"/>
+    </g>
+    <path fill="#8eb6df" d="M441 587c7-14 27-18 39-10 8 6 8 15 2 19-11 5-34 2-41-9zm216-23c4-12 13-18 25-16 9 2 5 13-2 17-8 5-19 7-23-1z"/>
+  </g>
+
+  <!-- Clawd leans in from the other side, with a paw on the keyboard. -->
+  <g transform="translate(513 106) rotate(5) scale(9)">
+    <path fill="#d97757" stroke="#8e4d38" stroke-width=".30" stroke-linejoin="round" d="M2 0h12v3h2v3h-2v3h-1v2h-1V9h-2v2H9V9H7v2H6V9H4v2H3V9H2V6H0V3h2z"/>
+    <path fill="#eea086" d="M2.2.2h11.6v1H2.2z"/>
+    <path fill="#482922" d="M4 3h1v2H4zm6 0h1v2h-1zm-3 3h2v.65H7z"/>
+    <path fill="#fac0a8" d="M3 5.6h1.3v.75H3zm8.7 0H13v.75h-1.3z"/>
+  </g>
+
+  <!-- The laptop overlaps both silhouettes; wand sparks and typing meet at its center. -->
+  <g stroke="#34375c" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="414" y="131" width="101" height="69" rx="9" fill="#b5a7df"/>
+    <rect x="421" y="138" width="87" height="55" rx="5" fill="#302c50" stroke="none"/>
+    <path d="M414 196h101l16 12H399z" fill="#d8cef2"/>
+    <path d="M399 208h132l-5 7H405z" fill="#a99bd5"/>
+    <path d="M452 203h26" stroke="#9486bf" stroke-linecap="round"/>
+    <path d="M523 152h-14v18h-14v20h-12v10h22v-13h13v-19h8z" fill="#e89274" stroke="#8e4d38"/>
+  </g>
+  <path d="m433 154 5 4-5 4m11 0h12m-23 13h35" fill="none" stroke="#cdf3d8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M418 129c10-13 26-22 45-24" fill="none" stroke="#678bd2" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+  <path d="M429 113v-10m-5 5h10" fill="none" stroke="#678bd2" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M476 55h22a15 15 0 0 1 15 15v11a15 15 0 0 1-15 15h-10l-10 9v-9h-2a15 15 0 0 1-15-15V70a15 15 0 0 1 15-15z" fill="#fffdf7" stroke="#9983bd" stroke-width="2.5"/>
+  <path d="m477 76 7 7 13-14" fill="none" stroke="#397764" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Tiny desk props frame the action without competing with it. -->
+  <g stroke="#96606b" stroke-width="2" stroke-linejoin="round">
+    <path d="M265 184h-5a6 6 0 0 0 0 12h7" fill="none"/>
+    <path d="M264 180h21l-3 23h-15z" fill="#f4acb5"/>
+  </g>
+  <g stroke="#648a70" stroke-width="2" stroke-linecap="round">
+    <path d="M633 190v-18" fill="none"/>
+    <path d="M633 183c-10 1-14-6-13-13 8 0 13 5 13 13zm0-5c0-8 5-13 12-13 1 7-4 13-12 13z" fill="#b4d6ae"/>
+    <path d="M624 188h18l-3 16h-12z" fill="#f0b493" stroke="#a66d59" stroke-linejoin="round"/>
+  </g>
+  <text x="440" y="280" fill="#51436b" font-family="system-ui, sans-serif" font-size="18" font-weight="650" text-anchor="middle">MemoryMesh + Claude Code</text>
+</svg>
