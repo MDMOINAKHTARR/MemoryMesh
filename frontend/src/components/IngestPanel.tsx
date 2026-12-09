@@ -27,6 +27,7 @@ import { decisionCopy } from "@/lib/decisionCopy";
 interface IngestPanelProps {
   meta: MetaResponse;
   toolbarStart: ReactNode;
+  renderCanvas: (addClaimAction: ReactNode) => ReactNode;
 }
 
 const SOURCE_TYPES: Record<string, { label: string; description: string }> = {
@@ -54,6 +55,7 @@ function parseContextInput(raw: string): Record<string, string> | null {
 export function IngestPanel({
   meta,
   toolbarStart,
+  renderCanvas,
 }: IngestPanelProps) {
   const queryClient = useQueryClient();
   const pushToast = useUIStore((s) => s.pushToast);
@@ -203,7 +205,29 @@ export function IngestPanel({
   const anyBusy =
     ingestMutation.isPending || seedMutation.isPending || resetMutation.isPending;
 
+  const addClaimButton = (compact: boolean) => (
+    <Button
+      type="button"
+      size={compact ? "sm" : "default"}
+      className={compact ? "max-[389px]:w-8 max-[389px]:px-0 min-[390px]:max-sm:px-2" : undefined}
+      onClick={() => {
+        dialogRef.current?.showModal();
+        setOpen(true);
+        (mode === "fields" ? subjectRef.current : statementRef.current)?.focus();
+      }}
+      aria-haspopup="dialog"
+      aria-controls="add-claim-dialog"
+      aria-expanded={open}
+      aria-label="Add claim"
+      disabled={readOnly || anyBusy}
+    >
+      <Plus aria-hidden="true" className="h-4 w-4" />
+      <span className={compact ? "hidden min-[390px]:inline" : undefined}>Add claim</span>
+    </Button>
+  );
+
   return (
+    <>
     <section
       aria-label="Ingest entry and demo controls"
       className="relative shrink-0 border-b border-rule bg-surface-raised"
@@ -242,25 +266,7 @@ export function IngestPanel({
             <RotateCcw className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Reset</span>
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            className="max-[389px]:w-8 max-[389px]:px-0 min-[390px]:max-sm:px-2"
-            onClick={() => {
-              dialogRef.current?.showModal();
-              setOpen(true);
-              (mode === "fields" ? subjectRef.current : statementRef.current)?.focus();
-            }}
-            aria-haspopup="dialog"
-            aria-controls="add-claim-dialog"
-            aria-expanded={open}
-            aria-label="Add claim"
-            title="Add claim"
-            disabled={readOnly || anyBusy}
-          >
-            <Plus aria-hidden="true" className="h-4 w-4" />
-            <span className="hidden min-[390px]:inline">Add claim</span>
-          </Button>
+          {addClaimButton(true)}
         </div>
       </div>
 
@@ -412,5 +418,7 @@ export function IngestPanel({
         </form>
       </dialog>
     </section>
+    {renderCanvas(addClaimButton(false))}
+    </>
   );
 }

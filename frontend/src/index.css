@@ -1436,6 +1436,20 @@
     var(--surface);
 }
 
+.timeline-welcome-card {
+  background:
+    radial-gradient(ellipse at top right, var(--status-current-soft), transparent 60%),
+    var(--surface-raised);
+  box-shadow: var(--shadow-hair), 0 16px 36px -24px var(--status-current);
+}
+
+.timeline-welcome-mascot {
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-hair);
+}
+
 .claim-dialog {
   position: fixed;
   inset: 0;

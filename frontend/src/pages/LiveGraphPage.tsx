@@ -404,33 +404,35 @@ export function LiveGraphPage({ meta }: LiveGraphPageProps) {
               </button>
             </>
           }
-        />
-
-        <div className="workspace-canvas flex min-h-72 flex-1 flex-col overflow-hidden">
-          {graphQuery.isLoading ? (
-            <div className="flex-1 space-y-3 p-6">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-14 w-full" />
-              <Skeleton className="h-14 w-full" />
+          renderCanvas={(addClaimAction) => (
+            <div className="workspace-canvas flex min-h-72 flex-1 flex-col overflow-hidden">
+              {graphQuery.isLoading ? (
+                <div className="flex-1 space-y-3 p-6">
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-14 w-full" />
+                  <Skeleton className="h-14 w-full" />
+                </div>
+              ) : viewMode === "timeline" ? (
+                <BeliefTimeline
+                  nodes={graphQuery.data?.nodes ?? []}
+                  edges={graphQuery.data?.edges ?? []}
+                  meta={meta}
+                  selectedClaimId={selectedClaimId}
+                  highlightedClaimId={highlightedNewClaimId}
+                  onSelectClaim={setSelectedClaimId}
+                  allowDateFilter
+                  toolbarAction={relatedSearch}
+                  emptyAction={addClaimAction}
+                />
+              ) : (
+                <ReactFlowProvider>
+                  <RelationsGraphCanvas meta={meta} toolbarAction={relatedSearch} spotlight={spotlight}
+                    onClearSpotlight={() => setSpotlight(null)} />
+                </ReactFlowProvider>
+              )}
             </div>
-          ) : viewMode === "timeline" ? (
-            <BeliefTimeline
-              nodes={graphQuery.data?.nodes ?? []}
-              edges={graphQuery.data?.edges ?? []}
-              meta={meta}
-              selectedClaimId={selectedClaimId}
-              highlightedClaimId={highlightedNewClaimId}
-              onSelectClaim={setSelectedClaimId}
-              allowDateFilter
-              toolbarAction={relatedSearch}
-            />
-          ) : (
-            <ReactFlowProvider>
-              <RelationsGraphCanvas meta={meta} toolbarAction={relatedSearch} spotlight={spotlight}
-                onClearSpotlight={() => setSpotlight(null)} />
-            </ReactFlowProvider>
           )}
-        </div>
+        />
 
         <section id="workspace-overview" className="workspace-brief" aria-label="Workspace overview" hidden={!showOverview || graphQuery.isLoading}>
             <article className="brief-card brief-card-decision">

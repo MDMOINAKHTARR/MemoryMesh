@@ -27,6 +27,7 @@ interface BeliefTimelineProps {
   onDomainChange?: (minMs: number, maxMs: number) => void;
   allowDateFilter?: boolean;
   toolbarAction?: ReactNode;
+  emptyAction?: ReactNode;
 }
 
 const DATE_PRESETS = [
@@ -268,6 +269,7 @@ export function BeliefTimeline({
   onPlayheadChange,
   allowDateFilter = false,
   toolbarAction,
+  emptyAction,
 }: BeliefTimelineProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const axisRef = useRef<HTMLDivElement | null>(null);
@@ -670,17 +672,31 @@ export function BeliefTimeline({
         ref={rootRef}
         className="timeline-welcome flex min-h-0 flex-1 items-center justify-center overflow-auto p-4 sm:p-8"
       >
-        <div className="card-paper max-w-md p-5 sm:p-7">
-           <img src="/mesh-mascot.svg" width={64} height={64} alt="" className="mascot-tile mb-3" />
-          <h2 className="font-serif text-m2 font-semibold text-ink">
-            Start with a claim
-          </h2>
-          <p className="mt-2 text-m-1 leading-relaxed text-ink-2">
-            Use <strong>Add claim</strong> or <strong>Load examples</strong> in the workspace.
-            The timeline will show when each claim was valid and how it changed.
+        <section className="timeline-welcome-card w-full max-w-lg rounded-2xl border border-rule p-5 sm:p-7">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:gap-5">
+            <div>
+              <p className="flex items-center gap-2 font-mono text-m-2 font-semibold tracking-wide text-status-current">
+                <Layers aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                Belief timeline
+              </p>
+              <h2 className="mt-3 font-serif text-m2 font-semibold leading-tight tracking-tight text-ink">
+                Start with a claim
+              </h2>
+            </div>
+            <img src="/mesh-mascot.svg" width={64} height={64} alt="" className="timeline-welcome-mascot shrink-0 p-1.5" />
+          </div>
+          <p className="mt-3 max-w-sm text-m-1 leading-relaxed text-ink-2">
+            {emptyAction
+              ? "Add a fact worth tracking. The timeline will show when it was valid and how it changed."
+              : "Add a claim or load examples from the workspace to see when claims were valid and how they changed."}
           </p>
-          {toolbarAction && <div className="mt-3 flex">{toolbarAction}</div>}
-        </div>
+          {(emptyAction || toolbarAction) && (
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-rule pt-4">
+              {emptyAction}
+              {toolbarAction}
+            </div>
+          )}
+        </section>
       </div>
     );
   }
