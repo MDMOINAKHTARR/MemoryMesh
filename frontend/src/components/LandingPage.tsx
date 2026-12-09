@@ -368,7 +368,7 @@ export function LandingPage() {
         </nav>
         <div className="mm-nav-actions">
           <a className="mm-github-button mm-github-button-small" href={repo}>
-            <Github size={17} aria-hidden="true" /> GitHub
+            GitHub <span><Github size={15} aria-hidden="true" /></span>
           </a>
         </div>
       </header>
@@ -382,7 +382,7 @@ export function LandingPage() {
             <p className="mm-hero-description">See what’s true now, what your agent knew before, and which evidence changed the answer.</p>
             <div className="mm-hero-actions">
               <a className="mm-github-button" href={repo}>
-                <Github size={20} aria-hidden="true" /> View on GitHub <ArrowUpRight size={16} aria-hidden="true" />
+                View on GitHub <span><Github size={18} aria-hidden="true" /></span>
               </a>
             </div>
             <AgentCarousel />
