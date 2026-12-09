@@ -29,7 +29,7 @@ def get_review_queue(
 ) -> list[ReviewDetail]:
     """Return review queue items (OPEN by default) hydrated with both claims and scores."""
     return list_review_items(
-        store=request.app.state.store,
+        store=request.state.store,
         status=status,
         now=request.app.state.clock(),
     )

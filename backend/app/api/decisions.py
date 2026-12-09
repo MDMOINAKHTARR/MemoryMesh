@@ -18,7 +18,7 @@ def list_decisions(
 ) -> list[Decision]:
     """List decisions filtered optionally by action and source."""
     settings = request.app.state.settings
-    store = request.app.state.store
+    store = request.state.store
     api_cfg = settings.engine.decisions_api
     effective_limit = (
         min(limit, api_cfg.max_limit) if limit is not None else api_cfg.default_limit

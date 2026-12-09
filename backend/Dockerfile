@@ -22,6 +22,7 @@ WORKDIR /opt/memorymesh/backend
 RUN DB_PATH=/opt/memorymesh/example.db python -m app.build_demo
 
 ENV HF_HUB_OFFLINE=1 \
+    MEMORYMESH_HOSTED_DEMO=1 \
     DB_PATH=/tmp/memorymesh-demo.db \
     CACHE_DIR=/tmp/memorymesh-llm-cache
 

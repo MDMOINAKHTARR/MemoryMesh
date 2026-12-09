@@ -149,7 +149,9 @@ export function AppShell() {
     void queryClient.invalidateQueries({ queryKey: ["decisions"] });
     void queryClient.invalidateQueries({ queryKey: ["sources"] });
     void queryClient.invalidateQueries({ queryKey: ["review"] });
+    void queryClient.invalidateQueries({ queryKey: ["claim-history"] });
     void queryClient.invalidateQueries({ queryKey: ["confidence-curve"] });
+    void queryClient.invalidateQueries({ queryKey: ["query"] });
     void queryClient.invalidateQueries({ queryKey: ["meta"] });
   };
 
@@ -379,7 +381,9 @@ export function AppShell() {
         {IS_HOSTED_DEMO && (
           <div role="status" className="flex items-center gap-2 border-b border-rule bg-surface-raised px-5 py-2 text-m-2 text-ink-2">
             <Database className="h-3.5 w-3.5 shrink-0 text-status-current" />
-            Read-only sample workspace. Run MemoryMesh locally to add claims, resolve reviews, or run benchmarks.
+            {meta?.sandbox_available
+              ? "Browser sandbox. Your claims and resets only affect this workspace. Changes expire after 7 days without edits."
+              : "Read-only sample workspace. Run MemoryMesh locally to add claims, resolve reviews, or run benchmarks."}
           </div>
         )}
         {!IS_HOSTED_DEMO && health && (llmOffline || llmFallback) && (
@@ -489,6 +493,7 @@ export function AppShell() {
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         onNavigate={setActivePage}
+        canEdit={!IS_HOSTED_DEMO || Boolean(meta?.sandbox_available)}
         onSeedDemo={() => seedMutation.mutate()}
         onResetWorld={() => {
           if (window.confirm("Clear all claims, decisions, and source trust from this workspace?")) resetMutation.mutate();

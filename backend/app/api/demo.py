@@ -60,7 +60,7 @@ def list_demo_events(request: Request) -> list[DemoEventItem]:
 def seed_demo_world(request: Request) -> DemoSeedResponse:
     """Load demo_world.json and run every event through the standard ingest() pipeline."""
     settings = request.app.state.settings
-    store = request.app.state.store
+    store = request.state.store
     events = load_demo_events(settings.demo_data_path)
     all_decisions: list[Decision] = []
 
@@ -75,8 +75,8 @@ def seed_demo_world(request: Request) -> DemoSeedResponse:
             llm=request.app.state.llm,
             embeddings=request.app.state.embeddings,
             settings=settings,
-            event_bus=request.app.state.event_bus,
-            graph_manager=request.app.state.graph,
+            event_bus=request.state.event_bus,
+            graph_manager=request.state.graph,
         )
         all_decisions.extend(result.decisions)
 
@@ -90,10 +90,11 @@ def seed_demo_world(request: Request) -> DemoSeedResponse:
 @router.post("/reset", response_model=DemoResetResponse)
 def reset_demo_world(request: Request, background_tasks: BackgroundTasks) -> DemoResetResponse:
     """Wipe runtime claims, decisions, queue, and sources, and rebuild the graph."""
-    store = request.app.state.store
+    store = request.state.store
     store.reset_demo_state()
-    request.app.state.graph.rebuild(store)
-    background_tasks.add_task(request.app.state.mem0_index.close)
+    request.state.graph.rebuild(store)
+    if not request.state.is_sandbox:
+        background_tasks.add_task(request.app.state.mem0_index.close)
     return DemoResetResponse(
         status="reset",
         claims_count=len(store.claims.list_all()),

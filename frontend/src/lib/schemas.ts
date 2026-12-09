@@ -85,6 +85,7 @@ export const MetaResponseSchema = z.object({
   predicates: z.array(PredicateSchema),
   llm_provider: z.string(),
   offline_mode: z.boolean(),
+  sandbox_available: z.boolean().default(false),
 });
 
 export const DemoEventSchema = z.object({

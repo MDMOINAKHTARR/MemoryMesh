@@ -14,6 +14,8 @@ const demoRoutes = new Set([
   "/bench/status",
 ]);
 const claimDetail = /^\/claims\/[a-zA-Z0-9_-]+\/(?:history|confidence-curve)$/;
+const sandboxWrites = new Set(["/ingest", "/demo/reset", "/demo/seed"]);
+const sandboxId = /^[0-9a-f]{64}$/;
 const headers = { "Cache-Control": "no-store" };
 
 function error(status, detail, extraHeaders) {
@@ -24,14 +26,19 @@ export default {
   async fetch(request) {
     const publicUrl = new URL(request.url);
     if (!publicUrl.pathname.startsWith("/api/")) return error(404, "Not found");
-    if (request.method !== "GET") {
-      return error(405, "The hosted sample workspace is read-only.", { Allow: "GET" });
-    }
-
     // Vercel routes into this service without stripping the public prefix.
     const path = publicUrl.pathname.slice("/api".length);
+    const writeRoute = sandboxWrites.has(path);
+    const method = writeRoute ? "POST" : "GET";
+    if (request.method !== method) return error(405, "Method not allowed.", { Allow: method });
     if (path === "/stream") return new Response(null, { status: 204, headers });
-    if (!demoRoutes.has(path) && !claimDetail.test(path)) return error(404, "Not found");
+    if (!writeRoute && !demoRoutes.has(path) && !claimDetail.test(path)) return error(404, "Not found");
+
+    const session = request.headers.get("x-memorymesh-sandbox") ?? "";
+    const hasSession = sandboxId.test(session);
+    if (writeRoute && !hasSession) return error(400, "A browser sandbox is required.");
+    const upstreamHeaders = { Accept: "application/json" };
+    if (hasSession) upstreamHeaders["X-MemoryMesh-Sandbox"] = session;
 
     const binding = process.env.MEMORYMESH_BACKEND_URL;
     if (!binding) return error(503, "The MemoryMesh backend service binding is unavailable.");
@@ -40,8 +47,16 @@ export default {
       target.pathname = `${target.pathname.replace(/\/+$/, "")}${path}`;
       target.search = publicUrl.search;
 
+      let body;
+      if (path === "/ingest") {
+        body = await request.arrayBuffer();
+        if (body.byteLength > 16 * 1024) return error(413, "Claim payload is too large.");
+        upstreamHeaders["Content-Type"] = "application/json";
+      }
       const response = await fetch(target, {
-        headers: { Accept: "application/json" },
+        method,
+        body,
+        headers: upstreamHeaders,
         redirect: "manual",
         signal: AbortSignal.timeout(50_000),
       });

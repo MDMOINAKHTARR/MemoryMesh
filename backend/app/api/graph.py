@@ -16,8 +16,8 @@ def get_graph(
     as_of: str | None = Query(default=None),
 ) -> GraphResponse:
     """Return memory graph nodes and directed edges, optionally as of a past date."""
-    return request.app.state.graph.get_graph_view(
-        store=request.app.state.store,
+    return request.state.graph.get_graph_view(
+        store=request.state.store,
         as_of=as_of,
         now=request.app.state.clock(),
     )
@@ -27,9 +27,9 @@ def get_graph(
 def get_claim_history(claim_id: str, request: Request) -> ClaimHistoryResponse:
     """Return the full supersession chain containing claim_id ordered oldest to newest."""
     try:
-        return request.app.state.graph.get_claim_history(
+        return request.state.graph.get_claim_history(
             claim_id=claim_id,
-            store=request.app.state.store,
+            store=request.state.store,
             now=request.app.state.clock(),
         )
     except KeyError as exc:
@@ -44,7 +44,7 @@ def get_claim_confidence_curve(
     try:
         return build_confidence_curve(
             claim_id=claim_id,
-            store=request.app.state.store,
+            store=request.state.store,
             settings=request.app.state.settings,
             now=request.app.state.clock(),
         )

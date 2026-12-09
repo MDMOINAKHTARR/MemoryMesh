@@ -74,6 +74,7 @@ export function IngestPanel({
   const [formError, setFormError] = useState("");
   const selectedSource = SOURCE_TYPES[sourceType];
   const startingTrust = meta.source_type_priors.find((entry) => entry.type === sourceType)?.prior;
+  const readOnly = IS_HOSTED_DEMO && !meta.sandbox_available;
 
   const demoEventsQuery = useQuery({
     queryKey: ["demo-events"],
@@ -87,7 +88,9 @@ export function IngestPanel({
     void queryClient.invalidateQueries({ queryKey: ["decisions"] });
     void queryClient.invalidateQueries({ queryKey: ["sources"] });
     void queryClient.invalidateQueries({ queryKey: ["review"] });
+    void queryClient.invalidateQueries({ queryKey: ["claim-history"] });
     void queryClient.invalidateQueries({ queryKey: ["confidence-curve"] });
+    void queryClient.invalidateQueries({ queryKey: ["query"] });
     void queryClient.invalidateQueries({ queryKey: ["meta"] });
   };
 
@@ -218,7 +221,7 @@ export function IngestPanel({
             className="max-sm:w-8 max-sm:px-0"
             aria-label="Load examples"
             title="Load examples"
-            disabled={IS_HOSTED_DEMO || anyBusy}
+            disabled={readOnly || anyBusy}
             onClick={() => seedMutation.mutate()}
           >
             <Sparkles className="h-3.5 w-3.5 text-status-current" />
@@ -231,7 +234,7 @@ export function IngestPanel({
             className="max-sm:w-8 max-sm:px-0"
             aria-label="Reset ledger"
             title="Reset ledger"
-            disabled={IS_HOSTED_DEMO || anyBusy}
+            disabled={readOnly || anyBusy}
             onClick={() => {
               if (window.confirm("Clear all claims, decisions, and source trust from this workspace?")) resetMutation.mutate();
             }}
@@ -253,7 +256,7 @@ export function IngestPanel({
             aria-expanded={open}
             aria-label="Add claim"
             title="Add claim"
-            disabled={IS_HOSTED_DEMO}
+            disabled={readOnly || anyBusy}
           >
             <Plus aria-hidden="true" className="h-4 w-4" />
             <span className="hidden min-[390px]:inline">Add claim</span>

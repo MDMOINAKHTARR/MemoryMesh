@@ -39,7 +39,7 @@ class FeedbackRequest(BaseModel):
 @router.get("/sources", response_model=list[SourceSummary])
 def list_sources(request: Request) -> list[SourceSummary]:
     """Return all provenance sources with live Beta trust, claim counts, and trust history."""
-    store = request.app.state.store
+    store = request.state.store
     sources = store.sources.list_all()
     counts = store.sources.count_claims_by_source()
     all_events = store.trust_events.list_all()

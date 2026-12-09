@@ -42,7 +42,7 @@ def search_active_memory(
     related_to: str | None = Query(default=None, min_length=1, max_length=100),
 ) -> MemorySearchResponse:
     """Find active claims by meaning with the same local mem0 worker used in Playground."""
-    store = request.app.state.store
+    store = request.state.store
     if related_to is not None:
         anchor = store.claims.get(related_to)
         if anchor is None:
@@ -108,7 +108,7 @@ def query_claims(
         as_of=as_of,
         top_k=top_k,
         now=request.app.state.clock(),
-        store=request.app.state.store,
+        store=request.state.store,
         llm=request.app.state.llm,
         embeddings=request.app.state.embeddings,
         settings=request.app.state.settings,

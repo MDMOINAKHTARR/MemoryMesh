@@ -69,6 +69,23 @@ if (!rawApiBaseUrl) {
 }
 export const API_BASE_URL = rawApiBaseUrl;
 
+const sandboxId = IS_HOSTED_DEMO ? browserSandboxId() : undefined;
+
+function browserSandboxId(): string {
+  const key = "memorymesh-sandbox-v1";
+  const newId = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved && /^[0-9a-f]{64}$/.test(saved)) return saved;
+    localStorage.setItem(key, newId);
+  } catch {
+    // A browser that blocks storage can still use a sandbox until the page reloads.
+  }
+  return newId;
+}
+
 export const BenchmarkFactSchema = z.object({
   text: z.string(),
   source: z.string(),
@@ -155,6 +172,7 @@ async function requestJson<T>(
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...(sandboxId && { "X-MemoryMesh-Sandbox": sandboxId }),
       ...(init?.headers ?? {}),
     },
   });

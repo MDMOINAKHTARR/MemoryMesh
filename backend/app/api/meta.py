@@ -52,13 +52,14 @@ class MetaResponse(BaseModel):
     predicates: list[Predicate] = Field(default_factory=list)
     llm_provider: str
     offline_mode: bool
+    sandbox_available: bool = False
 
 
 @router.get("/meta", response_model=MetaResponse)
 def get_meta(request: Request) -> MetaResponse:
     """Return engine enums, visual metadata, thresholds, priors, and predicate registry."""
     settings = request.app.state.settings
-    store = request.app.state.store
+    store = request.state.store
     ui_meta = settings.engine.ui_meta
     provider = settings.llm_provider or settings.engine.llm.provider
     return MetaResponse(
@@ -87,4 +88,5 @@ def get_meta(request: Request) -> MetaResponse:
         predicates=store.predicates.list_all(),
         llm_provider=provider,
         offline_mode=(provider == "none" or bool(settings.offline_mode)),
+        sandbox_available=request.state.sandbox_available,
     )

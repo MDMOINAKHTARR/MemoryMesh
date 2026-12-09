@@ -34,6 +34,7 @@ interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
   onNavigate: (page: NavPageId) => void;
+  canEdit: boolean;
   onSeedDemo: () => void;
   onResetWorld: () => void;
 }
@@ -46,6 +47,7 @@ export function CommandPalette(props: CommandPaletteProps) {
 function CommandPaletteInner({
   onClose,
   onNavigate,
+  canEdit,
   onSeedDemo,
   onResetWorld,
 }: CommandPaletteProps) {
@@ -143,8 +145,10 @@ function CommandPaletteInner({
         icon: RotateCcw,
         onSelect: onResetWorld,
       },
-    ] satisfies CommandItem[]).filter(({ id, group }) => !IS_HOSTED_DEMO || (group !== "Actions" && id !== "nav-playground")),
-    [onNavigate, onResetWorld, onSeedDemo]
+    ] satisfies CommandItem[]).filter(({ id, group }) =>
+      (canEdit || group !== "Actions") && (!IS_HOSTED_DEMO || id !== "nav-playground")
+    ),
+    [canEdit, onNavigate, onResetWorld, onSeedDemo]
   );
 
   const filtered = useMemo(() => {

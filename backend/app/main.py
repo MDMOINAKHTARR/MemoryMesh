@@ -26,6 +26,7 @@ from app.engine.events import DecisionEventBus
 from app.engine.graph import MemoryGraphManager
 from app.llm.embeddings import EmbeddingService
 from app.llm.providers import create_llm_provider
+from app.sandbox import install_workspace_middleware
 from app.store.db import Database
 from app.store.models import utc_now_iso
 from app.store.repositories import Store
@@ -73,6 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description="Conflict-aware long-term memory layer for AI agents.",
         lifespan=lifespan,
     )
+    install_workspace_middleware(app)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cfg.cors_origins or [],

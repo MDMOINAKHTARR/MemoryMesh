@@ -200,6 +200,17 @@ Open **[the landing page](http://localhost:5173)**, go straight to **[the worksp
 
 The default `LLM_PROVIDER=none` handles simple statements without an API key. For free-form text, copy [`.env.example`](.env.example) to `.env` at the repository root and configure Gemini or OpenAI.
 
+### Enable editing in the hosted sample workspace
+
+In the Vercel project that deploys the repository root, add these **Production** environment variables and redeploy:
+
+| Variable | Value |
+| --- | --- |
+| `MEMORYMESH_SANDBOX_REDIS_URL` | Upstash Redis REST URL |
+| `MEMORYMESH_SANDBOX_REDIS_TOKEN` | Upstash Redis REST token with write access |
+
+Use server-side variables, without a `VITE_` prefix. Each browser gets its own editable sample ledger, which expires seven days after its last successful edit. Without Redis configured, the hosted sample stays read-only. Local development does not require Redis.
+
 ## Where to review the code
 
 | Area | Start here |

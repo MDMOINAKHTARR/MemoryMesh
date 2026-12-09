@@ -66,7 +66,7 @@ class ClaimHistoryResponse(BaseModel):
 
 
 def _resolve_subject(raw_subject: str, request: Request) -> str:
-    store = request.app.state.store
+    store = request.state.store
     cleaned = " ".join(raw_subject.strip().lower().split())
     if not cleaned:
         return cleaned
@@ -89,7 +89,7 @@ def _resolve_predicate(raw_predicate: str, request: Request) -> str:
 def _decisions_for_claim_ids(claim_ids: set[str], request: Request) -> list[Decision]:
     if not claim_ids:
         return []
-    all_decisions = request.app.state.store.decisions.list_all()
+    all_decisions = request.state.store.decisions.list_all()
     matched = [
         dec
         for dec in all_decisions
@@ -107,7 +107,7 @@ def list_claims(
     status: Status | None = Query(default=None),
 ) -> list[ClaimView]:
     """List claims with optional filters."""
-    store = request.app.state.store
+    store = request.state.store
     norm_subject = _resolve_subject(subject, request) if subject else None
     norm_predicate = _resolve_predicate(predicate, request) if predicate else None
     claims = store.claims.list_all(
@@ -125,7 +125,7 @@ def get_subject_predicate_history(
     predicate: str = Query(..., min_length=1),
 ) -> ClaimHistoryResponse:
     """Return full chronological history of claims for a (subject, predicate) pair."""
-    store = request.app.state.store
+    store = request.state.store
     norm_subject = _resolve_subject(subject, request)
     norm_predicate = _resolve_predicate(predicate, request)
     claims = store.claims.list_all(subject=norm_subject, predicate=norm_predicate)

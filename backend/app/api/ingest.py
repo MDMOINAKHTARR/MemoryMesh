@@ -93,10 +93,10 @@ def ingest_text(payload: IngestRequest, request: Request) -> IngestResult:
         context=context,
         depends_on=payload.depends_on,
         structured_claim=structured,
-        store=request.app.state.store,
+        store=request.state.store,
         llm=request.app.state.llm,
         embeddings=request.app.state.embeddings,
         settings=request.app.state.settings,
-        event_bus=request.app.state.event_bus,
-        graph_manager=request.app.state.graph,
+        event_bus=request.state.event_bus,
+        graph_manager=request.state.graph,
     )
