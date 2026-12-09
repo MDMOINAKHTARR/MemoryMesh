@@ -672,7 +672,7 @@ export function BeliefTimeline({
         ref={rootRef}
         className="timeline-welcome flex min-h-0 flex-1 items-center justify-center overflow-auto p-4 sm:p-8"
       >
-        <section className="timeline-welcome-card w-full max-w-lg overflow-hidden rounded-2xl border border-rule">
+        <section className="timeline-welcome-card w-full max-w-xl overflow-hidden rounded-2xl border border-rule">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 sm:gap-6 sm:p-7">
             <div>
               <p className="inline-flex items-center gap-1.5 rounded-full bg-status-current-soft px-2.5 py-1 font-mono text-m-2 font-semibold text-status-current">
@@ -688,8 +688,8 @@ export function BeliefTimeline({
                   : "Add a claim or load examples from the workspace to see when claims were valid and how they changed."}
               </p>
             </div>
-            <div className="timeline-welcome-illustration grid size-20 place-items-center rounded-2xl border border-rule sm:size-28">
-              <img src="/mesh-mascot-curious.png" width={192} height={203} alt="" className="size-[94%] object-contain" />
+            <div className="timeline-welcome-illustration grid size-[clamp(6.5rem,16vw,11rem)] place-items-center rounded-2xl border border-rule">
+              <img src="/mesh-mascot-curious.png" width={192} height={203} alt="" className="size-full object-contain" />
             </div>
           </div>
           {(emptyAction || toolbarAction) && (
