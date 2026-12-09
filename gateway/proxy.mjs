@@ -28,7 +28,7 @@ export default {
       return error(405, "The hosted sample workspace is read-only.", { Allow: "GET" });
     }
 
-    // Vercel selects this handler without stripping the public prefix.
+    // Vercel routes into this service without stripping the public prefix.
     const path = publicUrl.pathname.slice("/api".length);
     if (path === "/stream") return new Response(null, { status: 204, headers });
     if (!demoRoutes.has(path) && !claimDetail.test(path)) return error(404, "Not found");

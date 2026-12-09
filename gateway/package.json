@@ -2,7 +2,13 @@
   "name": "memorymesh-api-gateway",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
   "engines": {
     "node": "22.x"
+  },
+  "dependencies": {
+    "hono": "5.0.0"
   }
 }
