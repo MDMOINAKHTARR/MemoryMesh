@@ -206,8 +206,8 @@ In the Vercel project that deploys the repository root, add these **Production**
 
 | Variable | Value |
 | --- | --- |
-| `MEMORYMESH_SANDBOX_REDIS_URL` | Upstash Redis REST URL |
-| `MEMORYMESH_SANDBOX_REDIS_TOKEN` | Upstash Redis REST token with write access |
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST URL |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token with write access |
 
 Use server-side variables, without a `VITE_` prefix. Each browser gets its own editable sample ledger, which expires seven days after its last successful edit. Without Redis configured, the hosted sample stays read-only. Local development does not require Redis.
 

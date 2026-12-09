@@ -66,8 +66,11 @@ def _snapshot(path: Path) -> bytes | None:
 
 def install_workspace_middleware(app: FastAPI) -> None:
     """Select an isolated store for guest requests and persist successful writes."""
-    url = os.getenv("MEMORYMESH_SANDBOX_REDIS_URL")
-    token = os.getenv("MEMORYMESH_SANDBOX_REDIS_TOKEN")
+    url = os.getenv("UPSTASH_REDIS_REST_URL")
+    token = os.getenv("UPSTASH_REDIS_REST_TOKEN")
+    if not (url and token):
+        url = os.getenv("MEMORYMESH_SANDBOX_REDIS_URL")
+        token = os.getenv("MEMORYMESH_SANDBOX_REDIS_TOKEN")
     hosted = os.getenv("MEMORYMESH_HOSTED_DEMO") == "1"
 
     @app.middleware("http")

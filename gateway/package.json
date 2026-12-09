@@ -9,6 +9,7 @@
     "node": "22.x"
   },
   "dependencies": {
+    "@upstash/redis": "^1.41.1",
     "hono": "5.0.0"
   }
 }

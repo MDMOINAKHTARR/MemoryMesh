@@ -11,8 +11,8 @@ from app.main import create_app
 
 def test_hosted_sandbox_isolated_across_backend_instances(tmp_path, monkeypatch):
     monkeypatch.setenv("MEMORYMESH_HOSTED_DEMO", "1")
-    monkeypatch.setenv("MEMORYMESH_SANDBOX_REDIS_URL", "https://redis.example")
-    monkeypatch.setenv("MEMORYMESH_SANDBOX_REDIS_TOKEN", "test")
+    monkeypatch.setenv("UPSTASH_REDIS_REST_URL", "https://redis.example")
+    monkeypatch.setenv("UPSTASH_REDIS_REST_TOKEN", "test")
     snapshots = {}
     reject_save = False
 
