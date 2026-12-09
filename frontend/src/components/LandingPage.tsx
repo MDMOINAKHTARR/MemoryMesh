@@ -367,8 +367,9 @@ export function LandingPage() {
           <a href="#faq">FAQ</a>
         </nav>
         <div className="mm-nav-actions">
-          <a className="mm-github" aria-label="MemoryMesh on GitHub" href={repo}><Github size={19} /></a>
-          <a className="mm-button mm-button-small" href="/workspace">Workspace <span><ArrowUpRight size={15} /></span></a>
+          <a className="mm-github-button mm-github-button-small" href={repo}>
+            <Github size={17} aria-hidden="true" /> GitHub
+          </a>
         </div>
       </header>
 
@@ -380,7 +381,9 @@ export function LandingPage() {
             <h1 id="hero-title">Memory that knows<br /> what changed, and why.</h1>
             <p className="mm-hero-description">See what’s true now, what your agent knew before, and which evidence changed the answer.</p>
             <div className="mm-hero-actions">
-              <a className="mm-button" href="/workspace">Open workspace <span><ArrowUpRight size={18} /></span></a>
+              <a className="mm-github-button" href={repo}>
+                <Github size={20} aria-hidden="true" /> View on GitHub <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
             </div>
             <AgentCarousel />
           </div>
@@ -495,7 +498,7 @@ export function LandingPage() {
               <p className="mm-story-label">02 / Scope</p>
               <h3>Separate facts for<br /> separate environments</h3>
               <p>Staging and production can run different versions. MemoryMesh keeps both facts and uses the environment to pick the relevant one.</p>
-              <a href="/workspace">Explore the workspace <span><ArrowRight size={15} /></span></a>
+              <a href={repo}>Explore the code on GitHub <span><Github size={15} aria-hidden="true" /></span></a>
             </div>
           </div>
           <div className="mm-story-row" id="decisions">
@@ -617,7 +620,6 @@ export function LandingPage() {
         tagline="Good memory has a history. See what changed, when it changed, and why."
         columns={[
           { title: "Product", links: [
-            { label: "Open workspace", href: "/workspace" },
             { label: "Timeline demo", href: "#memory-demo" },
             { label: "Benchmark", href: "#benchmark" },
           ] },
