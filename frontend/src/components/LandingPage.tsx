@@ -138,7 +138,7 @@ function SkyBackground() {
     if (!stage || !size || !lens || !hero || !canvas || !context) return;
 
     const sky = new Image();
-    const motion = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     let drawnWidth = 0;
     let bounds = hero.getBoundingClientRect();
     let active = false;
@@ -152,11 +152,12 @@ function SkyBackground() {
     let lastFrame = 0;
 
     function draw() {
-      if (!stage || !size || !canvas || !context || !sky.naturalWidth || !motion.matches) return;
+      if (!stage || !size || !canvas || !context || !sky.naturalWidth) return;
 
       const width = size.getBoundingClientRect().width;
       stage.style.setProperty("--mm-dither-width", `${width}px`);
       stage.style.setProperty("--mm-dither-left", `${(stage.clientWidth - width) / 2}px`);
+      restLens();
       if (!width || width === drawnWidth) return;
       drawnWidth = width;
 
@@ -183,6 +184,7 @@ function SkyBackground() {
         }
       }
       context.putImageData(frame, 0, 0);
+      stage.dataset.pixelsReady = "true";
     }
 
     function placeLens() {
@@ -236,6 +238,14 @@ function SkyBackground() {
       cancelAnimationFrame(animation);
       animation = 0;
       lastFrame = 0;
+      restLens();
+    }
+
+    function restLens() {
+      if (active || !stage) return;
+      x = stage.clientWidth / 2;
+      y = stage.clientHeight / 4;
+      placeLens();
     }
 
     function refreshBounds() {
@@ -249,8 +259,7 @@ function SkyBackground() {
     }
 
     function onMotionChange() {
-      if (motion.matches) draw();
-      else onLeave();
+      if (!motion.matches) onLeave();
     }
 
     sky.onload = draw;
