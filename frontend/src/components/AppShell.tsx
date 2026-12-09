@@ -250,10 +250,10 @@ export function AppShell() {
       data-resizing={resizingRail} data-page={activePage} data-section={currentPage?.group}
       style={{ "--navigation-width": `${navWidth}px` } as CSSProperties}>
       <aside id="workspace-sidebar" className="workspace-rail">
-        <button className="rail-brand" type="button" onClick={() => setActivePage("live-graph")} aria-label="MemoryMesh home">
+        <a className="rail-brand" href="/" aria-label="MemoryMesh home">
           <img src="/mesh-mascot.svg" width={36} height={36} alt="" className="mascot-tile" />
           <span><strong>MemoryMesh</strong><small>Memory workspace</small></span>
-        </button>
+        </a>
         <button type="button" className="rail-search" aria-label="Open command palette" title="Quick search" onClick={() => setPaletteOpen(true)}>
           <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span>Quick search</span>
@@ -287,10 +287,10 @@ export function AppShell() {
             aria-controls="workspace-sidebar" onClick={() => setCompactRail((value) => !value)}>
             <PanelLeft aria-hidden="true" className="h-4 w-4" />
           </button>
-          <button type="button" aria-label="MemoryMesh home" onClick={() => setActivePage("live-graph")} className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg lg:hidden">
+          <a href="/" aria-label="MemoryMesh home" className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg lg:hidden">
             <img src="/mesh-mascot.svg" width={36} height={36} alt="" className="mascot-tile shrink-0" />
             <span className="font-sans text-m-1 font-semibold leading-none tracking-tight max-[369px]:hidden sm:text-m0">MemoryMesh</span>
-          </button>
+          </a>
 
           {currentPage && (
             <div className="workspace-location" aria-label="Current page">

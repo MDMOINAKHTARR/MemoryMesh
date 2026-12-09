@@ -376,8 +376,11 @@ export function LandingPage() {
           <a href="#faq">FAQ</a>
         </nav>
         <div className="mm-nav-actions">
-          <a className="mm-github-button mm-github-button-small" href={repo}>
-            GitHub <span><Github size={15} aria-hidden="true" /></span>
+          <a className="mm-header-github" href={repo} aria-label="View on GitHub">
+            <Github size={20} aria-hidden="true" />
+          </a>
+          <a className="mm-action-button mm-action-button-small" href="/workspace" aria-label="Open Workspace">
+            Workspace <span className="mm-action-icon"><ArrowUpRight size={15} aria-hidden="true" /></span>
           </a>
         </div>
       </header>
@@ -390,8 +393,11 @@ export function LandingPage() {
             <h1 id="hero-title">Memory that knows<br /> what changed, and why.</h1>
             <p className="mm-hero-description">See what’s true now, what your agent knew before, and which evidence changed the answer.</p>
             <div className="mm-hero-actions">
-              <a className="mm-github-button" href={repo}>
-                View on GitHub <span><Github size={18} aria-hidden="true" /></span>
+              <a className="mm-action-button mm-action-button-workspace" href="/workspace">
+                View Workspace <span className="mm-action-icon"><ArrowUpRight size={17} aria-hidden="true" /></span>
+              </a>
+              <a className="mm-action-button" href={repo}>
+                View on GitHub <span className="mm-action-icon"><Github size={18} aria-hidden="true" /></span>
               </a>
             </div>
             <AgentCarousel />

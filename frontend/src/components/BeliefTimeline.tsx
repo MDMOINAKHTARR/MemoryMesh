@@ -672,26 +672,28 @@ export function BeliefTimeline({
         ref={rootRef}
         className="timeline-welcome flex min-h-0 flex-1 items-center justify-center overflow-auto p-4 sm:p-8"
       >
-        <section className="timeline-welcome-card w-full max-w-lg rounded-2xl border border-rule p-5 sm:p-7">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:gap-5">
+        <section className="timeline-welcome-card w-full max-w-lg overflow-hidden rounded-2xl border border-rule">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 sm:gap-6 sm:p-7">
             <div>
-              <p className="flex items-center gap-2 font-mono text-m-2 font-semibold tracking-wide text-status-current">
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-status-current-soft px-2.5 py-1 font-mono text-m-2 font-semibold text-status-current">
                 <Layers aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                Belief timeline
+                Empty timeline
               </p>
-              <h2 className="mt-3 font-serif text-m2 font-semibold leading-tight tracking-tight text-ink">
+              <h2 className="mt-3 text-pretty font-serif text-m2 font-semibold leading-tight tracking-tight text-ink sm:text-m3">
                 Start with a claim
               </h2>
+              <p className="mt-2 max-w-xs text-pretty text-m-1 leading-relaxed text-ink-2">
+                {emptyAction
+                  ? "Add a fact worth tracking. See when it was valid and how it changed."
+                  : "Add a claim or load examples from the workspace to see when claims were valid and how they changed."}
+              </p>
             </div>
-            <img src="/mesh-mascot.svg" width={64} height={64} alt="" className="timeline-welcome-mascot shrink-0 p-1.5" />
+            <div className="timeline-welcome-illustration grid size-20 place-items-center rounded-2xl border border-rule sm:size-28">
+              <img src="/mesh-mascot-curious.png" width={192} height={203} alt="" className="size-[94%] object-contain" />
+            </div>
           </div>
-          <p className="mt-3 max-w-sm text-m-1 leading-relaxed text-ink-2">
-            {emptyAction
-              ? "Add a fact worth tracking. The timeline will show when it was valid and how it changed."
-              : "Add a claim or load examples from the workspace to see when claims were valid and how they changed."}
-          </p>
           {(emptyAction || toolbarAction) && (
-            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-rule pt-4">
+            <div className="flex flex-wrap items-center gap-2 border-t border-rule bg-surface-alt/60 px-4 py-3 sm:px-7">
               {emptyAction}
               {toolbarAction}
             </div>
