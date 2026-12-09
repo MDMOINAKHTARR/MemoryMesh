@@ -51,9 +51,13 @@ def test_hosted_sandbox_isolated_across_backend_instances(tmp_path, monkeypatch)
     with TestClient(backend("first")) as client:
         assert client.get("/meta", headers=first).json()["sandbox_available"]
         assert not client.get("/meta").json()["sandbox_available"]
+        initial_graph = client.get("/graph", headers=first).json()
+        assert initial_graph["nodes"] == []
+        assert initial_graph["edges"] == []
+        assert client.get("/decisions", headers=first).json() == []
         assert client.post("/ingest", json=claim).status_code == 503
         assert client.post("/ingest", json=claim, headers=first).status_code == 200
-        assert "visitor service" not in client.get("/graph", headers=second).text
+        assert client.get("/graph", headers=second).json()["nodes"] == []
         reject_save = True
         assert client.post("/demo/reset", headers=first).status_code == 409
         reject_save = False

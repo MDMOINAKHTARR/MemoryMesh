@@ -19,7 +19,7 @@ COPY backend/data/demo_world.json backend/data/demo_world.json
 COPY benchmarks benchmarks
 
 WORKDIR /opt/memorymesh/backend
-RUN DB_PATH=/opt/memorymesh/example.db python -m app.build_demo
+RUN python -m app.warm_embeddings
 
 ENV HF_HUB_OFFLINE=1 \
     MEMORYMESH_HOSTED_DEMO=1 \
@@ -27,4 +27,4 @@ ENV HF_HUB_OFFLINE=1 \
     CACHE_DIR=/tmp/memorymesh-llm-cache
 
 EXPOSE 80
-CMD ["sh", "-c", "cp /opt/memorymesh/example.db \"$DB_PATH\" && exec python -m uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-80}\""]
+CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-80}\""]
